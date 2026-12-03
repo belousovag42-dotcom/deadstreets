@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>DEAD STREETS</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  body{font-family:sans-serif;background:#141416;color:#fff;margin:0;padding:16px;text-align:center;-webkit-tap-highlight-color:transparent}
+  h2{margin:8px 0}
+  .screen{display:none}
+  .card{display:inline-block;min-width:44px;padding:10px 6px;margin:3px;border-radius:6px;
+        background:#f5f5f5;color:#111;font-weight:bold;font-size:17px;border:none}
+  .card.red{color:#c0392b}
+  .card:disabled{opacity:.35}
+  .trump{color:#e67e22;font-weight:bold}
+  .btn{background:#2b7de9;color:#fff;border:none;border-radius:10px;padding:14px 10px;
+       width:100%;max-width:360px;font-size:16px;margin:6px auto;display:block;cursor:pointer}
+  .btn.gray{background:#3a3a3e}
+  .btn.green{background:#2e9e4f}
+  .btn:active{opacity:.75}
+  .table{min-height:70px;margin:10px auto;padding:8px;background:#1f1f23;
+         border:1px dashed #555;border-radius:10px;max-width:360px}
+  .info{color:#9a9aa0;font-size:14px;margin:6px 0}
+  .pack{background:#222226;border-radius:12px;padding:14px;margin:10px auto;max-width:360px}
+  .price{font-size:20px;font-weight:bold;color:#ffd54a}
+  .reward{color:#5bd97a;font-size:14px;margin:4px 0 10px}
+  .status{min-height:22px;color:#ffd54a;margin:8px 0;font-size:14px}
+  .hand{min-height:70px}
+</style>
+</head>
+<body>
+
+<!-- ЭКРАН: ГЛАВНОЕ МЕНЮ -->
+<div class="screen" id="scr-menu" style="display:block">
+  <h2>🌆 DEAD STREETS</h2>
+  <p class="info">Выбери раздел</p>
+  <button class="btn" onclick="show('scr-game')">🃏 Играть в Дурака</button>
+  <button class="btn" onclick="show('scr-donate')">💎 Донат (Звёзды)</button>
+</div>
+
+<!-- ЭКРАН: ИГРА -->
+<div class="screen" id="scr-game">
+  <h2>🃏 Дурак</h2>
+  <div class="info" id="ginfo"></div>
+  <div class="info">Рука бота: <b id="botcount">?</b></div>
+  <div class="table" id="table"></div>
+  <div class="status" id="gstatus"></div>
+  <div class="hand" id="myhand"></div>
+  <button class="btn green" id="btn-bito" onclick="doBito()" style="display:none">✅ Бито</button>
+  <button class="btn" id="btn-take" onclick="doTake()" style="display:none">🖐 Взять карты</button>
+  <button class="btn gray" onclick="newGame()">🔄 Новая партия</button>
+  <button class="btn gray" onclick="show('scr-menu')">← В меню</button>
+</div>
+
+<!-- ЭКРАН: ДОНАТ -->
+<div class="screen" id="scr-donate">
+  <h2>💎 Донат DEAD STREETS</h2>
+  <p class="info">Нажми «Купить» — бот пришлёт счёт в чат. Оплата звёздами Telegram.</p>
+
+  <div class="pack">
+    <div class="price">5 ⭐</div>
+    <div class="reward">+500 монет</div>
+    <button class="btn" onclick="buy(5,500)">Купить</button>
+  </div>
+  <div class="pack">
+    <div class="price">10 ⭐</div>
+    <div class="reward">+1200 монет</div>
+    <button class="btn" onclick="buy(10,1200)">Купить</button>
+  </div>
+  <div class="pack">
+    <div class="price">25 ⭐</div>
+    <div class="reward">+3500 монет + кейс</div>
+    <button class="btn" onclick="buy(25,3500)">Купить</button>
+  </div>
+  <button class="btn gray" onclick="show('scr-menu')">← В меню</button>
+</div>
+
+<script>
+const tg = window.Telegram.WebApp;
+tg.ready(); tg.expand();
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.style.display='none');
+  document.getElementById(id).style.display='block';
+}
+
+function sendData(obj){
+  if(!tg.initDataUnsafe || !tg.initDataUnsafe.user){
+    alert('Открой игру через кнопку в боте, а не через браузер.');
+    return;
+  }
+  tg.sendData(JSON.stringify(obj));
+}
+
+function buy(stars, coins){
+  sendData({type:"star_donate", stars:stars, coins:coins});
+}
+
+function sendWinToBot(score, cardsLeft){
+  sendData({type:"durak_win", score:score, cards_left:cardsLeft});
+}
+
+/* ================== ДУРАК ================== */
+const R2S={6:'6',7:'7',8:'8',9:'9',10:'10',11:'В',12:'Д',13:'К',14:'А'};
+const SUITS=['♠','♥','♦','♣'];
+let G=null, timer=null;
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function fmt(c){const red=(c[1]==='♥'||c[1]==='♦');return '<button class="card '+(red?'red':'')+'">'+R2S[c[0]]+c[1]+'</button>';}
+
+function beats(d,a,t){
+  if(d[1]===a[1]) return d[0]>a[0];
+  return d[1]===t && a[1]!==t;
+}
+
+function newGame(){
+  clearTimeout(timer);
+  const deck=[];
+  for(let r=6;r<=14;r++) for(const s of SUITS) deck.push([r,s]);
+  shuffle(deck);
+  const hands={p:deck.splice(0,6), b:deck.splice(0,6)};
+  G={deck:deck, trump:deck[deck.length-1][1], hands:hands,
+     table:[], attacker: Math.random()<0.5?'p':'b'};
+  render();
+  scheduleBot();
+}
+
+function defender(){return G.attacker==='p'?'b':'p';}
+function tableRanks(){const s=new Set();for(const pr of G.table){s.add(pr[0][0]);if(pr[1])s.add(pr[1][0]);}return s;}
+
+function scheduleBot(){ /* бот думает полторы секунды */
+  clearTimeout(timer);
+  timer=setTimeout(botMove, 1500);
+}
+
+function botMove(){
+  if(!G) return;
+  if(G.attacker==='p') return;                 // ход игрока — бот ждёт
+  if(G.table.some(pr=>!pr[1])){                // бот атакует, игрок ещё не отбился — ждём игрока
+    return;
+  }
+  // БОТ АТАКУЕТ:最低 подходящая карта
+  const ranks=tableRanks();
+  const hand=G.hands.b;
+  let idx=-1;
+  if(G.table.length===0){
+    idx=hand.reduce((m,c,i)=>c[0]<hand[m][0]?i:m,0);
+  }else{
+    for(let i=0;i<hand.length;i++){
+      if(ranks.has(hand[i][0]) && G.table.length<6 && G.table.length<G.hands.p.length){
+        if(idx<0||hand[i][0]<hand[idx][0]) idx=i;
+      }
+    }
+  }
+  if(idx>=0){
+    G.table.push([hand.splice(idx,1)[0],null]);
+    render();
+    // игроку паузу на размышление не делаем — ждём его клика
+  }else{
+    doBito(true);
+  }
+}
+
+function botDefend(){
+  const last=G.table[G.table.length-1];
+  const hand=G.hands.b;
+  let best=-1;
+  for(let i=0;i<hand.length;i++){
+    if(beats(hand[i],last[0],G.trump)){
+      if(best<0||hand[i][0]<hand[best][0]||(hand[i][1]===G.trump&&hand[best][1]!==G.trump)) best=i;
+    }
+  }
+  if(best>=0){
+    last[1]=hand.splice(best,1)[0];
+    render();
+    return true;
+  }
+  // бот не смог отбиться — забирает стол
+  for(const pr of G.table){G.hands.b.push(pr[0]); if(pr[1])G.hands.b.push(pr[1]);}
+  G.table=[];
+  refill();
+  setStatus('Бот забрал карты 🖐 Ты атакуешь снова.');
+  render(); checkEnd();
+  return false;
+}
+
+function refill(){
+  for(const who of ['p','b']){
+    while(G.hands[who].length<6 && G.deck.length) G.hands[who].push(G.deck.pop());
+  }
+}
+
+function onCard(i){
+  if(!G) return;
+  if(G.attacker==='p'){
+    const last=G.table[G.table.length-1];
+    if(last && !last[1]) return;             // бот ещё не отбил предыдущую
+    const ranks=tableRanks();
+    const c=G.hands.p[i];
+    if(G.table.length>0 && !ranks.has(c[0])){setStatus('Можно подкидывать только карты того же ранга!');return;}
+    if(G.table.length>=6 || G.table.length>=G.hands.b.length){setStatus('Стол полон — жми «Бито»!');return;}
+    G.hands.p.splice(i,1);
+    G.table.push([c,null]);
+    setStatus('Бот думает…');
+    render();
+    timer=setTimeout(()=>{if(G){botDefend()&&scheduleBot();}},700);
+  }else{
+    // фаза защиты: игрок бьёт последнюю карту бота
+    const last=G.table[G.table.length-1];
+    if(!last || last[1]){return;}
+    if(!beats(G.hands.p[i],last[0],G.trump)){setStatus('Эта карта не бьёт!');return;}
+    last[1]=G.hands.p.splice(i,1)[0];
+    render();
+    timer=setTimeout(()=>{
+      if(!G) return;
+      // бот решает: подкинуть или сказать бито
+      const ranks=tableRanks();
+      const hand=G.hands.b;
+      let add=-1;
+      for(let k=0;k<hand.length;k++){
+        if(ranks.has(hand[k][0])&&G.table.length<6&&G.table.length<G.hands.p.length){
+          if(add<0||hand[k][0]<hand[add][0]) add=k;
+        }
+      }
+      if(add>=0){
+        G.table.push([hand.splice(add,1)[0],null]);
+        render();
+      }else{
+        doBito(true);
+      }
+    },800);
+  }
+}
+
+function doBito(byBot){
+  if(!G) return;
+  if(!byBot){
+    if(!G.table.length || G.table.some(pr=>!pr[1])){setStatus('Сначала отбей все карты!');return;}
+  }
+  if(G.table.some(pr=>!pr[1])) return;
+  G.table=[];
+  G.attacker = defender();      // отбившийся — атакует
+  refill();
+  setStatus(G.attacker==='p'?'Твой ход — атакуй!':'Бот атакует…');
+  render(); checkEnd();
+  if(G && G.attacker==='b') scheduleBot();
+}
+
+function doTake(){
+  if(!G) return;
+  if(G.attacker!=='b' || !G.table.some(pr=>!pr[1])){setStatus('Нечего брать — отбей или жди хода бота.');return;}
+  for(const pr of G.table){G.hands.p.push(pr[0]); if(pr[1])G.hands.p.push(pr[1]);}
+  G.table=[];
+  refill();
+  setStatus('Ты забрал карты 🖐 Бот атакует снова.');
+  render(); checkEnd();
+  if(G) scheduleBot();
+}
+
+function checkEnd(){
+  if(!G) return;
+  const pEmpty=G.hands.p.length===0, bEmpty=G.hands.b.length===0;
+  if(G.deck.length>0) return;
+  if(pEmpty&&bEmpty){ endGame(true,0); return; }
+  if(pEmpty){ endGame(true,G.hands.b.length); return; }
+  if(bEmpty){ endGame(false,0); return; }
+}
+
+function endGame(win,cardsLeft){
+  clearTimeout(timer);
+  const bonus=cardsLeft===0?50:0;
+  const score=Math.min(win?100+bonus:0,550);
+  const t=document.getElementById('gstatus');
+  if(win){
+    t.textContent='🏆 Победа! Награда отправлена боту…';
+    sendWinToBot(score,cardsLeft);
+    setTimeout(()=>{alert('🏆 Победа! Открой чат с ботом — там начислили монеты. Окно игры закроется.');tg.close();},1200);
+  }else{
+    t.textContent='💸 Ты остался в дураках. Попробуй ещё раз!';
+    G=null; render();
+  }
+}
+
+function setStatus(s){document.getElementById('gstatus').textContent=s;}
+
+function render(){
+  if(!G){
+    document.getElementById('ginfo').innerHTML='Нажми «Новая партия».';
+    document.getElementById('table').innerHTML='';
+    document.getElementById('myhand').innerHTML='';
+    document.getElementById('botcount').textContent='—';
+    document.getElementById('btn-bito').style.display='none';
+    document.getElementById('btn-take').style.display='none';
+    return;
+  }
+  document.getElementById('ginfo').innerHTML='Козырь: <span class="trump">'+G.trump+'</span> • Колода: '+G.deck.length;
+  document.getElementById('botcount').textContent=G.hands.b.length;
+  let t='';
+  for(const pr of G.table){
+    t+=fmt(pr[0]);
+    t+=pr[1]?fmt(pr[1]):'<span class="card" style="background:#333;color:#333">??</span>';
+  }
+  document.getElementById('table').innerHTML=t||'<span class="info">Стол пуст</span>';
+
+  const my=document.getElementById('myhand');
+  my.innerHTML='';
+  G.hands.p.forEach((c,i)=>{
+    const red=(c[1]==='♥'||c[1]==='♦');
+    const b=document.createElement('button');
+    b.className='card'+(red?' red':'');
+    b.textContent=R2S[c[0]]+c[1];
+    b.onclick=()=>onCard(i);
+    my.appendChild(b);
+  });
+
+  const defending=G.attacker==='b'&&G.table.some(pr=>!pr[1]);
+  document.getElementById('btn-bito').style.display=(G.attacker==='p'&&G.table.length&&G.table.every(pr=>pr[1]))?'block':'none';
+  document.getElementById('btn-take').style.display=defending?'block':'none';
+}
+
+render();
+</script>
+</body>
+</html>
