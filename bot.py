@@ -1,13 +1,13 @@
 # ================= DEAD STREETS BOT (единая сборка) =================
-import sqlite3, random, time, json
+import sqlite3, random, time, json, threading
 import telebot
 from telebot import types
 from telebot.types import LabeledPrice, MenuButtonWebApp, WebAppInfo, ReplyKeyboardMarkup
 
 # ---------- 1. НАСТРОЙКИ ----------
 TOKEN = "8602301760:AAFsGGywE7X_7ot7t_-z8LjeqV48ASf2cxw"        # токен от BotFather (в кавычках!)
-DEV_ID = 7294623977          # твой Telegram ID (без кавычек!)
-MINIAPP_URL = "https://твой_логин.github.io/deadstreets/"
+DEV_ID = 7294623977         # твой Telegram ID
+MINIAPP_URL = "https://belousovag42-dotcom.github.io/belousovag42-dotcom/"
 
 bot = telebot.TeleBot(TOKEN, parse_mode="HTML")
 
@@ -174,6 +174,18 @@ def resolve_target(arg):
     u = find_by_username(arg)
     return (u[0], u) if u else (None, None)
 
+def uname_of(uid):
+    u = get_user(uid)
+    return "@" + u[2] if u[2] else u[1]
+
+def greeting_text():
+    # Время игрока (Кузбасс = UTC+7)
+    hour = (time.gmtime(time.time() + 7 * 3600)).tm_hour
+    if 5 <= hour < 12:   return "Доброе утро"
+    if 12 <= hour < 18:  return "Добрый день"
+    if 18 <= hour < 23:  return "Добрый вечер"
+    return "Доброй ночи"
+
 # ---------- 3. НАСТРОЙКИ ИГРЫ ----------
 JOBS = {"дворник": 50, "курьер": 100, "механик": 250,
         "бармен": 400, "хакер": 900, "банкир": 1500}
@@ -189,6 +201,7 @@ TIERS = {
     "Спонсор бета":  (53, 7,  13),
     "Спонсор":       (60, 7,  14),
     "Альфа спонсор": (66, 7,  20),
+    "Омега":         (80, 30, 74),
 }
 
 ADMIN_RANKS = {
@@ -279,58 +292,23 @@ RULES = """⛓ ЗАКОНЫ ТЕНИ — УСТАВ АДМИНИСТРАЦИИ D
 5.6. Менять законы могут только глава и зам. главы.
 5.7. Программист входит в базу только с разрешения главы."""
 
-BET = 50
 STAR_RATE = 100          # 1 звезда = 100 монет
 GAME_REWARD_MAX = 500    # максимум за одну победу в мини-игре
 GAME_COOLDOWN = 120      # секунд между победами
+DUEL_SHOOT_TIMEOUT = 10  # секунд на выстрел после СТРЕЛЯТЬ
 
-R2S = {6: "6", 7: "7", 8: "8", 9: "9", 10: "10",
-       11: "В", 12: "Д", 13: "К", 14: "А"}
-SUITS = "♠♥♦♣"
-GAMES = {}
-POKER = {}
 DUELS = {}
-DURAK_INVITES = {}
 SPL_APPROVED = set()
-
-def deck36():
-    d = [(r, s) for r in range(6, 15) for s in SUITS]
-    random.shuffle(d)
-    return d
-
-def fmt(c):
-    return f"{R2S[c[0]]}{c[1]}"
-
-def beats(def_card, atk_card, trump):
-    if def_card[1] == atk_card[1]:
-        return def_card[0] > atk_card[0]
-    return def_card[1] == trump and atk_card[1] != trump
-
-def uname_of(uid):
-    u = get_user(uid)
-    return "@" + u[2] if u[2] else u[1]
-
-def can_sql(uid):
-    if uid == DEV_ID:
-        return True
-    lvl = admin_lvl(uid)
-    if lvl == 11:
-        return True
-    if lvl == 12 and uid in SPL_APPROVED:
-        return True
-    return False
 
 # ---------- 4. МЕНЮ ----------
 def main_menu(uid):
     kb = types.InlineKeyboardMarkup(row_width=2)
     kb.add(types.InlineKeyboardButton("👤 Профиль", callback_data="m:profile"),
            types.InlineKeyboardButton("💼 Кошелёк", callback_data="m:wallet"))
-    kb.add(types.InlineKeyboardButton("🃏 Дурак", callback_data="m:durak"),
-           types.InlineKeyboardButton("♠️ Покер", callback_data="m:poker"))
-    kb.add(types.InlineKeyboardButton("🎰 Казино", callback_data="m:casino"),
-           types.InlineKeyboardButton("🛒 Магазин", callback_data="m:shop"))
-    kb.add(types.InlineKeyboardButton("🎁 Открыть кейс", callback_data="m:case"),
-           types.InlineKeyboardButton("⚔️ Дуэль", callback_data="m:duel"))
+    kb.add(types.InlineKeyboardButton("⚔️ Дуэль", callback_data="m:duel"),
+           types.InlineKeyboardButton("🎰 Казино", callback_data="m:casino"))
+    kb.add(types.InlineKeyboardButton("🛒 Магазин", callback_data="m:shop"),
+           types.InlineKeyboardButton("🎁 Открыть кейс", callback_data="m:case"))
     kb.add(types.InlineKeyboardButton("💼 Генератор", callback_data="m:gen"),
            types.InlineKeyboardButton("💎 Донаты", callback_data="m:donate"))
     kb.add(types.InlineKeyboardButton("🎮 Мини-игра Дурак", callback_data="m:play_durak"),
@@ -350,9 +328,9 @@ def main_menu(uid):
 def start(m):
     get_user(m.from_user.id, m.from_user)
     bot.send_message(m.chat.id,
-        "Добро пожаловать на <b>DEAD STREETS</b>! 🏙️\n"
+        f"{greeting_text()}! Добро пожаловать на <b>DEAD STREETS</b>! 🏙️\n"
         "Работа: /work • Профессии: /jobs • Топ: /top\n"
-        "Казино: /coin /dice /slots /guess • Дуэль: /duel @ник\n"
+        "Казино: /coin /dice /slots /guess • Дуэль: /duel @ник сумма\n"
         "Ограбление: /rob • Банк: /bank • Магазин: /shop\n"
         "Кейсы: /caseopen • Уровень: /level • Донат: /donate • /star\n"
         "Генератор: /gen • Документ: /doc • Устав: /rules\n"
@@ -377,12 +355,9 @@ def help_cmd(m):
         "💰 /pay @ник сумма — перевод\n"
         "🔨 /work — работа • /jobs — профессии • /job название\n"
         "🎁 /daily — бонус • /top — топ богачей • /topxp — топ уровней\n"
-        "🃏 /durak @ник — дурак (приглашение в личку)\n"
-        "🎮 Мини-игра Дурак — кнопка в меню (играй, победы приносят монеты)\n"
-        "♠️ /poker — покер с ботом\n"
+        "⚔️ /duel @ник сумма — дуэль (кто быстрее нажмёт СТРЕЛЯТЬ)\n"
         "🪙 /coin сумма • 🎲 /dice сумма • 🎰 /slots сумма\n"
         "🎯 /guess ставка число — угадай число (×8)\n"
-        "⚔️ /duel @ник сумма — дуэль\n"
         "🕵️ /rob — ограбление • 🏦 /bank — вклад\n"
         "🛒 /shop • /buy товар • 🎁 /caseopen\n"
         "💼 /gen [число] — приказ (50–100) • 📄 /doc [число] (100–200)\n"
@@ -394,20 +369,6 @@ def help_cmd(m):
         "/kick /ban /unban /reset /setjob /givecase /give /take /banlist "
         "/apps /accept /reject /bc /donaters\n"
         "🧰 <b>Программисту и главе:</b> /spl — доступ к базе")
-
-@bot.callback_query_handler(func=lambda c: c.data == "m:durak")
-def cb_durak(call):
-    bot.answer_callback_query(call.id)
-    bot.send_message(call.message.chat.id,
-        "🃏 /durak @ник — пригласить игрока.\n"
-        "Приглашение придёт ему в личку: принять или отказаться.\n"
-        "Отказ стоит денег: случайно либо 1000 монет, либо ставка (50).\n"
-        "А ещё есть мини-игра Дурак — кнопка «🎮 Мини-игра Дурак» в меню.")
-
-@bot.callback_query_handler(func=lambda c: c.data == "m:poker")
-def cb_poker(call):
-    bot.answer_callback_query(call.id)
-    bot.send_message(call.message.chat.id, "♠️ Команда /poker — игра против бота.")
 
 @bot.callback_query_handler(func=lambda c: c.data == "m:casino")
 def cb_casino(call):
@@ -431,13 +392,6 @@ def cb_case(call):
     bot.send_message(call.message.chat.id,
         "🎁 Купи кейс в /shop (500 монет) и открывай: /caseopen\n"
         "Шансы: 30% пусто • 40% +200 • 20% +500 • 10% +2000")
-
-@bot.callback_query_handler(func=lambda c: c.data == "m:duel")
-def cb_duel(call):
-    bot.answer_callback_query(call.id)
-    bot.send_message(call.message.chat.id,
-        "⚔️ Вызов на дуэль: /duel @ник сумма\n"
-        "Оба ставят монеты, победитель забирает банк.")
 
 @bot.callback_query_handler(func=lambda c: c.data == "m:gen")
 def cb_gen(call):
@@ -588,7 +542,7 @@ def choose_job(m):
         return bot.send_message(m.chat.id, "Такой профессии нет. Список: /jobs")
     db.execute("UPDATE users SET job=? WHERE id=?", (parts[1].lower(), m.from_user.id))
     db.commit()
-    bot.send_message(m.chat.id, f"Ты устроился(ась): <b>{parts[1].lower()}</b>! 💼")
+    bot.send_message(m.chat.id, f"Ты устроился на работу: <b>{parts[1].lower()}</b>! 💼")
 
 @bot.message_handler(commands=["work"])
 def work_cmd(m):
@@ -748,7 +702,7 @@ def doc_cmd(m):
             + random.choice(ENDINGS))
     send_long(m.chat.id, text)
 
-# ---------- 8. КАЗИНО, ДУЭЛИ, ОГРАБЛЕНИЕ, БАНК ----------
+# ---------- 8. КАЗИНО, ДУЭЛЬ, ОГРАБЛЕНИЕ, БАНК ----------
 def take_bet(m, uid):
     try:
         bet = int(m.text.split()[1])
@@ -835,52 +789,148 @@ def slots_cmd(m):
     else:
         bot.send_message(m.chat.id, f"🎰 {line}\n💸 Пусто. Ставка {bet} сгорела.")
 
+# ---------- 8а. ДУЭЛЬ (вызов → принятие → отсчёт → СТРЕЛЯТЬ) ----------
+# DUELS[chat_id] = {"id", "challenger", "target", "amount", "stage", "finished"}
+
 @bot.message_handler(commands=["duel"])
 def duel_cmd(m):
-    if m.chat.id in DUELS:
-        return bot.send_message(m.chat.id, "Дуэль уже ждёт ответа в этом чате.")
+    if m.chat.id in DUELS and not DUELS[m.chat_id].get("finished", True):
+        return bot.send_message(m.chat.id,
+            "Дуэль уже ждёт ответа в этом чате — дождись её окончания.")
     try:
-        target, amount = m.text.split()[1], int(m.text.split()[2])
+        target_arg, amount = m.text.split()[1], int(m.text.split()[2])
     except (ValueError, IndexError):
-        return bot.send_message(m.chat.id, "Формат: /duel @ник сумма")
+        return bot.send_message(m.chat.id,
+            "⚔️ <b>Вызов на дуэль:</b> /duel @ник сумма\n"
+            "Оба ставят монеты, победитель забирает банк.")
     if amount <= 0:
         return bot.send_message(m.chat.id, "Сумма должна быть больше нуля.")
-    uid, tu = resolve_target(target)
+    uid, tu = resolve_target(target_arg)
     if not tu:
         return bot.send_message(
-            m.chat.id, f"Игрок {target} не найден — он должен написать боту /start.")
+            m.chat.id,
+            f"Игрок {target_arg} не найден — он должен написать боту /start.")
     if uid == m.from_user.id:
         return bot.send_message(m.chat.id, "Драться с самим собой? Это к зеркалу 🙂")
-    a, b = get_user(m.from_user.id), get_user(uid)
+    a, b = get_user(m.from_user.id, m.from_user), get_user(uid)
     if a[3] < amount or b[3] < amount:
         return bot.send_message(m.chat.id, "У одного из бойцов не хватает монет.")
-    DUELS[m.chat.id] = (m.from_user.id, uid, amount)
-    kb = types.InlineKeyboardMarkup()
-    kb.add(types.InlineKeyboardButton(
-        f"⚔️ Принять дуэль ({amount} монет)",
-        callback_data=f"duel:{m.from_user.id}:{amount}"))
+
+    duel = {"id": f"{m.chat.id}_{int(time.time())}",
+            "challenger": m.from_user.id, "target": uid,
+            "target_uname": tu[2], "amount": amount,
+            "stage": "invite", "finished": False}
+    DUELS[m.chat.id] = duel
+
     bot.send_message(m.chat.id,
-        f"⚔️ {uname_of(m.from_user.id)} вызывает "
-        f"{uname_of(uid)} на дуэль на <b>{amount}</b> монет!",
+        f"Вы вызвали на дуэль этого человека @{tu[2] or tu[1]}.")
+    time.sleep(1)
+
+    kb = types.InlineKeyboardMarkup()
+    kb.add(types.InlineKeyboardButton("Принять ✅", callback_data=f"duel:yes:{duel['id']}"),
+           types.InlineKeyboardButton("Отказаться ❌", callback_data=f"duel:no:{duel['id']}"))
+    bot.send_message(m.chat.id,
+        f"{greeting_text()}, <b>@{tu[2] or tu[1]}</b>!\n\n"
+        f"Вам пришло приглашение на дуэль от <b>{m.from_user.first_name}</b>.\n"
+        f"Ставка: <b>{amount}</b> монет с каждого. Победитель забирает банк.\n\n"
+        f"Вы его примите или откажитесь?",
         reply_markup=kb)
 
 @bot.callback_query_handler(func=lambda c: c.data.startswith("duel:"))
-def duel_accept(call):
+def duel_cb(call):
     chat_id = call.message.chat.id
-    pend = DUELS.get(chat_id)
-    if not pend:
+    d = DUELS.get(chat_id)
+    if not d or d["finished"]:
         return bot.answer_callback_query(call.id, "Вызов уже неактуален")
-    challenger, target, amount = pend
-    if call.from_user.id != target:
+    _, act, duel_id = call.data.split(":")
+    if duel_id != d["id"]:
+        return bot.answer_callback_query(call.id, "Вызов уже неактуален")
+    if call.from_user.id != d["target"]:
         return bot.answer_callback_query(call.id, "Это вызов не тебе!")
-    DUELS.pop(chat_id)
-    add_balance(challenger, -amount)
-    add_balance(target, -amount)
-    winner = random.choice([challenger, target])
-    add_balance(winner, amount * 2)
+
+    if act == "no":
+        bot.answer_callback_query(call.id, "Отказано")
+        try:
+            bot.edit_message_text(
+                f"❌ @{d['target_uname']} отказался от дуэли.",
+                chat_id, call.message.message_id)
+        except Exception:
+            pass
+        d["finished"] = True
+        return
+
+    if d["stage"] != "invite":
+        return bot.answer_callback_query(call.id, "Дуэль уже началась")
+
+    # списываем ставки обоих
+    add_balance(d["challenger"], -d["amount"])
+    add_balance(d["target"], -d["amount"])
+    d["stage"] = "countdown"
+    bot.answer_callback_query(call.id, "Принято!")
+    try:
+        bot.edit_message_text(
+            f"@{d['target_uname']} принял ваш запрос!\n"
+            f"Дуэль начнётся через...",
+            chat_id, call.message.message_id)
+    except Exception:
+        pass
+    threading.Thread(target=duel_countdown, args=(chat_id, d), daemon=True).start()
+
+def duel_countdown(chat_id, d):
+    try:
+        for n in ("3", "2", "1"):
+            time.sleep(1)
+            bot.send_message(chat_id, f"⏳ <b>{n}</b>")
+        time.sleep(2)  # на нуле — 2 секунды тишины
+        kb = types.InlineKeyboardMarkup()
+        kb.add(types.InlineKeyboardButton(
+            "🔫 СТРЕЛЯТЬ!!!!", callback_data=f"duel:shoot:{d['id']}"))
+        bot.send_message(chat_id,
+            "💥 <b>СЕЙЧАСТ!!!!</b>\n<b>СТРЕЛЯТЬ 🔫!!!!</b>", reply_markup=kb)
+        d["stage"] = "shoot"
+        time.sleep(DUEL_SHOOT_TIMEOUT)
+        if not d["finished"]:
+            # никто не выстрелил — ничья, возврат ставок
+            add_balance(d["challenger"], d["amount"])
+            add_balance(d["target"], d["amount"])
+            bot.send_message(chat_id,
+                f"⌛ Никто не выстрелил. Ничья — ставки возвращены "
+                f"({d['amount']} монет каждому).")
+            d["finished"] = True
+    except Exception as e:
+        print("Ошибка дуэли:", e)
+        d["finished"] = True
+
+@bot.callback_query_handler(func=lambda c: c.data.startswith("duel:shoot:"))
+def duel_shoot(call):
+    chat_id = call.message.chat.id
+    d = DUELS.get(chat_id)
+    if not d or d["finished"] or d["stage"] != "shoot":
+        return bot.answer_callback_query(call.id)
+    if call.from_user.id not in (d["challenger"], d["target"]):
+        return bot.answer_callback_query(call.id, "Ты не участник дуэли!")
+    d["finished"] = True
+    winner = call.from_user.id
+    add_balance(winner, d["amount"] * 2)
     wn = get_user(winner)[1]
-    bot.send_message(chat_id,
-        f"⚔️ Дуэль состоялась!\n🏆 <b>{wn}</b> побеждает и забирает {amount*2} монет!")
+    bot.answer_callback_query(call.id, "Пиф-паф!")
+    try:
+        bot.edit_message_text(
+            f"🔫 Пиф-паф!\n\n"
+            f"🏆 <b>{wn}</b> выстрелил первым и победил!\n"
+            f"Банк забран: <b>{d['amount'] * 2}</b> монет.",
+            chat_id, call.message.message_id)
+    except Exception:
+        pass
+
+@bot.callback_query_handler(func=lambda c: c.data == "m:duel")
+def cb_duel(call):
+    bot.answer_callback_query(call.id)
+    bot.send_message(call.message.chat.id,
+        "⚔️ Вызов на дуэль: /duel @ник сумма\n"
+        "Оба ставят монеты, победитель забирает банк.\n"
+        "После принятия — отсчёт 3, 2, 1 и СТРЕЛЯТЬ: кто быстрее нажмёт кнопку, "
+        "тот и победил 🔫")
 
 @bot.message_handler(commands=["rob"])
 def rob_cmd(m):
@@ -1016,373 +1066,7 @@ def caseopen_cmd(m):
         bot.send_message(m.chat.id,
             "🎁 КЕЙС ДЖЕКПОТА! <b>+2000</b> монет! 💎 Город аплодирует.")
 
-# ---------- 10. ДУРАК (PvP, приглашение в личку) ----------
-def other(g, uid):
-    return g["players"][0] if g["players"][1] == uid else g["players"][1]
-
-@bot.message_handler(commands=["durak"])
-def durak_cmd(m):
-    if m.chat.id in GAMES:
-        return bot.send_message(m.chat.id, "Партия уже идёт — доиграй её.")
-    opp = None
-    if m.reply_to_message:
-        opp = m.reply_to_message.from_user
-    elif len(m.text.split()) > 1:
-        uid, u = resolve_target(m.text.split()[1])
-        if u:
-            class FakeU: pass
-            fu = FakeU()
-            fu.id = uid
-            fu.first_name = u[1]
-            fu.username = u[2]
-            opp = fu
-    if opp is None or opp.id == m.from_user.id:
-        return bot.send_message(
-            m.chat.id, "Кого вызываем? Ответь на сообщение соперника или: /durak @ник")
-
-    invitee = get_user(opp.id, opp)
-    if invitee[7]:
-        return bot.send_message(m.chat.id, f"{invitee[1]} забанен — игра невозможна.")
-    if invitee[3] < BET:
-        return bot.send_message(m.chat.id, f"У {invitee[1]} нет {BET} монет на ставку.")
-    if opp.id in DURAK_INVITES:
-        return bot.send_message(m.chat.id, "У этого игрока уже есть непринятое приглашение.")
-
-    get_user(m.from_user.id, m.from_user)
-    DURAK_INVITES[opp.id] = (m.chat.id, m.from_user.id)
-    kb = types.InlineKeyboardMarkup()
-    kb.add(types.InlineKeyboardButton("✅ Принять", callback_data="dkv:ok"),
-           types.InlineKeyboardButton("❌ Отказаться", callback_data="dkv:no"))
-    try:
-        bot.send_message(opp.id,
-            f"🃏 <b>Тебя позвали играть в дурака!</b>\n\n"
-            f"Игрок: <b>{uname_of(m.from_user.id)}</b>\n"
-            f"Ставка: {BET} монет с каждого, банк {BET*2}.\n"
-            f"Игра пройдёт в чате, откуда был вызов.\n\n"
-            f"⚠️ За отказ штраф: случайно либо <b>1000</b> монет, "
-            f"либо ставка ({BET}).",
-            reply_markup=kb)
-        bot.send_message(m.chat.id,
-            f"📬 Приглашение отправлено в личку игроку {uname_of(opp.id)}. Ждём ответ.")
-    except Exception:
-        DURAK_INVITES.pop(opp.id, None)
-        bot.send_message(m.chat.id,
-            f"Не удалось написать в личку игроку {uname_of(opp.id)} — "
-            f"он должен первым написать боту /start.")
-
-@bot.callback_query_handler(func=lambda c: c.data.startswith("dkv:"))
-def durak_invite_cb(call):
-    invitee_id = call.from_user.id
-    pend = DURAK_INVITES.get(invitee_id)
-    if not pend:
-        return bot.answer_callback_query(call.id, "Приглашение уже неактуально")
-    chat_id, challenger_id = pend
-    u = get_user(invitee_id, call.from_user)
-
-    if call.data == "dkv:ok":
-        DURAK_INVITES.pop(invitee_id)
-        bot.answer_callback_query(call.id, "Принято!")
-        try:
-            bot.edit_message_text(
-                f"🃏 Ты принял вызов от {uname_of(challenger_id)}. Игра началась!",
-                call.message.chat.id, call.message.message_id)
-        except Exception:
-            pass
-        class FakeU: pass
-        fu = FakeU()
-        fu.id = invitee_id
-        fu.first_name = u[1]
-        fu.username = u[2]
-        challenger_u = get_user(challenger_id)
-        chu = FakeU()
-        chu.id = challenger_id
-        chu.first_name = challenger_u[1]
-        chu.username = challenger_u[2]
-        durak_start(chat_id, chu, fu)
-    else:
-        DURAK_INVITES.pop(invitee_id)
-        bot.answer_callback_query(call.id, "Отказано")
-        penalty = random.choice([1000, BET])
-        penalty = min(penalty, u[3])
-        add_balance(invitee_id, -penalty)
-        try:
-            bot.edit_message_text(
-                f"❌ Ты отказался от игры с {uname_of(challenger_id)}.\n"
-                f"💸 Штраф: <b>-{penalty}</b> монет.",
-                call.message.chat.id, call.message.message_id)
-        except Exception:
-            pass
-        try:
-            bot.send_message(challenger_id,
-                f"🃏 {uname_of(invitee_id)} отказался от игры в дурака.\n"
-                f"Он заплатил штраф {penalty} монет.")
-        except Exception:
-            pass
-        bot.send_message(chat_id,
-            f"🃏 {uname_of(invitee_id)} отказался от партии. Штраф: {penalty} монет.")
-
-def durak_start(chat_id, a, b):
-    for u in (a, b):
-        gu = get_user(u.id, u)
-        if gu[7]:
-            return bot.send_message(chat_id, f"{gu[1]} забанен — игра невозможна.")
-        if gu[3] < BET:
-            return bot.send_message(chat_id, f"У {gu[1]} нет {BET} монет на ставку.")
-    for u in (a, b):
-        add_balance(u.id, -BET)
-    deck = deck36()
-    hands = {a.id: [deck.pop() for _ in range(6)],
-             b.id: [deck.pop() for _ in range(6)]}
-    trump = deck[-1][1] if deck else random.choice(SUITS)
-    def max_trump(cards):
-        ts = [c[0] for c in cards if c[1] == trump]
-        return max(ts) if ts else 0
-    atk = a.id if max_trump(hands[a.id]) >= max_trump(hands[b.id]) else b.id
-    GAMES[chat_id] = {"players": [a.id, b.id], "hands": hands, "deck": deck,
-                      "trump": trump, "attacker": atk,
-                      "defender": other({"players": [a.id, b.id]}, atk),
-                      "table": [], "phase": "attack", "msg_id": None}
-    bot.send_message(chat_id,
-        f"🃏 <b>Дурак!</b> Ставка {BET} монет с каждого, банк {BET*2}.\n"
-        f"Козырь: <b>{trump}</b>")
-    durak_render(chat_id)
-
-def durak_end(chat_id, winner):
-    GAMES.pop(chat_id)
-    add_balance(winner, BET * 2)
-    bot.send_message(chat_id,
-        f"🏆 <b>{get_user(winner)[1]}</b> победил в дураке и забирает {BET*2} монет!")
-
-def durak_check_end(chat_id):
-    g = GAMES[chat_id]
-    if g["deck"]:
-        return False
-    for pid in g["players"]:
-        if not g["hands"][pid]:
-            durak_end(chat_id, pid)
-            return True
-    return False
-
-def durak_refill(chat_id):
-    g = GAMES[chat_id]
-    for pid in g["players"]:
-        while len(g["hands"][pid]) < 6 and g["deck"]:
-            g["hands"][pid].append(g["deck"].pop())
-
-def durak_render(chat_id):
-    g = GAMES.get(chat_id)
-    if not g:
-        return
-    names = {pid: uname_of(pid) for pid in g["players"]}
-    lines = [f"🃏 <b>ДУРАК</b> | Козырь: <b>{g['trump']}</b> | Колода: {len(g['deck'])}"]
-    for pid in g["players"]:
-        hs = " ".join(f"<code>{fmt(c)}</code>" for c in g["hands"][pid]) or "пусто"
-        lines.append(f"{names[pid]}: {hs}")
-    tstr = " ".join(
-        fmt(x[0]) + ("/" + fmt(x[1]) if x[1] else "/?") for x in g["table"]) or "пусто"
-    lines.append(f"\nСтол: {tstr}")
-    kb = types.InlineKeyboardMarkup(row_width=3)
-    if g["phase"] == "attack":
-        lines.append(f"⚔️ Атакует: <b>{names[g['attacker']]}</b>")
-        ranks_on = {x[0] for pair in g["table"] for x in pair if x}
-        for i, c in enumerate(g["hands"][g["attacker"]]):
-            if not g["table"] or c[0] in ranks_on:
-                kb.insert(types.InlineKeyboardButton(
-                    fmt(c), callback_data=f"dk:atk:{i}"))
-        if g["table"] and all(x[1] for x in g["table"]):
-            kb.add(types.InlineKeyboardButton("Бито ✅", callback_data="dk:done"))
-        lines.append("Подкинь карту того же ранга или нажми Бито."
-                     if g["table"] else "Выбери карту для атаки.")
-    else:
-        lines.append(f"🛡 Отбивается: <b>{names[g['defender']]}</b>")
-        last = next(x for x in reversed(g["table"]) if not x[1])
-        for i, c in enumerate(g["hands"][g["defender"]]):
-            if beats(c, last[0], g["trump"]):
-                kb.insert(types.InlineKeyboardButton(
-                    fmt(c), callback_data=f"dk:cov:{i}"))
-        kb.add(types.InlineKeyboardButton("Взять 🖐", callback_data="dk:take"))
-    text = "\n".join(lines)
-    if g["msg_id"]:
-        try:
-            bot.edit_message_text(text, chat_id, g["msg_id"],
-                                  reply_markup=kb, parse_mode="HTML")
-        except Exception:
-            pass
-    else:
-        sent = bot.send_message(chat_id, text, reply_markup=kb)
-        g["msg_id"] = sent.message_id
-
-@bot.callback_query_handler(func=lambda c: c.data.startswith("dk:"))
-def durak_cb(call):
-    chat_id = call.message.chat.id
-    g = GAMES.get(chat_id)
-    if not g:
-        return bot.answer_callback_query(call.id, "Партия уже завершена")
-    uid = call.from_user.id
-    _, act, idx_s = call.data.split(":")
-    idx = int(idx_s)
-    if g["phase"] == "attack" and uid == g["attacker"] and act == "atk":
-        hand = g["hands"][uid]
-        if idx >= len(hand):
-            return bot.answer_callback_query(call.id)
-        c = hand[idx]
-        ranks_on = {x[0] for pair in g["table"] for x in pair if x}
-        if g["table"] and c[0] not in ranks_on:
-            return bot.answer_callback_query(call.id, "Ранг должен совпадать со столом!")
-        if len(g["table"]) >= 6 or len(g["table"]) >= len(g["hands"][g["defender"]]):
-            return bot.answer_callback_query(call.id, "Стол переполнен — жми Бито!")
-        hand.pop(idx)
-        g["table"].append([c, None])
-        g["phase"] = "defense"
-        bot.answer_callback_query(call.id)
-        if not durak_check_end(chat_id):
-            durak_render(chat_id)
-    elif g["phase"] == "defense" and uid == g["defender"] and act == "cov":
-        hand = g["hands"][uid]
-        if idx >= len(hand):
-            return bot.answer_callback_query(call.id)
-        last = next(x for x in reversed(g["table"]) if not x[1])
-        if not beats(hand[idx], last[0], g["trump"]):
-            return bot.answer_callback_query(call.id, "Эта карта не бьёт!")
-        last[1] = hand.pop(idx)
-        g["phase"] = "attack"
-        bot.answer_callback_query(call.id)
-        if not durak_check_end(chat_id):
-            durak_render(chat_id)
-    elif g["phase"] == "attack" and uid == g["attacker"] and act == "done":
-        if not (g["table"] and all(x[1] for x in g["table"])):
-            return bot.answer_callback_query(call.id)
-        g["table"] = []
-        g["attacker"], g["defender"] = g["defender"], g["attacker"]
-        bot.answer_callback_query(call.id, "Бито!")
-        durak_refill(chat_id)
-        if not durak_check_end(chat_id):
-            durak_render(chat_id)
-    elif g["phase"] == "defense" and uid == g["defender"] and act == "take":
-        for pair in g["table"]:
-            g["hands"][uid].append(pair[0])
-            if pair[1]:
-                g["hands"][uid].append(pair[1])
-        g["table"] = []
-        g["phase"] = "attack"
-        bot.answer_callback_query(call.id, "Взял карты 🖐")
-        durak_refill(chat_id)
-        if not durak_check_end(chat_id):
-            durak_render(chat_id)
-
-# ---------- 11. ПОКЕР ----------
-HAND_NAMES = ["Старшая карта", "Пара", "Две пары", "Тройка", "Стрит",
-              "Флеш", "Фулл-хаус", "Каре", "Стрит-флеш"]
-MULT = [0, 1, 2, 3, 5, 8, 12, 25, 100]
-
-def eval_hand(cards):
-    ranks = sorted([c[0] for c in cards], reverse=True)
-    suits = [c[1] for c in cards]
-    counts = {}
-    for r in ranks:
-        counts[r] = counts.get(r, 0) + 1
-    vals = sorted(counts.values(), reverse=True)
-    flush = len(set(suits)) == 1
-    straight = ranks == [14, 5, 4, 3, 2] or \
-        all(ranks[i] - ranks[i+1] == 1 for i in range(4))
-    if flush and straight: return 8
-    if 4 in vals: return 7
-    if 3 in vals and 2 in vals: return 6
-    if flush: return 5
-    if straight: return 4
-    if 3 in vals: return 3
-    if vals.count(2) >= 2: return 2
-    if 2 in vals: return 1
-    return 0
-
-def send_poker(chat_id):
-    p = POKER[chat_id]
-    cards_line = " ".join(
-        ("✅" if i in p["sel"] else "") + f"<code>{fmt(c)}</code>"
-        for i, c in enumerate(p["hand"]))
-    cat = eval_hand(p["hand"])
-    text = (f"♠️ <b>ПОКЕР</b> | Ставка {BET}\n"
-            f"Игрок: {uname_of(p['uid'])}\nРука: {cards_line}\n"
-            f"Комбинация: <b>{HAND_NAMES[cat]}</b>\n\n"
-            "Отметь карты, которые хочешь поменять (до 5), "
-            "затем «Менять». Или оставь руку как есть.")
-    kb = types.InlineKeyboardMarkup(row_width=5)
-    for i in range(5):
-        kb.insert(types.InlineKeyboardButton(
-            f"{'✅' if i in p['sel'] else i+1}", callback_data=f"pk:{i}"))
-    kb.add(types.InlineKeyboardButton("🔄 Менять", callback_data="pk:go"),
-           types.InlineKeyboardButton("🚫 Оставить", callback_data="pk:skip"))
-    if p.get("msg_id"):
-        try:
-            bot.edit_message_text(text, chat_id, p["msg_id"],
-                                  reply_markup=kb, parse_mode="HTML")
-        except Exception:
-            pass
-    else:
-        sent = bot.send_message(chat_id, text, reply_markup=kb)
-        p["msg_id"] = sent.message_id
-
-@bot.message_handler(commands=["poker"])
-def poker_cmd(m):
-    if m.chat.id in POKER:
-        return bot.send_message(m.chat.id, "Рука уже идёт — доиграй её.")
-    u = get_user(m.from_user.id, m.from_user)
-    if u[7]:
-        return bot.send_message(m.chat.id, "Ты забанен.")
-    if u[3] < BET:
-        return bot.send_message(m.chat.id, f"Нужно минимум {BET} монет.")
-    add_balance(m.from_user.id, -BET)
-    deck = deck36()
-    POKER[m.chat.id] = {"uid": m.from_user.id, "deck": deck,
-                        "hand": [deck.pop() for _ in range(5)],
-                        "sel": set(), "msg_id": None}
-    send_poker(m.chat.id)
-
-@bot.callback_query_handler(func=lambda c: c.data.startswith("pk:"))
-def poker_cb(call):
-    chat_id = call.message.chat.id
-    p = POKER.get(chat_id)
-    if not p or call.from_user.id != p["uid"]:
-        return bot.answer_callback_query(call.id)
-    if call.data in ("pk:go", "pk:skip"):
-        bot.answer_callback_query(call.id)
-        for i in sorted(p["sel"]):
-            p["hand"][i] = p["deck"].pop()
-        bot_hand = [p["deck"].pop() for _ in range(5)]
-        counts = {}
-        for c in bot_hand:
-            counts[c[0]] = counts.get(c[0], 0) + 1
-        keep = [i for i, c in enumerate(bot_hand) if counts[c[0]] >= 2]
-        if not keep:
-            order = sorted(range(5), key=lambda i: bot_hand[i][0])
-            keep = order[2:]
-        for i in range(5):
-            if i not in keep:
-                bot_hand[i] = p["deck"].pop()
-        pc, bc = eval_hand(p["hand"]), eval_hand(bot_hand)
-        if pc > bc:
-            add_balance(p["uid"], BET * MULT[pc])
-        elif pc == bc:
-            add_balance(p["uid"], BET)
-        POKER.pop(chat_id)
-        pl = " ".join(f"<code>{fmt(c)}</code>" for c in p["hand"])
-        bl = " ".join(f"<code>{fmt(c)}</code>" for c in bot_hand)
-        res = (f"🎉 Победа! Выигрыш +{BET*MULT[pc]} монет!" if pc > bc
-               else "🤝 Ничья — ставка возвращается." if pc == bc
-               else "💸 Бот выиграл, ставка сгорела.")
-        bot.send_message(chat_id,
-            f"Твоя рука: {pl}\nКомбинация: <b>{HAND_NAMES[pc]}</b>\n\n"
-            f"Рука бота: {bl}\nКомбинация: <b>{HAND_NAMES[bc]}</b>\n\n{res}")
-    else:
-        i = int(call.data[3:])
-        if i in p["sel"]:
-            p["sel"].discard(i)
-        else:
-            p["sel"].add(i)
-        bot.answer_callback_query(call.id)
-        send_poker(chat_id)
-
-# ---------- 12. МИНИ-ИГРА ДУРАК ИЗ МИНИ-ПРИЛОЖЕНИЯ ----------
+# ---------- 10. НАГРАДА ИЗ МИНИ-ПРИЛОЖЕНИЯ (победа в Дурака) ----------
 @bot.message_handler(content_types=["web_app_data"])
 def handle_web_app_data(message):
     try:
@@ -1390,31 +1074,9 @@ def handle_web_app_data(message):
     except Exception:
         return
 
-    # --- Донат из мини-приложения ---
-    if data.get("type") == "star_donate":
-        stars = data.get("stars", 0)
-        coins = data.get("coins", 0)
-        if stars <= 0 or coins <= 0:
-            return bot.reply_to(message, "❌ Ошибка данных.")
-        price = stars * 100
-        payload = json.dumps({"kind": "webapp", "stars": stars, "coins": coins})
-        try:
-            bot.send_invoice(
-                message.chat.id,
-                title=f"Пакет доната: {stars} звёзд",
-                description=f"Начислено: {coins:,} игровых монет.",
-                provider_token="",
-                currency="XTR",
-                prices=[LabeledPrice(label=f"{stars} ⭐", amount=price)],
-                start_parameter=f"ds_star_{stars}",
-                payload=payload)
-        except Exception as e:
-            bot.send_message(message.chat.id, f"⚠️ Не удалось открыть счёт: {e}")
-        return
-
     # --- Победа в мини-игре Дурак ---
     if data.get("type") == "durak_win":
-        user_id = message.from_user.id   # берём ID из сообщения, не из данных!
+        user_id = message.from_user.id   # ID берём из сообщения, не из данных!
         score = data.get("score", 0)
         cards_left = data.get("cards_left", 0)
 
@@ -1446,11 +1108,10 @@ def handle_web_app_data(message):
         bot.send_message(message.chat.id,
             f"🃏 <b>Победа в Дурака!</b>\n\n"
             f"🏆 Награда: <b>+{reward:,}</b> монет • +10 опыта\n"
-            f"🎮 Карт у соперника осталось: {cards_left}\n"
             f"💰 Баланс: {u2[3]:,} монет")
         return
 
-# ---------- 13. ДОНАТЫ (Telegram Stars) ----------
+# ---------- 11. ДОНАТЫ (Telegram Stars) ----------
 @bot.callback_query_handler(func=lambda c: c.data == "m:donate")
 def cb_donate(call):
     bot.answer_callback_query(call.id)
@@ -1550,17 +1211,11 @@ def paid(m):
             pass
         return
 
-    # Пополнение из /star или мини-приложения
+    # Пополнение из /star
     try:
         pd = json.loads(payload)
-        if pd.get("kind") == "topup":
-            stars = pd["stars"]
-            coins = stars * STAR_RATE
-        elif pd.get("kind") == "webapp":
-            stars = pd["stars"]
-            coins = pd["coins"]
-        else:
-            raise ValueError
+        stars = pd["stars"]
+        coins = stars * STAR_RATE
     except Exception:
         stars = sp.total_amount // 100
         coins = stars * STAR_RATE
@@ -1577,7 +1232,7 @@ def paid(m):
     except Exception:
         pass
 
-# ---------- 14. ДОНАТ-ПАНЕЛЬ ----------
+# ---------- 12. ДОНАТ-ПАНЕЛЬ ----------
 @bot.callback_query_handler(func=lambda c: c.data == "m:dpanel")
 def cb_dpanel(call):
     bot.answer_callback_query(call.id)
@@ -1608,7 +1263,7 @@ def dpanel(chat_id, uid):
         f"• доступ к этой панели",
         reply_markup=kb)
 
-# ---------- 15. АДМИН-ПАНЕЛЬ И ЗАЯВКИ-АНКЕТА ----------
+# ---------- 13. АДМИН-ПАНЕЛЬ И ЗАЯВКИ-АНКЕТА ----------
 @bot.callback_query_handler(func=lambda c: c.data == "m:panel")
 def cb_panel(call):
     bot.answer_callback_query(call.id)
@@ -1785,14 +1440,14 @@ def review_cmd(m):
         except Exception:
             pass
 
-# ---------- 16. ЭКЗАМЕН НА ПОВЫШЕНИЕ (до 9 ранга) ----------
+# ---------- 14. ЭКЗАМЕН НА ПОВЫШЕНИЕ (до 9 ранга) ----------
 ADV_QS = [
     "1/10. В группе одновременно начался массовый флуд, кто-то выложил "
     "запрещённый контент, а несколько пользователей пишут в личку админу "
     "«где модерация?». Как ты расставишь приоритеты и в какой "
     "последовательности будешь действовать в первые 15 минут?",
     "2/10. Участник регулярно нарушает правила, но у него высокая "
-    "вовлечённость: много комментирует, запускает обсуждения, собирает "
+    "вовлеченность: много комментирует, запускает обсуждения, собирает "
     "реакции. Как ты будешь балансировать между активностью и правилами? "
     "Дай план из 3–4 шагов.",
     "3/10. Спор двух авторитетных участников быстро накаляется. Какие "
@@ -1806,7 +1461,7 @@ ADV_QS = [
     "используешь, кого уведомляешь, какие данные собираешь для "
     "старшего админа.",
     "6/10. Часть пользователей игнорирует закреплённые правила. Что ты "
-    "сделаешь, чтобы повысить осведомлённость, не превращая чат в "
+    "сделаешь, чтобы повысить осведомленность, не превращая чат в "
     "«напоминалку» и не раздражая остальных?",
     "7/10. Как ты организуешь хранение и быстрый доступ к доказательствам "
     "нарушений (скриншоты, ссылки, логи)? Предложи простую и надёжную "
@@ -1897,7 +1552,7 @@ def adv_answer(m):
         bot.send_message(m.chat.id,
             f"Принято. Вопрос {st['step'] + 1}/10:\n\n{ADV_QS[st['step']]}")
 
-# ---------- 17. АДМИН-КОМАНДЫ ----------
+# ---------- 15. АДМИН-КОМАНДЫ ----------
 @bot.message_handler(commands=["mute", "unmute"])
 def adm_mute(m):
     lvl = admin_lvl(m.from_user.id)
@@ -2223,7 +1878,7 @@ def adms_cmd(m):
         f"👥 <b>Администрация DEAD STREETS:</b>\n{txt}\n\n"
         f"📊 <b>Лимиты мест:</b>\n{quotas}")
 
-# ---------- 18. /spl — ДОСТУП ПРОГРАММИСТА К БАЗЕ ----------
+# ---------- 16. /spl И /sql — ДОСТУП К БАЗЕ ----------
 @bot.message_handler(commands=["spl"])
 def spl_cmd(m):
     uid = m.from_user.id
@@ -2326,7 +1981,6 @@ def spl_cb(call):
         except Exception:
             pass
 
-# ---------- 19. ПАНЕЛЬ ПРОГРАММИСТА И /sql ----------
 @bot.callback_query_handler(func=lambda c: c.data == "m:dev")
 def cb_dev(call):
     if call.from_user.id != DEV_ID:
@@ -2347,6 +2001,16 @@ def dev_panel(chat_id):
         "• /setadmin @ник уровень — назначить админа (1-12)\n"
         "• /bc текст — рассылка\n"
         "• /spl — управление доступом к базе")
+
+def can_sql(uid):
+    if uid == DEV_ID:
+        return True
+    lvl = admin_lvl(uid)
+    if lvl == 11:
+        return True
+    if lvl == 12 and uid in SPL_APPROVED:
+        return True
+    return False
 
 @bot.message_handler(commands=["sql"])
 def sql_cmd(m):
@@ -2377,7 +2041,7 @@ def stats_cmd(m):
     bot.send_message(m.chat.id,
         f"📊 Игроков: {n}\n💰 Монет в экономике: {s:,}\n⚠️ Варнов выдано: {w}")
 
-# ---------- 20. ФОНОВЫЙ ОБРАБОТЧИК (всегда последним!) ----------
+# ---------- 17. ФОНОВЫЙ ОБРАБОТЧИК (всегда последним!) ----------
 @bot.message_handler(func=lambda m: True)
 def all_messages(m):
     row = db.execute("SELECT until FROM mutes WHERE user_id=?",
@@ -2395,7 +2059,7 @@ def all_messages(m):
     db.execute("UPDATE users SET xp=xp+2 WHERE id=?", (m.from_user.id,))
     db.commit()
 
-# ---------- 21. ЗАПУСК С ПЕРЕЗАПУСКОМ ПРИ ОБРЫВАХ СЕТИ ----------
+# ---------- 18. ЗАПУСК С ПЕРЕЗАПУСКОМ ПРИ ОБРЫВАХ СЕТИ ----------
 while True:
     try:
         bot.infinity_polling(timeout=90, long_polling_timeout=90)
