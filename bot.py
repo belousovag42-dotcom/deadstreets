@@ -5,7 +5,7 @@ from telebot import types
 from telebot.types import LabeledPrice, MenuButtonWebApp, WebAppInfo, ReplyKeyboardMarkup
 
 # ---------- 1. НАСТРОЙКИ ----------
-TOKEN = "8602301760:AAFsGGywE7X_7ot7t_-z8LjeqV48ASf2cxw"        # токен от BotFather (в кавычках!)
+TOKEN = "8602301760:AAHhB5dhA2NjPz3GiJ7vY-5ymUAIJk9Qpi4"        # токен от BotFather (в кавычках!)
 DEV_ID = 7294623977         # твой Telegram ID
 MINIAPP_URL = "https://belousovag42-dotcom.github.io/belousovag42-dotcom/"
 
