@@ -3,113 +3,389 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ранги DEAD STREETS</title>
+<title>DEAD STREETS</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    background: #16181d;
-    color: #e8e8e8;
-    font-family: -apple-system, 'Segoe UI', Roboto, sans-serif;
-    padding: 20px 14px 40px;
-  }
-  h1 {
-    text-align: center;
-    font-size: 22px;
-    color: #7ec8f5;
-    margin-bottom: 4px;
-  }
-  .subtitle {
-    text-align: center;
-    font-size: 13px;
-    color: #8a8f98;
-    margin-bottom: 20px;
-  }
-  .rank-card {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: #1e2127;
-    border: 1px solid #2a2e36;
-    border-radius: 12px;
-    padding: 14px 16px;
-    margin-bottom: 10px;
-  }
-  .rank-info .name {
-    font-size: 16px;
-    font-weight: 600;
-    margin-bottom: 3px;
-  }
-  .rank-info .days {
-    font-size: 12px;
-    color: #8a8f98;
-  }
-  .price {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    background: #2a2118;
-    color: #f5b544;
-    font-weight: 600;
-    font-size: 14px;
-    padding: 6px 12px;
-    border-radius: 20px;
-  }
-  .footer {
-    text-align: center;
-    font-size: 11px;
-    color: #5a5f68;
-    margin-top: 24px;
-    line-height: 1.6;
-  }
+  * { margin:0; padding:0; box-sizing:border-box; user-select:none; }
+  body { background:#16181d; color:#e8e8e8; font-family:-apple-system,'Segoe UI',Roboto,sans-serif; padding:12px; }
+  h1 { text-align:center; font-size:20px; color:#7ec8f5; margin-bottom:6px; }
+  .tabs { display:flex; gap:8px; justify-content:center; margin-bottom:12px; }
+  .tab { padding:8px 16px; border-radius:20px; background:#1e2127; border:1px solid #2a2e36; color:#8a8f98; font-size:14px; cursor:pointer; }
+  .tab.active { color:#fff; border-color:#7ec8f5; }
+  .screen { display:none; }
+  .screen.active { display:block; }
+  .subtitle { text-align:center; font-size:13px; color:#8a8f98; margin-bottom:14px; }
+  .big-btn { display:block; width:100%; padding:16px; margin:10px 0; border-radius:14px; border:none;
+    background:#2b3444; color:#fff; font-size:17px; font-weight:600; cursor:pointer; }
+  .big-btn:active { opacity:.75; }
+  .big-btn.gold { background:#2a2118; color:#f5b544; }
+  .big-btn.green { background:#2e9e4f; }
+  .big-btn.purple { background:#3a2440; }
+  .mode-card { display:flex; align-items:center; justify-content:space-between;
+    background:#1e2127; border:1px solid #2a2e36; border-radius:12px; padding:14px 16px; margin-bottom:10px; cursor:pointer; }
+  .mode-card:active { opacity:.75; }
+  .mode-card .t { font-size:16px; font-weight:600; }
+  .mode-card .d { font-size:12px; color:#8a8f98; margin-top:3px; }
+  .srv { display:flex; align-items:center; justify-content:space-between;
+    background:#1e2127; border:1px solid #2a2e36; border-radius:12px; padding:13px 16px; margin-bottom:9px; }
+  .srv .name { font-size:15px; font-weight:600; }
+  .srv .cnt { font-size:12px; color:#8a8f98; margin-top:2px; }
+  .srv button { background:#2e9e4f; border:none; color:#fff; font-weight:600; padding:8px 18px; border-radius:10px; cursor:pointer; }
+  .srv button:disabled { opacity:.35; }
+  .info { display:flex; justify-content:space-between; font-size:13px; color:#8a8f98; margin-bottom:8px; }
+  .trump { color:#f5b544; font-weight:600; }
+  #table { min-height:120px; background:#1e2127; border:1px solid #2a2e36; border-radius:12px; padding:10px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:center; margin-bottom:10px; }
+  .pair { display:flex; gap:2px; }
+  .card { width:52px; height:74px; border-radius:8px; background:#2b3444; border:2px solid #555; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:16px; font-weight:700; color:#fff; }
+  .card.red { color:#ff6b6b; }
+  .card.back { background:#3a2440; color:#8a5aa0; }
+  .card.beat { position:relative; left:14px; top:6px; }
+  .card.click { border-color:#7ec8f5; cursor:pointer; }
+  .card.click:active { opacity:.7; }
+  #hand { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; min-height:80px; }
+  #botHand { display:flex; gap:4px; justify-content:center; min-height:40px; }
+  .controls { display:flex; gap:10px; justify-content:center; margin-top:10px; }
+  .btn { padding:10px 22px; border-radius:10px; border:none; font-size:15px; font-weight:600; color:#fff; background:#2b3444; cursor:pointer; }
+  .btn.green { background:#2e9e4f; }
+  .btn.red { background:#c0392b; }
+  .btn:disabled { opacity:.35; }
+  .btn:active { opacity:.75; }
+  #msg { text-align:center; font-size:14px; color:#7ec8f5; min-height:20px; margin:6px 0; }
+  #result { text-align:center; font-size:18px; font-weight:700; margin-top:10px; min-height:24px; }
+  .rank-card { display:flex; align-items:center; justify-content:space-between; background:#1e2127; border:1px solid #2a2e36; border-radius:12px; padding:13px 16px; margin-bottom:9px; }
+  .rank-card.omega { border-color:#b57edc; background:#241a2e; }
+  .rank-info .name { font-size:15px; font-weight:600; }
+  .rank-info .days { font-size:12px; color:#8a8f98; }
+  .price { background:#2a2118; color:#f5b544; font-weight:600; font-size:14px; padding:6px 14px; border-radius:20px; border:none; cursor:pointer; }
+  .price:active { opacity:.7; }
+  .footer { text-align:center; font-size:11px; color:#5a5f68; margin-top:20px; }
+  .back-link { text-align:center; color:#7ec8f5; font-size:14px; cursor:pointer; margin-top:10px; }
 </style>
 </head>
 <body>
 
-  <h1>💠 Ранги DEAD STREETS</h1>
-  <div class="subtitle">Поддержи проект — получи статус</div>
+<h1>♠ DEAD STREETS ♣</h1>
+<div class="tabs">
+  <div class="tab active" onclick="showScreen('menu', this)">🏠 Меню</div>
+  <div class="tab" onclick="showScreen('ranks', this)">🏅 Ранги</div>
+</div>
 
-  <div id="ranks"></div>
+<!-- ============ МЕНЮ ============ -->
+<div id="menu" class="screen active">
+  <div class="subtitle">Выбирай, как сыграем</div>
+  <button class="big-btn gold" onclick="gotoMode()">📡 Вещать всем</button>
+  <button class="big-btn" onclick="gotoRanks()">🏅 Ранги проекта</button>
+  <div class="footer">DEAD STREETS ⭐ · Оплата через Telegram Stars</div>
+</div>
 
-  <div class="footer">
-    Создай miniapp Telegram ⭐<br>
-    Здесь твой слоган или ссылка
+<!-- ============ ВЫБОР РЕЖИМА ============ -->
+<div id="mode" class="screen">
+  <div class="subtitle">Режим игры</div>
+
+  <div class="mode-card" onclick="startSingle()">
+    <div><div class="t">🎮 Одиночный с ботом</div>
+    <div class="d">Классический дурак против ИИ</div></div>
+    <span style="font-size:24px">→</span>
   </div>
 
-<script>
-  const ranks = [
-    { name: "Бега",          days: "7 дней",  price: 7  },
-    { name: "Дельта",        days: "7 дней",  price: 13 },
-    { name: "Усмиритель",    days: "14 дней", price: 20 },
-    { name: "Альфа",         days: "14 дней", price: 26 },
-    { name: "Глава Альфа",   days: "14 дней", price: 33 },
-    { name: "Менеджер",      days: "14 дней", price: 40 },
-    { name: "Прототип",      days: "14 дней", price: 46 },
-    { name: "Спонсор бега",  days: "7 дней",  price: 53 },
-    { name: "Спонсор",       days: "7 дней",  price: 60 },
-    { name: "Альфа спонсор", days: "7 дней",  price: 66 },
-  ];
+  <div class="mode-card" onclick="gotoServers()">
+    <div><div class="t">🌐 Мультиплеер</div>
+    <div class="d">Сервера от 2 до 4 игроков · 5 серверов</div></div>
+    <span style="font-size:24px">→</span>
+  </div>
 
-  const container = document.getElementById("ranks");
-  ranks.forEach(r => {
-    const card = document.createElement("div");
-    card.className = "rank-card";
-    card.innerHTML = `
-      <div class="rank-info">
-        <div class="name">${r.name}</div>
-        <div class="days">${r.days}</div>
-      </div>
-      <div class="price">${r.price} ⭐</div>
-    `;
-    container.appendChild(card);
+  <div class="back-link" onclick="showScreen('menu', tabs[0])">← Назад в меню</div>
+</div>
+
+<!-- ============ СПИСОК СЕРВЕРОВ ============ -->
+<div id="servers" class="screen">
+  <div class="subtitle">Серверы мультиплеера · 2–4 игрока</div>
+  <div id="srvList"></div>
+  <div id="srvMsg" style="text-align:center;font-size:13px;color:#f5b544;min-height:20px;margin-top:8px;"></div>
+  <div class="back-link" onclick="gotoMode2()">← К выбору режима</div>
+</div>
+
+<!-- ============ ИГРА ============ -->
+<div id="game" class="screen">
+  <div class="info">
+    <span id="deckInfo">Колода: 36</span>
+    <span>Козырь: <span class="trump" id="trumpInfo">?</span></span>
+    <span id="discardInfo">Сброс: 0</span>
+  </div>
+  <div id="botHand"></div>
+  <div id="table"></div>
+  <div id="msg"></div>
+  <div id="hand"></div>
+  <div class="controls">
+    <button class="btn green" id="btnBito" onclick="bito()">Бито</button>
+    <button class="btn red" id="btnTake" onclick="takeCards()">Беру</button>
+  </div>
+  <div id="result"></div>
+  <div class="back-link" onclick="backToMenu()">← Выйти из игры</div>
+</div>
+
+<!-- ============ РАНГИ ============ -->
+<div id="ranks" class="screen">
+  <div class="subtitle">Поддержи проект — получи статус</div>
+  <div id="ranksList"></div>
+  <div class="footer">DEAD STREETS ⭐ · Оплата через Telegram Stars</div>
+</div>
+
+<script>
+const BOT_USERNAME = "@Promocodgame_bot"; // юзернейм бота без @
+const tabs = document.querySelectorAll(".tab");
+
+function showScreen(id, el) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  if (el) el.classList.add("active");
+}
+function gotoMode()  { showScreen("mode", null); }
+function gotoMode2() { showScreen("mode", null); }
+function gotoRanks() { showScreen("ranks", tabs[1]); }
+function backToMenu(){ showScreen("menu", tabs[0]); }
+
+// ---------- РАНГИ ----------
+const ranks = [
+  { key:"beta",         name:"Бета",          days:"7 дней",  price:7  },
+  { key:"delta",        name:"Дельта",        days:"7 дней",  price:13 },
+  { key:"usmiritel",    name:"Усмиритель",    days:"14 дней", price:20 },
+  { key:"alfa",         name:"Альфа",         days:"14 дней", price:26 },
+  { key:"glava_alfa",   name:"Глава Альфа",   days:"14 дней", price:33 },
+  { key:"menedger",     name:"Менеджер",      days:"14 дней", price:40 },
+  { key:"prototip",     name:"Прототип",      days:"14 дней", price:46 },
+  { key:"sponsor_beta", name:"Спонсор бета",  days:"7 дней",  price:53 },
+  { key:"sponsor",      name:"Спонсор",       days:"7 дней",  price:60 },
+  { key:"alfa_sponsor", name:"Альфа спонсор", days:"7 дней",  price:66 },
+  { key:"omega",        name:"Омега",         days:"30 дней", price:80 },
+];
+
+const rl = document.getElementById("ranksList");
+ranks.forEach(r => {
+  const card = document.createElement("div");
+  card.className = "rank-card" + (r.key === "omega" ? " omega" : "");
+  card.innerHTML = `
+    <div class="rank-info"><div class="name">${r.name}</div><div class="days">${r.days}</div></div>
+    <button class="price" onclick="pay('${r.key}')">${r.price} ⭐</button>`;
+  rl.appendChild(card);
+});
+
+function pay(key) {
+  const link = "https://t.me/" + BOT_USERNAME + "?start=pay_" + key;
+  const tg = window.Telegram?.WebApp;
+  if (tg && tg.openTelegramLink) tg.openTelegramLink(link);
+  else window.open(link, "_blank");
+}
+
+// ---------- СЕРВЕРЫ ----------
+// Важно: реальные цифры онлайна появятся, когда подключим игровой сервер.
+const SERVERS = [
+  { id:1, name:"Сервер 1 · Трущобы",  players:0, max:4 },
+  { id:2, name:"Сервер 2 · Порт",     players:0, max:4 },
+  { id:3, name:"Сервер 3 · Завод",    players:0, max:4 },
+  { id:4, name:"Сервер 4 · Район",    players:0, max:4 },
+  { id:5, name:"Сервер 5 · Центр",    players:0, max:4 },
+];
+
+function gotoServers() {
+  const list = document.getElementById("srvList");
+  list.innerHTML = "";
+  SERVERS.forEach(s => {
+    const row = document.createElement("div");
+    row.className = "srv";
+    row.innerHTML = `
+      <div><div class="name">${s.name}</div>
+      <div class="cnt">Игроков: ${s.players}/${s.max}</div></div>
+      <button onclick="joinServer(${s.id})">Войти</button>`;
+    list.appendChild(row);
+  });
+  document.getElementById("srvMsg").textContent = "";
+  showScreen("servers", null);
+}
+
+function joinServer(id) {
+  const s = SERVERS.find(x => x.id === id);
+  if (s.players >= s.max) {
+    document.getElementById("srvMsg").textContent = "⛔ Сервер заполнен, попробуй другой.";
+    return;
+  }
+  document.getElementById("srvMsg").textContent =
+    `⏳ Подключение к «${s.name}»... Ожидаем игроков (нужно минимум 2).`;
+  // Здесь позже будет реальное подключение к игровому серверу.
+}
+
+// ---------- ДУРАК ----------
+const SUITS = ["♠","♥","♦","♣"];
+const RANKS = ["6","7","8","9","10","В","Д","К","Т"];
+let deck=[], trump=0, myHand=[], botHand=[], table=[], attacker="p", phase="", over=false;
+
+function startSingle() { showScreen("game", null); newGame(); }
+
+function newGame() {
+  deck = [];
+  for (let s=0;s<4;s++) for (let r=0;r<9;r++) deck.push({s,r});
+  for (let i=deck.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [deck[i],deck[j]]=[deck[j],deck[i]]; }
+  trump = deck[deck.length-1].s;
+  myHand=[]; botHand=[]; table=[]; over=false; attacker="p"; phase="attack";
+  document.discard = 0;
+  for (let i=0;i<6;i++) myHand.push(deck.pop());
+  for (let i=0;i<6;i++) botHand.push(deck.pop());
+  document.getElementById("result").textContent = "";
+  msg("Твой ход — атакуй!");
+  render();
+}
+
+function beats(a, b) {
+  if (a.s === b.s) return a.r > b.r;
+  return a.s === trump && b.s !== trump;
+}
+
+function refill() {
+  while (myHand.length < 6 && deck.length) myHand.push(deck.pop());
+  while (botHand.length < 6 && deck.length) botHand.push(deck.pop());
+  checkWin();
+}
+
+function checkWin() {
+  if (deck.length === 0) {
+    if (!myHand.length && !botHand.length) { over=true; msg(""); document.getElementById("result").textContent = "🤝 Ничья!"; }
+    else if (!myHand.length) { over=true; msg(""); document.getElementById("result").textContent = "🏆 Ты победил!"; }
+    else if (!botHand.length) { over=true; msg(""); document.getElementById("result").textContent = "💀 Ты проиграл..."; }
+  }
+}
+
+function msg(t){ document.getElementById("msg").textContent = t; }
+function cardHTML(c, cls){ return `<div class="card ${cls} ${SUITS[c.s]==="♥"||SUITS[c.s]==="♦"?"red":""}">${RANKS[c.r]}<br>${SUITS[c.s]}</div>`; }
+
+function render() {
+  document.getElementById("deckInfo").textContent = "Колода: " + deck.length;
+  document.getElementById("discardInfo").textContent = "Сброс: " + (document.discard||0);
+  document.getElementById("trumpInfo").textContent = SUITS[trump];
+
+  document.getElementById("botHand").innerHTML = botHand.map(()=>`<div class="card back">🂠</div>`).join("");
+
+  document.getElementById("table").innerHTML = table.map(p =>
+    `<div class="pair">${cardHTML(p.atk,"")}${p.def?cardHTML(p.def,"beat"):""}</div>`).join("");
+
+  const h = document.getElementById("hand");
+  h.innerHTML = "";
+  myHand.forEach((c,i) => {
+    const div = document.createElement("div");
+    div.className = "card " + ((SUITS[c.s]==="♥"||SUITS[c.s]==="♦")?"red":"") + (canPlay(c)?" click":"");
+    div.innerHTML = RANKS[c.r] + "<br>" + SUITS[c.s];
+    if (canPlay(c)) div.onclick = () => playCard(i);
+    h.appendChild(div);
   });
 
-  // Подключение к Telegram (для будущих платежей звёздами)
-  const tg = window.Telegram?.WebApp;
-  if (tg) {
-    tg.expand();
+  document.getElementById("btnBito").disabled = !(attacker==="p" && phase==="add");
+  document.getElementById("btnTake").disabled = !(attacker==="b" && phase==="defend");
+}
+
+function canPlay(c) {
+  if (over) return false;
+  if (attacker==="p") {
+    if (phase==="attack") return table.length===0;
+    if (phase==="add") return table.length>0 && table.length<6 &&
+      table.some(p => p.atk.r===c.r || (p.def && p.def.r===c.r));
   }
+  if (attacker==="b" && phase==="defend") {
+    const u = table.find(p=>!p.def);
+    return u ? beats(c, u.atk) : false;
+  }
+  return false;
+}
+
+function playCard(i) {
+  const c = myHand.splice(i,1)[0];
+  if (attacker==="p") {
+    table.push({atk:c, def:null});
+    botDefendStep();
+  } else {
+    const u = table.find(p=>!p.def);
+    u.def = c;
+    msg("Отбито! Ход бота...");
+    setTimeout(botTurn, 600);
+  }
+  render();
+}
+
+function botDefendStep() {
+  const u = table.find(p=>!p.def);
+  let best = -1;
+  for (let i=0;i<botHand.length;i++)
+    if (beats(botHand[i], u.atk) && (best<0 || botHand[best].r > botHand[i].r)) best = i;
+  if (best>=0) {
+    u.def = botHand.splice(best,1)[0];
+    phase = "add";
+    msg("Бот отбил. Добавь карту или Бито.");
+  } else {
+    table.forEach(p => { botHand.push(p.atk); if (p.def) botHand.push(p.def); });
+    document.discard = document.discard||0;
+    table = []; refill();
+    if (over) return;
+    phase = "attack";
+    msg("Бот забрал карты. Твой ход!");
+  }
+  render();
+}
+
+function bito() {
+  document.discard = (document.discard||0) + table.length*2;
+  table = []; refill();
+  if (over) { render(); return; }
+  attacker = "b"; phase = "attack";
+  msg("Бито! Теперь атакует бот.");
+  setTimeout(botTurn, 600);
+  render();
+}
+
+function takeCards() {
+  table.forEach(p => { myHand.push(p.atk); if (p.def) myHand.push(p.def); });
+  table = []; refill();
+  if (over) { render(); return; }
+  attacker = "b"; phase = "attack";
+  msg("Ты забрал карты. Бот атакует!");
+  setTimeout(botTurn, 600);
+  render();
+}
+
+function botTurn() {
+  if (over) { render(); return; }
+  let idx = -1;
+  if (table.length===0) {
+    idx = 0;
+    for (let i=1;i<botHand.length;i++) if (botHand[i].r < botHand[idx].r) idx = i;
+    if (idx>=0) {
+      table.push({atk:botHand.splice(idx,1)[0], def:null});
+      phase = "defend";
+      msg("Бот атаковал. Отбей карту или жми «Беру».");
+      render();
+      return;
+    }
+  } else if (attacker==="b" && table.length<6 && botHand.length) {
+    const vals = table.map(p=>p.atk.r).concat(table.filter(p=>p.def).map(p=>p.def.r));
+    for (let i=0;i<botHand.length;i++) if (vals.includes(botHand[i].r)) { idx=i; break; }
+    if (idx>=0) {
+      table.push({atk:botHand.splice(idx,1)[0], def:null});
+      phase = "defend";
+      msg("Бот подкинул. Отбей или жми «Беру».");
+      render();
+      return;
+    }
+  }
+  // боту нечем ходить — бито
+  document.discard = (document.discard||0) + table.length*2;
+  table = []; refill();
+  if (over) { render(); return; }
+  attacker = "p"; phase = "attack";
+  msg("Бито от бота! Твой ход.");
+  render();
+}
+
+const tg = window.Telegram?.WebApp;
+if (tg) tg.expand();
 </script>
 
 </body>
-  </html>
+   </html>
