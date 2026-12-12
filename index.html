@@ -6,252 +6,326 @@
 <title>DEAD STREETS</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{
-  --bg:#0a0b12; --card:#121420; --card2:#1a1d2b;
-  --gold:#f1c40f; --purple:#9b59b6; --red:#e74c3c; --green:#2ecc71;
-  --text:#f1faee; --muted:#7f8c8d; --border:#2c3e50;
-}
-body{font-family:'Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:10px;overflow-x:hidden}
-h1{text-align:center;color:var(--gold);text-transform:uppercase;letter-spacing:2px;margin:10px 0 12px;font-size:22px}
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:#0a0b12;color:#f1faee;margin:0;padding:10px;overflow-x:hidden}
+h1{text-align:center;color:#f1c40f;margin:10px 0 12px;font-size:22px;letter-spacing:2px}
 .tabs{display:flex;gap:8px;margin-bottom:14px}
-.tabs button{flex:1;padding:10px;background:var(--card);border:1px solid var(--border);color:var(--muted);border-radius:10px;font-size:14px;font-weight:600;cursor:pointer}
-.tabs button.active{background:var(--card2);color:var(--gold);border-color:var(--gold)}
+.tabs button{flex:1;padding:10px;background:#121420;border:1px solid #2c3e50;color:#7f8c8d;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer}
+.tabs button.active{background:#1a1d2b;color:#f1c40f;border-color:#f1c40f}
 .screen{display:none}.screen.active{display:block}
-/* ---- РАНГИ ---- */
 .products-list{display:flex;flex-direction:column;gap:12px}
-.product-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;transition:transform .1s}
+.product-card{background:#121420;border:1px solid #2c3e50;border-radius:16px;padding:16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
 .product-card:active{transform:scale(.98)}
-.product-info h3{margin:0 0 5px;font-size:18px;font-weight:600}
-.product-info span{font-size:13px;color:var(--muted)}
-.stars-count{font-size:18px;font-weight:bold;color:var(--gold);display:flex;align-items:center;gap:5px}
-.stars-count span{color:#f1faee;font-size:14px}
-.product-card.omega-card{background:linear-gradient(135deg,#2c3e50 0%,var(--purple) 100%);border:none;box-shadow:0 0 15px rgba(155,89,182,.4)}
-.product-card.omega-card .stars-count{color:#fff}
-.footer-note{margin-top:18px;text-align:center;font-size:12px;color:var(--muted);border-top:1px solid var(--border);padding-top:10px}
-/* ---- ДУРАК ---- */
-.game-top{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:10px;font-size:14px}
-.trump{color:var(--gold);font-weight:bold;font-size:18px}
-.table-zone{background:var(--card);border:1px solid var(--border);border-radius:12px;min-height:110px;padding:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin-bottom:10px}
-.pcard{width:46px;height:64px;background:#fff;color:#111;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold;font-size:15px;border:2px solid #999;cursor:pointer;user-select:none;position:relative}
+.product-info h3{margin:0 0 5px;font-size:18px}
+.product-info span{font-size:13px;color:#7f8c8d}
+.stars-count{font-size:18px;font-weight:bold;color:#f1c40f}
+.omega-card{background:linear-gradient(135deg,#2c3e50,#9b59b6);border:none;box-shadow:0 0 15px rgba(155,89,182,.4)}
+.footer-note{margin-top:18px;text-align:center;font-size:12px;color:#7f8c8d;border-top:1px solid #2c3e50;padding-top:10px}
+.game-top{display:flex;justify-content:space-between;background:#121420;border:1px solid #2c3e50;border-radius:12px;padding:10px 14px;margin-bottom:10px;font-size:14px}
+.trump{color:#f1c40f;font-weight:bold;font-size:18px}
+.table-zone{background:#121420;border:1px solid #2c3e50;border-radius:12px;min-height:100px;padding:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px}
+.pcard{width:48px;height:66px;background:#fff;color:#111;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold;font-size:16px;border:2px solid #999;cursor:pointer;user-select:none}
 .pcard.red{color:#c0392b}
-.pcard.trump{border-color:var(--gold);box-shadow:0 0 8px rgba(241,196,15,.5)}
-.pcard.beat{opacity:.55;transform:scale(.85);margin-left:-14px}
-.pcard.sel{outline:3px solid var(--green)}
+.pcard.trump{border-color:#f1c40f;box-shadow:0 0 8px rgba(241,196,15,.5)}
+.pcard.beat{opacity:.5;margin-left:-30px;transform:rotate(12deg)}
+.pcard.sel{outline:3px solid #2ecc71}
 .hand{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:70px;margin-bottom:10px}
-.game-btns{display:flex;gap:8px}
-.game-btns button{flex:1;padding:12px;border:none;border-radius:10px;font-size:15px;font-weight:bold;cursor:pointer;color:#fff}
-#btn-take{background:var(--red)} #btn-bito{background:var(--green)}
+.game-btns{display:flex;gap:8px;margin-bottom:10px}
+.game-btns button{flex:1;padding:12px;border:none;border-radius:10px;font-weight:bold;font-size:15px;color:#fff;cursor:pointer}
+#btn-take{background:#e74c3c}#btn-bito{background:#2ecc71}
 #btn-take:disabled,#btn-bito:disabled{opacity:.35}
-.log{background:var(--card);border-radius:10px;padding:10px;font-size:13px;color:var(--muted);min-height:44px;margin-top:10px}
+.log{background:#121420;border-radius:10px;padding:10px;font-size:13px;color:#7f8c8d;min-height:44px}
 </style>
 </head>
 <body>
-
 <h1>DEAD STREETS</h1>
-
 <div class="tabs">
-  <button id="tab-ranks" class="active" onclick="showTab('ranks')">💎 Ранги</button>
-  <button id="tab-durak" onclick="showTab('durak')">🃏 Дурак</button>
+  <button id="tab-ranks" class="active" onclick="showTab('ranks')">Ранги</button>
+  <button id="tab-durak" onclick="showTab('durak')">Дурак</button>
 </div>
 
-<!-- ЭКРАН 1: РАНГИ -->
 <div id="screen-ranks" class="screen active">
   <div class="products-list" id="products-container"></div>
   <div class="footer-note">Оплата через Telegram Stars</div>
 </div>
 
-<!-- ЭКРАН 2: ДУРАК -->
 <div id="screen-durak" class="screen">
   <div class="game-top">
-    <span>🤖 Бот: <b id="bot-count">0</b></span>
+    <span>Бот: <b id="bot-count">0</b></span>
     <span>Козырь: <span class="trump" id="trump-suit">?</span></span>
-    <span>🃏 Колода: <b id="deck-count">0</b></span>
+    <span>Колода: <b id="deck-count">0</b></span>
   </div>
   <div class="table-zone" id="table"></div>
   <div class="hand" id="hand"></div>
   <div class="game-btns">
-    <button id="btn-take" onclick="playerTake()" disabled>Забрать</button>
-    <button id="btn-bito" onclick="playerBito()" disabled>Бито ✅</button>
+    <button id="btn-take" onclick="playerTake()" disabled>Взять</button>
+    <button id="btn-bito" onclick="playerBito()" disabled>Бито</button>
   </div>
-  <div class="log" id="log">Нажми «Новая игра», чтобы начать.</div>
-  <div class="game-btns" style="margin-top:10px">
-    <button style="background:var(--gold);color:#000" onclick="newGame()">🔄 Новая игра</button>
+  <div class="log" id="log">Нажми «Новая игра».</div>
+  <div class="game-btns">
+    <button style="background:#f1c40f;color:#000" onclick="newGame()">Новая игра</button>
   </div>
 </div>
 
 <script>
-const tg = window.Telegram.WebApp;
+var tg = window.Telegram.WebApp;
 tg.ready();
 
 function showTab(name){
-  document.getElementById('screen-ranks').classList.toggle('active', name==='ranks');
-  document.getElementById('screen-durak').classList.toggle('active', name==='durak');
-  document.getElementById('tab-ranks').classList.toggle('active', name==='ranks');
-  document.getElementById('tab-durak').classList.toggle('active', name==='durak');
+  document.getElementById('screen-ranks').className = 'screen' + (name==='ranks'?' active':'');
+  document.getElementById('screen-durak').className = 'screen' + (name==='durak'?' active':'');
+  document.getElementById('tab-ranks').className = name==='ranks'?'active':'';
+  document.getElementById('tab-durak').className = name==='durak'?'active':'';
 }
 
-/* ================= РАНГИ ================= */
-const products = [
-  {id:'beta',name:'Бета',days:7,stars:7},
-  {id:'delta',name:'Дельта',days:7,stars:13},
-  {id:'pacifier',name:'Усмиритель',days:14,stars:20},
-  {id:'alpha',name:'Альфа',days:14,stars:26},
-  {id:'alpha_head',name:'Глава Альфа',days:14,stars:33},
-  {id:'manager',name:'Менеджер',days:14,stars:40},
-  {id:'prototype',name:'Прототип',days:14,stars:46},
-  {id:'sponsor_beta',name:'Спонсор бета',days:7,stars:53},
-  {id:'sponsor',name:'Спонсор',days:7,stars:60},
-  {id:'alpha_sponsor',name:'Альфа спонсор',days:7,stars:66},
-  {id:'omega',name:'Омега',days:30,stars:80,isOmega:true}
+/* ---------- РАНГИ ---------- */
+var products = [
+  ['beta','Бета',7,7,false],['delta','Дельта',7,13,false],['pacifier','Усмиритель',14,20,false],
+  ['alpha','Альфа',14,26,false],['alpha_head','Глава Альфа',14,33,false],
+  ['manager','Менеджер',14,40,false],['prototype','Прототип',14,46,false],
+  ['sponsor_beta','Спонсор бета',7,53,false],['sponsor','Спонсор',7,60,false],
+  ['alpha_sponsor','Альфа спонсор',7,66,false],['omega','Омега',30,80,true]
 ];
-const pc = document.getElementById('products-container');
-products.forEach(p=>{
-  const d=document.createElement('div');
-  d.className='product-card'+(p.isOmega?' omega-card':'');
-  d.innerHTML=`<div class="product-info"><h3>${p.name}</h3><span>${p.days} дней</span></div>
-               <div class="stars-count">${p.stars} <span>★</span></div>`;
-  d.onclick=()=>tg.sendData('buy:'+p.name);
+var pc = document.getElementById('products-container');
+for (var i=0;i<products.length;i++){
+  var p = products[i];
+  var d = document.createElement('div');
+  d.className = 'product-card' + (p[4]?' omega-card':'');
+  d.innerHTML = '<div class="product-info"><h3>'+p[1]+'</h3><span>'+p[2]+' дней</span></div>'
+              + '<div class="stars-count">'+p[3]+' &#9733;</div>';
+  d.setAttribute('data-name', p[1]);
+  d.onclick = function(){ tg.sendData('buy:' + this.getAttribute('data-name')); };
   pc.appendChild(d);
-});
+}
 
-/* ================= ДУРАК ================= */
-const SUITS=['♠','♥','♦','♣'];
-const RNAME={6:'6',7:'7',8:'8',9:'9',10:'10',11:'В',12:'Д',13:'К',14:'А'};
-let deck=[],trumpSuit='',player=[],bot=[],table=[],attacker='player',
-    phase='idle',gameOn=false,logEl=document.getElementById('log');
+/* ---------- ДУРАК (вся логика внутри мини-аппки) ---------- */
+var SUITS = ['♠','♥','♦','♣'];
+var RNAMES = {6:'6',7:'7',8:'8',9:'9',10:'10',11:'В',12:'Д',13:'К',14:'А'};
+
+var deck=[], trump='', playerHand=[], botHand=[], table=[];
+var attacker='player', phase='idle', gameOn=false;
+
+function log(t){ document.getElementById('log').textContent = t; }
 
 function newGame(){
   deck=[];
-  for(const s of SUITS) for(let r=6;r<=14;r++) deck.push({r,s});
-  deck.sort(()=>Math.random()-0.5);
-  player=deck.splice(0,6); bot=deck.splice(0,6);
-  trumpSuit=deck[deck.length-1].s;
+  for (var s=0;s<4;s++) for (var r=6;r<=14;r++) deck.push({r:r,s:SUITS[s]});
+  for (var i=deck.length-1;i>0;i--){
+    var j=Math.floor(Math.random()*(i+1));
+    var t=deck[i]; deck[i]=deck[j]; deck[j]=t;
+  }
+  playerHand = deck.splice(0,6);
+  botHand = deck.splice(0,6);
+  trump = deck[deck.length-1].s;
   table=[]; attacker='player'; gameOn=true;
-  log('Раздача! Козырь: '+trumpSuit+'. Ты атакуешь — выбери карту.');
+  log('Раздача! Козырь: '+trump+'. Ты атакуешь — выбери карту.');
   render();
-  setTimeout(botTurnIfNeeded,600);
 }
-function log(t){ logEl.textContent=t; }
-function beats(a,d){ return (d.s===a.s&&d.r>a.r)||(d.s===trumpSuit&&a.s!==trumpSuit); }
-function cardHTML(c,cls,cb){
-  const d=document.createElement('div');
-  d.className='pcard'+(c.s==='♥'||c.s==='♦'?' red':'')+(c.s===trumpSuit?' trump':'')+(cls?' '+cls:'');
-  d.innerHTML=`<span>${RNAME[c.r]}</span><span style="font-size:18px">${c.s}</span>`;
-  if(cb)d.onclick=cb;
+
+function beats(a, d){
+  return (d.s===a.s && d.r>a.r) || (d.s===trump && a.s!==trump);
+}
+
+function ranksOnTable(){
+  var s={};
+  for (var i=0;i<table.length;i++){ s[table[i].a.r]=1; if(table[i].d) s[table[i].d.r]=1; }
+  return s;
+}
+function unbeaten(){
+  for (var i=0;i<table.length;i++) if(!table[i].d) return table[i];
+  return null;
+}
+
+function cardEl(c, cls, onclick){
+  var d=document.createElement('div');
+  var red = (c.s==='♥'||c.s==='♦');
+  d.className='pcard'+(red?' red':'')+(c.s===trump?' trump':'')+(cls?' '+cls:'');
+  d.innerHTML='<div style="font-size:13px">'+RNAMES[c.r]+'</div><div style="font-size:22px">'+c.s+'</div>';
+  if(onclick) d.onclick=onclick;
   return d;
 }
+
 function render(){
-  document.getElementById('bot-count').textContent=bot.length;
-  document.getElementById('deck-count').textContent=deck.length;
-  document.getElementById('trump-suit').textContent=trumpSuit||'—';
-  const tz=document.getElementById('table'); tz.innerHTML='';
-  table.forEach(pair=>{
-    tz.appendChild(cardHTML(pair.a,''));
-    if(pair.d) tz.appendChild(cardHTML(pair.d,'beat'));
-  });
-  const hand=document.getElementById('hand'); hand.innerHTML='';
-  player.forEach((c,i)=>hand.appendChild(cardHTML(c,'',()=>onCard(i))));
-  document.getElementById('btn-take').disabled=!(gameOn&&attacker==='bot'&&phase==='defend');
-  document.getElementById('btn-bito').disabled=!(gameOn&&attacker==='player'&&phase==='add');
+  document.getElementById('bot-count').textContent = botHand.length;
+  document.getElementById('deck-count').textContent = deck.length;
+  document.getElementById('trump-suit').textContent = trump || '—';
+
+  var tz=document.getElementById('table'); tz.innerHTML='';
+  for (var i=0;i<table.length;i++){
+    tz.appendChild(cardEl(table[i].a,''));
+    if(table[i].d) tz.appendChild(cardEl(table[i].d,'beat'));
+  }
+
+  var h=document.getElementById('hand'); h.innerHTML='';
+  for (var k=0;k<playerHand.length;k++){
+    (function(idx){ h.appendChild(cardEl(playerHand[idx],'',function(){ onCard(idx); })); })(k);
+  }
+
+  document.getElementById('btn-take').disabled = !(gameOn && attacker==='bot' && phase==='defend');
+  document.getElementById('btn-bito').disabled = !(gameOn && attacker==='player' && phase==='add' && !unbeaten());
 }
+
 function refill(){
-  const order=attacker==='player'?['player','bot']:['bot','player'];
-  for(const who of order){
-    const h=who==='player'?player:bot;
-    while(h.length<6&&deck.length) h.push(deck.shift());
+  var order = (attacker==='player') ? ['player','bot'] : ['bot','player'];
+  for (var o=0;o<2;o++){
+    var h = order[o]==='player' ? playerHand : botHand;
+    while (h.length<6 && deck.length>0) h.push(deck.shift());
   }
 }
-function ranksOnTable(){ const s=new Set(); table.forEach(p=>{s.add(p.a.r); if(p.d)s.add(p.d.r);}); return s; }
-function unbeaten(){ return table.find(p=>!p.d); }
+
+function checkWin(){
+  if (!gameOn) return;
+  if (deck.length===0){
+    if (botHand.length===0) return endGame(true);
+    if (playerHand.length===0) return endGame(false);
+  }
+}
 
 function onCard(i){
   if(!gameOn) return;
-  const c=player[i];
-  if(attacker==='player'&&phase==='attack'){
-    if(table.length>0&&!ranksOnTable().has(c.r)){ log('Эта карта не бьёт по рангу — на столе нет такого номинала.'); return; }
-    if(table.length>=6){ log('Максимум 6 карт за круг.'); return; }
-    player.splice(i,1); table.push({a:c,d:null}); phase='defend';
-    log('Ты атаковал. Бот думает…'); render(); setTimeout(botTurnIfNeeded,700); return;
+  var c = playerHand[i];
+
+  /* Игрок атакует или подкидывает */
+  if (attacker==='player' && (phase==='attack' || phase==='add')){
+    if (table.length>0 && !ranksOnTable()[c.r]){
+      log('Можно подкидывать только номиналы, которые уже на столе.'); return;
+    }
+    if (table.length>=6){ log('Максимум 6 карт за круг.'); return; }
+    playerHand.splice(i,1);
+    table.push({a:c, d:null});
+    phase='defend';
+    log('Бот отбивается…');
+    render();
+    setTimeout(botDefend, 700);
+    return;
   }
-  if(attacker==='player'&&phase==='add'){
-    if(table.length>=12){ return; }
-    if(!ranksOnTable().has(c.r)){ log('Можно подкидывать только карты того же номинала.'); return; }
-    player.splice(i,1); table.push({a:c,d:null}); phase='defend';
-    log('Ты подкинул. Бот отбивается…'); render(); setTimeout(botTurnIfNeeded,700); return;
+
+  /* Игрок отбивается */
+  if (attacker==='bot' && phase==='defend'){
+    var t = unbeaten();
+    if (!t){ return; }
+    if (!beats(t.a, c)){
+      log('Эта карта не бьёт атаку. Возьми карту козырем или жми «Взять».');
+      return;
+    }
+    t.d = c;
+    playerHand.splice(i,1);
+    phase='botadds';
+    log('Отбил! Бот решает, подкидывать ли…');
+    render();
+    setTimeout(botAddOrBito, 700);
+    return;
   }
-  if(attacker==='bot'&&phase==='defend'){
-    const target=unbeaten();
-    if(!target||!beats(target.a,c)){ log('Эта карта не бьёт атаку. Забирай или не можешь отбиться.'); return; }
-    target.d=c; player.splice(i,1); phase='add';
-    log('Отбил! Можешь подкинуть или нажать «Бито».');
-    render(); setTimeout(botTurnIfNeeded,900);
-  }
 }
-function playerTake(){
-  if(!gameOn||attacker!=='bot'||phase!=='defend') return;
-  table.forEach(p=>{player.push(p.a); if(p.d)player.push(p.d);});
-  table=[]; log('Ты забрал карты. Бот снова атакует.');
-  refill(); checkWin(); if(gameOn){render(); setTimeout(botTurnIfNeeded,800);}
-}
-function playerBito(){
-  if(!gameOn||attacker!=='player'||phase!=='add') return;
-  table=[]; attacker='bot'; phase='attack';
-  log('Бито! Теперь атакует бот.'); refill(); render(); setTimeout(botTurnIfNeeded,800);
-}
-function botTurnIfNeeded(){
-  if(!gameOn) return;
-  if(attacker==='bot'&&(phase==='attack'||phase==='add')) botAttack();
-  else if(attacker==='player'&&phase==='defend') botDefend();
-}
-function botAttack(){
-  const unmatched=table.length===0;
-  let cand=null;
-  if(unmatched){
-    cand=bot.filter(c=>c.s!==trumpSuit).sort((a,b)=>a.r-b.r)[0]||bot.sort((a,b)=>a.r-b.r)[0];
-  }else{
-    const rs=ranksOnTable();
-    cand=bot.filter(c=>c.s!==trumpSuit&&rs.has(c.r)).sort((a,b)=>a.r-b.r)[0]
-         ||bot.filter(c=>rs.has(c.r)).sort((a,b)=>a.r-b.r)[0];
-  }
-  if(!cand||table.length>=12){ /* пас */ table=[]; attacker='player'; phase='attack';
-    log('Бот сказал «бито». Твой ход — атакуй.'); refill(); render(); return; }
-  bot.splice(bot.indexOf(cand),1); table.push({a:cand,d:null}); phase='defend';
-  log('Бот атакует. Отбивайся или забирай.'); render();
-}
+
 function botDefend(){
-  const t=unbeaten(); if(!t) return;
-  let best=null;
-  const nonTrump=bot.filter(c=>beats(t.a,c)&&c.s!==trumpSuit).sort((a,b)=>a.r-b.r)[0];
-  if(nonTrump) best=nonTrump;
-  else{
-    const tr=bot.filter(c=>beats(t.a,c)&&c.s===trumpSuit).sort((a,b)=>a.r-b.r)[0];
-    const anyTrump=bot.find(c=>c.s===trumpSuit);
-    if(tr) best=tr;
-    else if(anyTrump&&table.length>=2) best=null; /* рандом можно */
-  }
-  if(best){
-    bot.splice(bot.indexOf(best),1); t.d=best; phase='add';
-    log('Бот отбился. Подкидывай или жми «Бито».'); render();
-  }else{
-    table.forEach(p=>{bot.push(p.a); if(p.d)bot.push(p.d);});
-    table=[]; log('Бот забрал карты. Ты снова атакуешь.');
-    refill(); phase='attack'; render();
-  }
-}
-function checkWin(){
   if(!gameOn) return;
-  if(bot.length===0&&deck.length===0){ endGame(true); return; }
-  if(player.length===0&&deck.length===0){ endGame(false); return; }
+  var t = unbeaten();
+  if(!t) return;
+  var best=-1, bestR=99;
+  for (var i=0;i<botHand.length;i++){
+    var c=botHand[i];
+    if (beats(t.a,c) && c.s!==trump && c.r<bestR){ best=i; bestR=c.r; }
+  }
+  if (best<0){
+    for (var j=0;j<botHand.length;j++){
+      var c2=botHand[j];
+      if (beats(t.a,c2) && c2.r<bestR){ best=j; bestR=c2.r; }
+    }
+  }
+  if (best>=0){
+    t.d = botHand.splice(best,1)[0];
+    phase = 'add';
+    log('Бот отбился. Подкинь ещё или жми «Бито».');
+    render();
+  } else {
+    for (var k=0;k<table.length;k++){
+      botHand.push(table[k].a);
+      if(table[k].d) botHand.push(table[k].d);
+    }
+    table=[]; attacker='player'; phase='attack';
+    log('Бот не смог отбиться и забрал карты. Твой ход!');
+    refill(); checkWin(); if(gameOn) render();
+  }
 }
+
+function botAddOrBito(){
+  if(!gameOn) return;
+  var rs = ranksOnTable();
+  var cand=null, candR=99;
+  for (var i=0;i<botHand.length;i++){
+    var c=botHand[i];
+    if (table.length<6 && rs[c.r] && c.r<candR){ cand=c; candR=c.r; }
+  }
+  if (cand){
+    botHand.splice(botHand.indexOf(cand),1);
+    table.push({a:cand, d:null});
+    phase='defend';
+    log('Бот подкинул карту! Отбивайся или жми «Взять».');
+    render();
+  } else {
+    table=[]; attacker='player'; phase='attack';
+    log('Бито от бота! Теперь атакуешь ты.');
+    refill(); checkWin(); if(gameOn) render();
+  }
+}
+
+function playerTake(){
+  if(!gameOn || attacker!=='bot' || phase!=='defend') return;
+  for (var i=0;i<table.length;i++){
+    playerHand.push(table[i].a);
+    if(table[i].d) playerHand.push(table[i].d);
+  }
+  table=[]; attacker='player'; phase='attack';
+  log('Ты забрал карты. Бот снова атакует.');
+  refill(); checkWin(); if(gameOn){ render(); setTimeout(botAttack, 800); }
+}
+
+function playerBito(){
+  if(!gameOn || attacker!=='player' || phase!=='add') return;
+  table=[]; attacker='bot'; phase='attack';
+  log('Бито! Теперь атакует бот.');
+  refill(); checkWin(); if(gameOn){ render(); setTimeout(botAttack, 800); }
+}
+
+function botAttack(){
+  if(!gameOn) return;
+  var cand=null, candR=99;
+  for (var i=0;i<botHand.length;i++){
+    var c=botHand[i];
+    if (c.r<candR && (table.length===0 || ranksOnTable()[c.r])){
+      if (table.length===0 && c.s===trump && botHand.length>1 && deck.length>0){
+        continue; /* козырь бережёт, пока есть другие */
+      }
+      cand=c; candR=c.r;
+    }
+  }
+  if (!cand && table.length===0){
+    cand = botHand[0];
+    for (var k=0;k<botHand.length;k++) if(botHand[k].r<cand.r) cand=botHand[k];
+  }
+  if (!cand || table.length>=6){
+    table=[]; attacker='player'; phase='attack';
+    log('Битово от бота. Твой ход!');
+    refill(); checkWin(); if(gameOn) render();
+    return;
+  }
+  botHand.splice(botHand.indexOf(cand),1);
+  table.push({a:cand, d:null});
+  phase='defend';
+  log('Бот атакует! Отбей карту или жми «Взять».');
+  render();
+}
+
 function endGame(win){
   gameOn=false; render();
-  const score=win?300:50;
-  const cardsLeft=player.length;
-  log(win?'🏆 Ты победил! Награда отправляется боту…':'😔 Бот победил. Утешительная награда отправляется.');
-  setTimeout(()=>{
-    tg.sendData(JSON.stringify({type:'durak_win',score:score,cards_left:cardsLeft}));
-  },500);
+  var score = win ? 300 : 50;
+  var cardsLeft = playerHand.length;
+  log(win ? 'Ты победил! Награда отправляется боту…' : 'Бот победил. Утешительная награда — в чате.');
+  setTimeout(function(){
+    tg.sendData(JSON.stringify({type:'durak_win', score:score, cards_left:cardsLeft}));
+  }, 500);
 }
 </script>
 </body>
-                                                </html>
+  </html>
+  
