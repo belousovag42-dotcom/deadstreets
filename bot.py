@@ -5,7 +5,7 @@ from telebot import types
 from telebot.types import LabeledPrice, MenuButtonWebApp, WebAppInfo, ReplyKeyboardMarkup
 
 # ---------- 1. НАСТРОЙКИ ----------
-TOKEN = "ВСТАВЬ_СЮДА_НОВЫЙ_ТОКЕН_ОТ_BOTFATHER"   # ← новый токен! Старый отзови в @BotFather (/revoke)
+TOKEN = "8602301760:AAFsGGywE7X_7ot7t_-z8LjeqV48ASf2cxw"   # ← новый токен! Старый отзови в @BotFather (/revoke)
 DEV_ID = 7294623977
 MINIAPP_URL = "https://belousovag42-dotcom.github.io/deadstreets/"
 
