@@ -1,12 +1,12 @@
-# ================= DEAD STREETS BOT (единая сборка) =================
-import sqlite3, random, time, json, threading
+# ================= DEAD STREETS BOT (полная сборка для Pydroid3) =================
+import sqlite3, random, time, json, threading, os
 import telebot
 from telebot import types
 from telebot.types import LabeledPrice, MenuButtonWebApp, WebAppInfo, ReplyKeyboardMarkup
 
 # ---------- 1. НАСТРОЙКИ ----------
-TOKEN = "8602301760:AAHhB5dhA2NjPz3GiJ7vY-5ymUAIJk9Qpi4"        # токен от BotFather (в кавычках!)
-DEV_ID = 7294623977         # твой Telegram ID
+TOKEN = "ВСТАВЬ_СЮДА_НОВЫЙ_ТОКЕН_ОТ_BOTFATHER"   # ← новый токен! Старый отзови в @BotFather (/revoke)
+DEV_ID = 7294623977
 MINIAPP_URL = "https://belousovag42-dotcom.github.io/deadstreets/"
 
 bot = telebot.TeleBot(TOKEN, parse_mode="HTML")
@@ -33,53 +33,32 @@ except Exception as e:
 @bot.message_handler(commands=["app", "miniapp"])
 def open_miniapp(m):
     kb = ReplyKeyboardMarkup(resize_keyboard=True)
-    kb.add(types.KeyboardButton(
-        "🌆 Открыть DEAD STREETS",
-        web_app=WebAppInfo(url=MINIAPP_URL)))
+    kb.add(types.KeyboardButton("🌆 Открыть DEAD STREETS",
+                                 web_app=WebAppInfo(url=MINIAPP_URL)))
     bot.send_message(m.chat.id,
-        "🌆 Мини-приложение DEAD STREETS:\n"
-        "нажми кнопку внизу экрана — откроется весь интерфейс города.",
+        "🌆 Мини-приложение DEAD STREETS:\nнажми кнопку внизу экрана.",
         reply_markup=kb)
 
 # ---------- 2. БАЗА ДАННЫХ ----------
 db = sqlite3.connect("game.db", check_same_thread=False)
 db.executescript("""
 CREATE TABLE IF NOT EXISTS users(
-  id INTEGER PRIMARY KEY,
-  name TEXT,
-  username TEXT,
-  balance INTEGER DEFAULT 500,
-  job TEXT,
-  last_work INTEGER DEFAULT 0,
-  last_daily INTEGER DEFAULT 0,
-  banned INTEGER DEFAULT 0,
-  premium_until INTEGER DEFAULT 0,
-  donate_rank TEXT,
-  admin_level INTEGER DEFAULT 0,
-  xp INTEGER DEFAULT 0,
-  cases INTEGER DEFAULT 0,
-  bank INTEGER DEFAULT 0,
-  bank_until INTEGER DEFAULT 0,
-  last_rob INTEGER DEFAULT 0,
-  last_game_win INTEGER DEFAULT 0);
+  id INTEGER PRIMARY KEY, name TEXT, username TEXT,
+  balance INTEGER DEFAULT 500, job TEXT,
+  last_work INTEGER DEFAULT 0, last_daily INTEGER DEFAULT 0,
+  banned INTEGER DEFAULT 0, premium_until INTEGER DEFAULT 0,
+  donate_rank TEXT, admin_level INTEGER DEFAULT 0,
+  xp INTEGER DEFAULT 0, cases INTEGER DEFAULT 0,
+  bank INTEGER DEFAULT 0, bank_until INTEGER DEFAULT 0,
+  last_rob INTEGER DEFAULT 0, last_game_win INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS mutes(user_id INTEGER, until INTEGER);
 CREATE TABLE IF NOT EXISTS apps(
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id INTEGER,
-  name TEXT,
-  text TEXT,
-  status TEXT DEFAULT 'new',
-  reviewed_by INTEGER);
-CREATE TABLE IF NOT EXISTS warns(
-  user_id INTEGER,
-  reason TEXT,
-  by_id INTEGER,
-  ts INTEGER);
+  id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, name TEXT,
+  text TEXT, status TEXT DEFAULT 'new', reviewed_by INTEGER);
+CREATE TABLE IF NOT EXISTS warns(user_id INTEGER, reason TEXT, by_id INTEGER, ts INTEGER);
 CREATE TABLE IF NOT EXISTS access_requests(
-  request_id INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id INTEGER,
-  requested_time INTEGER,
-  status TEXT DEFAULT 'pending');
+  request_id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER,
+  requested_time INTEGER, status TEXT DEFAULT 'pending');
 """)
 db.commit()
 
@@ -87,10 +66,9 @@ CANON = ["id", "name", "username", "balance", "job", "last_work",
          "last_daily", "banned", "premium_until", "donate_rank", "admin_level",
          "xp", "cases", "bank", "bank_until", "last_rob", "last_game_win"]
 DEFAULTS = {"name": "игрок", "username": "", "balance": 500, "job": None,
-            "last_work": 0, "last_daily": 0, "banned": 0,
-            "premium_until": 0, "donate_rank": None, "admin_level": 0,
-            "xp": 0, "cases": 0, "bank": 0, "bank_until": 0,
-            "last_rob": 0, "last_game_win": 0}
+            "last_work": 0, "last_daily": 0, "banned": 0, "premium_until": 0,
+            "donate_rank": None, "admin_level": 0, "xp": 0, "cases": 0,
+            "bank": 0, "bank_until": 0, "last_rob": 0, "last_game_win": 0}
 
 def get_user(uid, u=None):
     cols = [r[1] for r in db.execute("PRAGMA table_info(users)")]
@@ -100,8 +78,7 @@ def get_user(uid, u=None):
             decl = ("TEXT" if c in ("name", "username", "job", "donate_rank")
                     else "INTEGER DEFAULT 0")
             db.execute(f"ALTER TABLE users ADD COLUMN {c} {decl}")
-            cols.append(c)
-            changed = True
+            cols.append(c); changed = True
     if changed:
         db.commit()
 
@@ -120,15 +97,14 @@ def get_user(uid, u=None):
         nm = u.first_name or "игрок"
         un = (u.username or "").lower()
         if row is None:
-            db.execute("INSERT INTO users(id, name, username, balance) "
-                       "VALUES(?,?,?,500)", (uid, nm, un))
+            db.execute("INSERT INTO users(id, name, username, balance) VALUES(?,?,?,500)",
+                       (uid, nm, un))
             db.commit()
             row = db.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
         else:
             cur = as_canon(row)
             if cur[1] != nm or (cur[2] or "") != un:
-                db.execute("UPDATE users SET name=?, username=? WHERE id=?",
-                           (nm, un, uid))
+                db.execute("UPDATE users SET name=?, username=? WHERE id=?", (nm, un, uid))
                 db.commit()
                 row = db.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
     elif row is None:
@@ -156,8 +132,7 @@ def find_by_username(uname):
     uname = uname.lstrip("@").lower()
     if not uname:
         return None
-    row = db.execute("SELECT id FROM users WHERE username=?",
-                     (uname,)).fetchone()
+    row = db.execute("SELECT id FROM users WHERE username=?", (uname,)).fetchone()
     if row:
         return get_user(row[0])
     return None
@@ -179,8 +154,7 @@ def uname_of(uid):
     return "@" + u[2] if u[2] else u[1]
 
 def greeting_text():
-    # Время игрока (Кузбасс = UTC+7)
-    hour = (time.gmtime(time.time() + 7 * 3600)).tm_hour
+    hour = (time.gmtime(time.time() + 7 * 3600)).tm_hour   # Кузбасс = UTC+7
     if 5 <= hour < 12:   return "Доброе утро"
     if 12 <= hour < 18:  return "Добрый день"
     if 18 <= hour < 23:  return "Добрый вечер"
@@ -204,52 +178,42 @@ TIERS = {
     "Омега":         (80, 30, 74),
 }
 
-ADMIN_RANKS = {
-    1: "стажёр", 2: "админ", 3: "известный админ",
-    4: "доверенный админ", 5: "младший модератор",
-    6: "модератор", 7: "старший модератор",
-    8: "зам. ветеран админа", 9: "ветеран админ",
-    10: "зам. главы", 11: "глава", 12: "программист",
-}
+ADMIN_RANKS = {1: "стажёр", 2: "админ", 3: "известный админ",
+               4: "доверенный админ", 5: "младший модератор",
+               6: "модератор", 7: "старший модератор",
+               8: "зам. ветеран админа", 9: "ветеран админ",
+               10: "зам. главы", 11: "глава", 12: "программист"}
 
-QUOTA = {1: 20, 2: 20, 3: 15, 4: 15, 5: 10, 6: 10,
-         7: 5, 8: 5, 9: 2, 10: 2, 11: 1, 12: 2}
+QUOTA = {1: 20, 2: 20, 3: 15, 4: 15, 5: 10, 6: 10, 7: 5, 8: 5, 9: 2, 10: 2, 11: 1, 12: 2}
 
 def quota_free(lvl):
     if lvl not in QUOTA:
         return 10**9
-    cnt = db.execute("SELECT COUNT(*) FROM users WHERE admin_level=?",
-                     (lvl,)).fetchone()[0]
+    cnt = db.execute("SELECT COUNT(*) FROM users WHERE admin_level=?", (lvl,)).fetchone()[0]
     return QUOTA[lvl] - cnt
 
 def quota_str(lvl):
     if lvl not in QUOTA:
         return f"{ADMIN_RANKS[lvl]} | без лимита"
-    cnt = db.execute("SELECT COUNT(*) FROM users WHERE admin_level=?",
-                     (lvl,)).fetchone()[0]
+    cnt = db.execute("SELECT COUNT(*) FROM users WHERE admin_level=?", (lvl,)).fetchone()[0]
     return f"{ADMIN_RANKS[lvl]} | {cnt}/{QUOTA[lvl]}"
 
 PERMS = {
-    1:  ["🧾 /donaters — список донатеров",
-         "👥 /adms — список администрации",
+    1:  ["🧾 /donaters — список донатеров", "👥 /adms — список администрации",
          "🔇 /mute @ник минуты • 🔊 /unmute @ник",
          "⚠️ /warn @ник причина • 📋 /warns @ник • ❌ /unwarn @ник"],
     2:  ["⛔ /ban @ник • 🔓 /unban @ник"],
     3:  ["📥 /apps — заявки • ✅ /accept номер • ❌ /reject номер"],
-    4:  ["💰 /give @ник сумма — выдать монеты (можно себе)",
-         "📉 /take @ник сумма — забрать монеты (можно у себя)",
+    4:  ["💰 /give @ник сумма • 📉 /take @ник сумма",
          "🚪 /kick @ник • ♻️ /reset @ник"],
     5:  ["🔇 мут до 7 дней (10080 минут)"],
-    6:  ["💼 /setjob @ник работа",
-         "🎁 /givecase @ник количество"],
+    6:  ["💼 /setjob @ник работа", "🎁 /givecase @ник количество"],
     7:  ["📋 /banlist — список забаненных"],
     8:  ["📣 /bc текст — рассылка всем игрокам"],
     9:  ["— почётные полномочия —"],
     10: ["🛠 /setadmin @ник уровень (до 7)"],
-    11: ["🛠 /setadmin @ник уровень (любой) • полный доступ",
-         "🧰 /sql SELECT ... — прямой доступ к базе"],
-    12: ["Всё как у зам. главы",
-         "🧰 /spl — запросить у главы доступ к базе"],
+    11: ["🛠 /setadmin @ник уровень (любой) • 🧰 /sql SELECT ..."],
+    12: ["Всё как у зам. главы", "🧰 /spl — запросить у главы доступ к базе"],
 }
 
 RULES = """⛓ ЗАКОНЫ ТЕНИ — УСТАВ АДМИНИСТРАЦИИ DEAD STREETS
@@ -293,9 +257,9 @@ RULES = """⛓ ЗАКОНЫ ТЕНИ — УСТАВ АДМИНИСТРАЦИИ D
 5.7. Программист входит в базу только с разрешения главы."""
 
 STAR_RATE = 100          # 1 звезда = 100 монет
-GAME_REWARD_MAX = 500    # максимум за одну победу в мини-игре
-GAME_COOLDOWN = 120      # секунд между победами
-DUEL_SHOOT_TIMEOUT = 10  # секунд на выстрел после СТРЕЛЯТЬ
+GAME_REWARD_MAX = 500
+GAME_COOLDOWN = 120
+DUEL_SHOOT_TIMEOUT = 10
 
 DUELS = {}
 SPL_APPROVED = set()
@@ -315,13 +279,11 @@ def main_menu(uid):
            types.InlineKeyboardButton("📜 Устав", callback_data="m:rules"))
     if admin_lvl(uid) > 0 or uid == DEV_ID:
         kb.add(types.InlineKeyboardButton("🛠 Админ-панель", callback_data="m:panel"))
-        kb.add(types.InlineKeyboardButton("🎓 Экзамен на повышение",
-                                          callback_data="m:promote"))
+        kb.add(types.InlineKeyboardButton("🎓 Экзамен на повышение", callback_data="m:promote"))
     else:
         kb.add(types.InlineKeyboardButton("📝 Подать заявку", callback_data="m:apply"))
     if uid == DEV_ID:
-        kb.add(types.InlineKeyboardButton("🧰 Панель программиста",
-                                          callback_data="m:dev"))
+        kb.add(types.InlineKeyboardButton("🧰 Панель программиста", callback_data="m:dev"))
     return kb
 
 @bot.message_handler(commands=["start", "menu"])
@@ -376,15 +338,14 @@ def cb_casino(call):
     bot.send_message(call.message.chat.id,
         "🎰 <b>Казино DEAD STREETS</b>\n"
         "🪙 /coin сумма — монетка, шанс 50/50, выигрыш ×2\n"
-        "🎲 /dice сумма — кости против бота, больше — забираешь\n"
+        "🎲 /dice сумма — кости против бота\n"
         "🎰 /slots сумма — три символа: 3 в ряд ×5, 2 ×2\n"
         "🎯 /guess ставка число — угадай число от 1 до 10, выигрыш ×8")
 
 @bot.callback_query_handler(func=lambda c: c.data == "m:shop")
 def cb_shop(call):
     bot.answer_callback_query(call.id)
-    bot.send_message(call.message.chat.id,
-        "🛒 Полный список — /shop.\nПокупка: /buy название товара.")
+    bot.send_message(call.message.chat.id, "🛒 Полный список — /shop.\nПокупка: /buy название товара.")
 
 @bot.callback_query_handler(func=lambda c: c.data == "m:case")
 def cb_case(call):
@@ -398,21 +359,26 @@ def cb_gen(call):
     bot.answer_callback_query(call.id)
     bot.send_message(call.message.chat.id,
         "💼 /gen [число 50–100] — приказ начальника\n"
-        "📄 /doc [число 100–200] — служебный документ\n"
-        "Без числа — случайный объём внутри диапазона.")
+        "📄 /doc [число 100–200] — служебный документ")
 
 @bot.callback_query_handler(func=lambda c: c.data == "m:play_durak")
 def cb_play_durak(call):
     bot.answer_callback_query(call.id)
     kb = ReplyKeyboardMarkup(resize_keyboard=True)
-    kb.add(types.KeyboardButton(
-        "🃏 Открыть игру Дурак", web_app=WebAppInfo(url=MINIAPP_URL)))
+    kb.add(types.KeyboardButton("🃏 Открыть игру Дурак", web_app=WebAppInfo(url=MINIAPP_URL)))
     bot.send_message(call.message.chat.id,
         "🎮 <b>DEAD STREETS | Дурак (мини-игра)</b>\n\n"
         "Сыграй партию против бота — победа приносит монеты!\n"
         "Максимум за одну победу: 500 монет + бонус за «чистую» победу.\n"
         "Нажми кнопку ниже, чтобы начать.",
         reply_markup=kb)
+
+@bot.callback_query_handler(func=lambda c: c.data == "m:duel")
+def cb_duel(call):
+    bot.answer_callback_query(call.id)
+    bot.send_message(call.message.chat.id,
+        "⚔️ Вызов на дуэль: /duel @ник сумма\n"
+        "После принятия — отсчёт 3, 2, 1 и СТРЕЛЯТЬ: кто быстрее нажмёт кнопку, тот и победил 🔫")
 
 # ---------- 5. ПРОФИЛЬ, КОШЕЛЁК, ПЕРЕВОДЫ ----------
 def profile_text(uid):
@@ -467,8 +433,7 @@ def id_cmd(m):
         nick = f" (@{u[2]})" if u[2] else ""
         return bot.send_message(m.chat.id,
             f"🆔 ID игрока {u[1]}{nick}: <code>{uid}</code>")
-    bot.send_message(m.chat.id,
-        f"🆔 Твой ID: <code>{m.from_user.id}</code>")
+    bot.send_message(m.chat.id, f"🆔 Твой ID: <code>{m.from_user.id}</code>")
 
 @bot.message_handler(commands=["pay"])
 def pay(m):
@@ -482,8 +447,7 @@ def pay(m):
             return bot.send_message(m.chat.id, "Не хватает монет. 💸")
         uid, tu = resolve_target(target)
         if uid is None:
-            return bot.send_message(
-                m.chat.id,
+            return bot.send_message(m.chat.id,
                 f"Игрок {target} не найден — он должен написать боту /start.")
         if uid == m.from_user.id:
             return bot.send_message(m.chat.id, "Себе переводить нельзя 🙂")
@@ -492,8 +456,7 @@ def pay(m):
         bot.send_message(m.chat.id,
             f"💸 Перевёл <b>{amount}</b> монет игроку {uname_of(uid)}.")
         try:
-            bot.send_message(uid,
-                f"💸 {sender[1]} перевёл тебе {amount} монет!")
+            bot.send_message(uid, f"💸 {sender[1]} перевёл тебе {amount} монет!")
         except Exception:
             pass
     except (ValueError, IndexError):
@@ -554,9 +517,8 @@ def daily_cmd(m):
 
 @bot.message_handler(commands=["top"])
 def top_cmd(m):
-    rows = db.execute(
-        "SELECT name, username, balance, donate_rank FROM users "
-        "WHERE banned=0 ORDER BY balance DESC LIMIT 10").fetchall()
+    rows = db.execute("SELECT name, username, balance, donate_rank FROM users "
+                      "WHERE banned=0 ORDER BY balance DESC LIMIT 10").fetchall()
     if not rows:
         return bot.send_message(m.chat.id, "Пока пусто — стань первым! 🏆")
     txt = "\n".join(
@@ -571,8 +533,7 @@ def topxp_cmd(m):
     if not rows:
         return bot.send_message(m.chat.id, "Опыта пока никто не набрал.")
     txt = "\n".join(
-        f"{i+1}. {('@' + r[1]) if r[1] else r[0]} — {r[2]} XP"
-        for i, r in enumerate(rows))
+        f"{i+1}. {('@' + r[1]) if r[1] else r[0]} — {r[2]} XP" for i, r in enumerate(rows))
     bot.send_message(m.chat.id, f"⭐ <b>Топ по уровню:</b>\n{txt}")
 
 @bot.message_handler(commands=["level"])
@@ -613,7 +574,6 @@ OPENINGS = ["Так, слушайте внимательно.", "У меня к 
             "Я краток, но жёсток.", "С этого момента."]
 ENDINGS = ["Вопросы есть? Вопросов нет — работаем.", "Всё, свободны.",
            "Кто не выполнит — ко мне лично.", "Проверю сам, без исключений.",
-           "Надеюсь, до пятницы этого не потребуется повторять.",
            "Время пошло.", "Отчёт на моём столе в срок."]
 
 BOSSTMPL = [
@@ -640,21 +600,16 @@ BOSSTMPL = [
 ]
 
 def gen_boss_sentences(n):
-    sents = set()
+    sents, out = set(), []
     guard = 0
-    while len(sents) < n and guard < n * 60:
+    while len(out) < n and guard < n * 60:
         s = random.choice(BOSSTMPL).format(
             topic=random.choice(TOPICS), action=random.choice(ACTIONS),
             deadline=random.choice(DEADLINES), penalty=random.choice(PENALTIES),
             motive=random.choice(MOTIVES))
-        sents.add(s)
+        if s not in sents:
+            sents.add(s); out.append(s)
         guard += 1
-    out = list(sents)
-    while len(out) < n:
-        out.append(random.choice(BOSSTMPL).format(
-            topic=random.choice(TOPICS), action=random.choice(ACTIONS),
-            deadline=random.choice(DEADLINES), penalty=random.choice(PENALTIES),
-            motive=random.choice(MOTIVES)))
     return out[:n]
 
 def send_long(chat_id, text):
@@ -702,14 +657,13 @@ def doc_cmd(m):
             + random.choice(ENDINGS))
     send_long(m.chat.id, text)
 
-# ---------- 8. КАЗИНО, ДУЭЛЬ, ОГРАБЛЕНИЕ, БАНК ----------
+# ---------- 8. КАЗИНО ----------
 def take_bet(m, uid):
     try:
         bet = int(m.text.split()[1])
         u = get_user(uid)
         if bet <= 0 or u[3] < bet:
-            bot.send_message(m.chat.id,
-                f"Ставка не по карману. Баланс: {u[3]:,}. 💸")
+            bot.send_message(m.chat.id, f"Ставка не по карману. Баланс: {u[3]:,}. 💸")
             return None
         return bet
     except (ValueError, IndexError):
@@ -723,8 +677,7 @@ def coin_cmd(m):
     add_balance(m.from_user.id, -bet)
     if random.random() < 0.5:
         add_balance(m.from_user.id, bet * 2)
-        bot.send_message(m.chat.id,
-            f"🪙 Выпала решка — <b>победа!</b> +{bet} монет.")
+        bot.send_message(m.chat.id, f"🪙 Выпала решка — <b>победа!</b> +{bet} монет.")
     else:
         bot.send_message(m.chat.id, f"🪙 Выпал орёл — ставка {bet} сгорела.")
 
@@ -750,14 +703,12 @@ def guess_cmd(m):
         parts = m.text.split()
         bet, num = int(parts[1]), int(parts[2])
     except (ValueError, IndexError):
-        return bot.send_message(
-            m.chat.id, "Формат: /guess ставка число (от 1 до 10)")
+        return bot.send_message(m.chat.id, "Формат: /guess ставка число (от 1 до 10)")
     if not 1 <= num <= 10:
         return bot.send_message(m.chat.id, "Число — от 1 до 10.")
     u = get_user(m.from_user.id, m.from_user)
     if bet <= 0 or u[3] < bet:
-        return bot.send_message(m.chat.id,
-            f"Ставка не по карману. Баланс: {u[3]:,}. 💸")
+        return bot.send_message(m.chat.id, f"Ставка не по карману. Баланс: {u[3]:,}. 💸")
     add_balance(m.from_user.id, -bet)
     secret = random.randint(1, 10)
     if num == secret:
@@ -789,12 +740,10 @@ def slots_cmd(m):
     else:
         bot.send_message(m.chat.id, f"🎰 {line}\n💸 Пусто. Ставка {bet} сгорела.")
 
-# ---------- 8а. ДУЭЛЬ (вызов → принятие → отсчёт → СТРЕЛЯТЬ) ----------
-# DUELS[chat_id] = {"id", "challenger", "target", "amount", "stage", "finished"}
-
+# ---------- 8а. ДУЭЛЬ ----------
 @bot.message_handler(commands=["duel"])
 def duel_cmd(m):
-    if m.chat.id in DUELS and not DUELS[m.chat_id].get("finished", True):
+    if m.chat.id in DUELS and not DUELS[m.chat.id].get("finished", True):
         return bot.send_message(m.chat.id,
             "Дуэль уже ждёт ответа в этом чате — дождись её окончания.")
     try:
@@ -807,8 +756,7 @@ def duel_cmd(m):
         return bot.send_message(m.chat.id, "Сумма должна быть больше нуля.")
     uid, tu = resolve_target(target_arg)
     if not tu:
-        return bot.send_message(
-            m.chat.id,
+        return bot.send_message(m.chat.id,
             f"Игрок {target_arg} не найден — он должен написать боту /start.")
     if uid == m.from_user.id:
         return bot.send_message(m.chat.id, "Драться с самим собой? Это к зеркалу 🙂")
@@ -862,15 +810,13 @@ def duel_cb(call):
     if d["stage"] != "invite":
         return bot.answer_callback_query(call.id, "Дуэль уже началась")
 
-    # списываем ставки обоих
     add_balance(d["challenger"], -d["amount"])
     add_balance(d["target"], -d["amount"])
     d["stage"] = "countdown"
     bot.answer_callback_query(call.id, "Принято!")
     try:
         bot.edit_message_text(
-            f"@{d['target_uname']} принял ваш запрос!\n"
-            f"Дуэль начнётся через...",
+            f"@{d['target_uname']} принял ваш запрос!\nДуэль начнётся через...",
             chat_id, call.message.message_id)
     except Exception:
         pass
@@ -881,7 +827,7 @@ def duel_countdown(chat_id, d):
         for n in ("3", "2", "1"):
             time.sleep(1)
             bot.send_message(chat_id, f"⏳ <b>{n}</b>")
-        time.sleep(2)  # на нуле — 2 секунды тишины
+        time.sleep(2)
         kb = types.InlineKeyboardMarkup()
         kb.add(types.InlineKeyboardButton(
             "🔫 СТРЕЛЯТЬ!!!!", callback_data=f"duel:shoot:{d['id']}"))
@@ -890,7 +836,6 @@ def duel_countdown(chat_id, d):
         d["stage"] = "shoot"
         time.sleep(DUEL_SHOOT_TIMEOUT)
         if not d["finished"]:
-            # никто не выстрелил — ничья, возврат ставок
             add_balance(d["challenger"], d["amount"])
             add_balance(d["target"], d["amount"])
             bot.send_message(chat_id,
@@ -923,15 +868,6 @@ def duel_shoot(call):
     except Exception:
         pass
 
-@bot.callback_query_handler(func=lambda c: c.data == "m:duel")
-def cb_duel(call):
-    bot.answer_callback_query(call.id)
-    bot.send_message(call.message.chat.id,
-        "⚔️ Вызов на дуэль: /duel @ник сумма\n"
-        "Оба ставят монеты, победитель забирает банк.\n"
-        "После принятия — отсчёт 3, 2, 1 и СТРЕЛЯТЬ: кто быстрее нажмёт кнопку, "
-        "тот и победил 🔫")
-
 @bot.message_handler(commands=["rob"])
 def rob_cmd(m):
     u = get_user(m.from_user.id, m.from_user)
@@ -941,8 +877,7 @@ def rob_cmd(m):
     if left > 0:
         return bot.send_message(m.chat.id,
             f"🕵️ Полиция тебя пасует. Следующее ограбление через {left // 60} мин.")
-    db.execute("UPDATE users SET last_rob=? WHERE id=?",
-               (int(time.time()), m.from_user.id))
+    db.execute("UPDATE users SET last_rob=? WHERE id=?", (int(time.time()), m.from_user.id))
     db.commit()
     if random.random() < 0.45:
         gain = random.randint(100, 400)
@@ -950,8 +885,7 @@ def rob_cmd(m):
         bot.send_message(m.chat.id,
             f"🕵️ Удачный налёт! В кармане <b>+{gain}</b> монет. Замели? Нет.")
     else:
-        loss = random.randint(80, 250)
-        loss = min(loss, u[3])
+        loss = min(random.randint(80, 250), u[3])
         add_balance(m.from_user.id, -loss)
         bot.send_message(m.chat.id,
             f"🚨 Патруль накрыл! Отдал {loss} монет и исчез в темноте.")
@@ -987,32 +921,21 @@ def bank_cmd(m):
         return bot.send_message(m.chat.id,
             f"🏦 Забрал вклад с процентами: <b>+{payout}</b> монет!")
     bot.send_message(m.chat.id,
-        f"🏦 <b>Банк</b>\nНа вкладе: {u[13]:,} монет\n"
-        f"Ставка: +10% за 12 часов\n\n"
+        f"🏦 <b>Банк</b>\nНа вкладе: {u[13]:,} монет\nСтавка: +10% за 12 часов\n\n"
         f"Вложить: /bank put сумма • Забрать: /bank take")
 
 # ---------- 9. МАГАЗИН ----------
 STORE = {
-    "чай":       (100, "🍵"),
-    "кофе":      (300, "☕"),
-    "конфеты":   (120, "🍬"),
-    "мороженое": (150, "🍦"),
-    "шоколад":   (200, "🍫"),
-    "кола":      (130, "🥤"),
-    "вода":      (80,  "💧"),
-    "спрайт":    (140, "🥤"),
-    "бутерброд": (180, "🥪"),
-    "хот-дог":   (220, "🌭"),
-    "шаурма":    (350, "🌯"),
-    "пицца":     (500, "🍕"),
-    "бургер":    (400, "🍔"),
-    "кейс":      (500, "🎁"),
+    "чай": (100, "🍵"), "кофе": (300, "☕"), "конфеты": (120, "🍬"),
+    "мороженое": (150, "🍦"), "шоколад": (200, "🍫"), "кола": (130, "🥤"),
+    "вода": (80, "💧"), "спрайт": (140, "🥤"), "бутерброд": (180, "🥪"),
+    "хот-дог": (220, "🌭"), "шаурма": (350, "🌯"), "пицца": (500, "🍕"),
+    "бургер": (400, "🍔"), "кейс": (500, "🎁"),
 }
 
 def shop_text():
     lines = [f"{em} {name} — {price} монет" for name, (price, em) in STORE.items()]
-    return ("🛒 <b>Магазин DEAD STREETS</b>\n"
-            "Покупка: /buy название товара\n\n" + "\n".join(lines))
+    return "🛒 <b>Магазин DEAD STREETS</b>\nПокупка: /buy название товара\n\n" + "\n".join(lines)
 
 @bot.message_handler(commands=["shop"])
 def shop_cmd(m):
@@ -1042,8 +965,7 @@ def buy_item(m):
         bot.send_message(m.chat.id, "🎁 Кейс куплен! Открывай: /caseopen")
     else:
         add_xp(m.from_user.id, 10)
-        bot.send_message(m.chat.id,
-            f"{em} {item} — вкусно! +10 опыта. Приятного аппетита!")
+        bot.send_message(m.chat.id, f"{em} {item} — вкусно! +10 опыта. Приятного аппетита!")
 
 @bot.message_handler(commands=["caseopen"])
 def caseopen_cmd(m):
@@ -1066,49 +988,87 @@ def caseopen_cmd(m):
         bot.send_message(m.chat.id,
             "🎁 КЕЙС ДЖЕКПОТА! <b>+2000</b> монет! 💎 Город аплодирует.")
 
-# ---------- 10. НАГРАДА ИЗ МИНИ-ПРИЛОЖЕНИЯ (победа в Дурака) ----------
+# ---------- 10. НАГРАДЫ И ПОКУПКИ ИЗ МИНИ-ПРИЛОЖЕНИЯ ----------
 @bot.message_handler(content_types=["web_app_data"])
 def handle_web_app_data(message):
+    raw = message.web_app_data.data or ""
+    user_id = message.from_user.id
+    get_user(user_id, message.from_user)
+
+    # --- РАНГИ: открываем счёт на Stars ---
+    if raw.startswith("buy:"):
+        name = raw[4:].strip()
+        if name not in TIERS:
+            bot.send_message(message.chat.id, "Такого ранга нет.")
+            return
+        stars, days, renew = TIERS[name]
+        u = get_user(user_id)
+        is_renewal = (u[9] == name and is_premium(user_id))
+        price = renew if (is_renewal and renew) else stars
+        kind = "renew" if (is_renewal and renew) else "new"
+        try:
+            bot.send_invoice(
+                message.chat.id,
+                title=f"Ранг {name}" + (" (продление)" if kind == "renew" else ""),
+                description=f"Статус «{name}» на {days} дней + ×2 к работе и бонусу",
+                payload=f"tier:{name}:{days}:{kind}",
+                provider_token="",
+                currency="XTR",
+                prices=[LabeledPrice(label=name, amount=price)])  # XTR: сумма в звёздах, без ×100
+        except Exception as e:
+            bot.send_message(message.chat.id, f"Не удалось открыть счёт: {e}")
+        return
+
     try:
-        data = json.loads(message.web_app_data.data)
+        data = json.loads(raw)
     except Exception:
         return
 
-    # --- Победа в мини-игре Дурак ---
     if data.get("type") == "durak_win":
-        user_id = message.from_user.id   # ID берём из сообщения, не из данных!
-        score = data.get("score", 0)
-        cards_left = data.get("cards_left", 0)
-
-        u = get_user(user_id, message.from_user)
-
-        # ЗАЩИТА 1: лимит на выигрыш за раз
-        if score > GAME_REWARD_MAX:
-            print(f"⚠️ Попытка читерства! ID {user_id}: запрошено {score}")
-            return
-
-        # ЗАЩИТА 2: кулдаун
         now = int(time.time())
+        u = get_user(user_id)
         if u[16] and (now - u[16]) < GAME_COOLDOWN:
             left = GAME_COOLDOWN - (now - u[16])
             return bot.send_message(message.chat.id,
-                f"⏳ Награда за игру ещё на перезарядке: {left} сек.")
-
-        reward = score
-        if cards_left == 0:
-            reward += 50
-        reward = min(reward, GAME_REWARD_MAX + 50)
-
+                f"⏳ Награда за партию на перезарядке: {left} сек.")
+        reward = min(int(data.get("score", 0)), GAME_REWARD_MAX + 50)
         add_balance(user_id, reward)
         add_xp(user_id, 10)
         db.execute("UPDATE users SET last_game_win=? WHERE id=?", (now, user_id))
         db.commit()
-
-        u2 = get_user(user_id)
         bot.send_message(message.chat.id,
-            f"🃏 <b>Победа в Дурака!</b>\n\n"
+            f"🃏 Партия в Дурака завершена!\n"
             f"🏆 Награда: <b>+{reward:,}</b> монет • +10 опыта\n"
-            f"💰 Баланс: {u2[3]:,} монет")
+            f"💰 Баланс: {get_user(user_id)[3]:,} монет")
+        return
+
+    if data.get("type") == "monster_kill":
+        reward = min(int(data.get("reward", 0)), 400)
+        add_balance(user_id, reward)
+        add_xp(user_id, 15)
+        bot.send_message(message.chat.id,
+            f"⚔️ Тварь «{data.get('monster', '?')}» повержена!\n"
+            f"🏆 Награда: <b>+{reward:,}</b> монет • +15 опыта\n"
+            f"💰 Баланс: {get_user(user_id)[3]:,} монет")
+        return
+
+    if data.get("type") == "monster_lose":
+        add_balance(user_id, -50)
+        bot.send_message(message.chat.id, "☠️ Тварь оказалась сильнее. -50 монет на лечение.")
+        return
+
+    if data.get("type") == "quest_win":
+        bonus = min(int(data.get("bonus", 200)), 600)
+        eggs = int(data.get("eggs", 0))
+        add_balance(user_id, bonus)
+        add_xp(user_id, 100)
+        msg = (f"📖 <b>ПОРТАЛ ЗАКРЫТ!</b>\n"
+               f"Боссов повержено: {data.get('bosses', 0)}\n"
+               f"Пасхалок собрано: {eggs}/5\n"
+               f"🏆 Награда: <b>+{bonus:,}</b> монет • +100 опыта")
+        if eggs >= 5:
+            msg += "\n🥚 Ты нашёл все рисунки. Город запомнит того, кто смотрел на стены."
+        bot.send_message(message.chat.id, msg)
         return
 
 # ---------- 11. ДОНАТЫ (Telegram Stars) ----------
@@ -1148,19 +1108,20 @@ def star_cmd(m):
                         f"получи {stars * STAR_RATE} монет!",
             provider_token="",
             currency="XTR",
-            prices=[LabeledPrice(label=f"{stars} ⭐", amount=stars * 100)],
+            prices=[LabeledPrice(label=f"{stars} ⭐", amount=stars)],  # БЕЗ ×100!
             start_parameter="ds_star_topup",
             payload=json.dumps({"kind": "topup", "stars": stars}))
     except Exception as e:
         bot.send_message(m.chat.id, f"⚠️ Не удалось открыть счёт: {e}")
 
 @bot.callback_query_handler(func=lambda c: c.data.startswith("buy:"))
-def buy(call):
+def buy_tier(call):
     name = call.data[4:]
     if call.message.chat.type != "private":
-        bot.answer_callback_query(call.id,
-            "Счёт работает только в личке с ботом!")
+        bot.answer_callback_query(call.id, "Счёт работает только в личке с ботом!")
         return
+    if name not in TIERS:
+        return bot.answer_callback_query(call.id, "Такого ранга нет")
     stars, days, renew = TIERS[name]
     u = get_user(call.from_user.id)
     is_renewal = (u[9] == name and is_premium(call.from_user.id))
@@ -1190,7 +1151,6 @@ def paid(m):
     uid = m.from_user.id
     get_user(uid, m.from_user)
 
-    # Ранг из донат-меню
     if payload.startswith("tier:"):
         _, name, days_s, kind = payload.split(":")
         days = int(days_s)
@@ -1205,21 +1165,18 @@ def paid(m):
             f"{time.strftime('%d.%m.%Y %H:%M', time.localtime(new_time))}")
         try:
             bot.send_message(DEV_ID,
-                f"💰 Донат: {name} ({'продление' if kind=='renew' else 'новый'}) "
+                f"💰 Донат: {name} ({'продление' if kind == 'renew' else 'новый'}) "
                 f"— {sp.total_amount}⭐ от {uname_of(uid)}")
         except Exception:
             pass
         return
 
-    # Пополнение из /star
     try:
         pd = json.loads(payload)
         stars = pd["stars"]
-        coins = stars * STAR_RATE
     except Exception:
-        stars = sp.total_amount // 100
-        coins = stars * STAR_RATE
-
+        stars = sp.total_amount   # для XTR сумма уже в звёздах
+    coins = stars * STAR_RATE
     add_balance(uid, coins)
     bot.send_message(m.chat.id,
         f"✅ <b>Оплата успешна!</b>\n"
@@ -1227,20 +1184,19 @@ def paid(m):
         f"💰 Начислено: {coins:,} монет\n"
         f"Баланс: {get_user(uid)[3]:,}")
     try:
-        bot.send_message(DEV_ID,
-            f"💰 Пополнение: {stars}⭐ от {uname_of(uid)}")
+        bot.send_message(DEV_ID, f"💰 Пополнение: {stars}⭐ от {uname_of(uid)}")
     except Exception:
         pass
 
 # ---------- 12. ДОНАТ-ПАНЕЛЬ ----------
+@bot.message_handler(commands=["dpanel"])
+def dpanel_cmd(m):
+    dpanel(m.chat.id, m.from_user.id)
+
 @bot.callback_query_handler(func=lambda c: c.data == "m:dpanel")
 def cb_dpanel(call):
     bot.answer_callback_query(call.id)
     dpanel(call.message.chat.id, call.from_user.id)
-
-@bot.message_handler(commands=["dpanel"])
-def dpanel_cmd(m):
-    dpanel(m.chat.id, m.from_user.id)
 
 def dpanel(chat_id, uid):
     u = get_user(uid)
@@ -1250,28 +1206,24 @@ def dpanel(chat_id, uid):
             "Купи его в разделе «💎 Донаты» — и панель оживёт!")
     left = int(u[8] - time.time())
     kb = types.InlineKeyboardMarkup()
-    kb.add(types.InlineKeyboardButton("💎 Купить/продлить ранг",
-                                      callback_data="m:donate"))
+    kb.add(types.InlineKeyboardButton("💎 Купить/продлить ранг", callback_data="m:donate"))
     kb.add(types.InlineKeyboardButton("👤 Профиль", callback_data="m:profile"))
     bot.send_message(chat_id,
-        f"👑 <b>Донат-панель</b>\n"
-        f"Ранг: <b>{u[9]}</b>\n"
+        f"👑 <b>Донат-панель</b>\nРанг: <b>{u[9]}</b>\n"
         f"Осталось: <b>{left // 86400} дн. {(left % 86400) // 3600} ч.</b>\n\n"
-        f"Активные бонусы:\n"
-        f"• ×2 к работе и ежедневному бонусу\n"
-        f"• 👑 рядом с ником в топе\n"
-        f"• доступ к этой панели",
+        f"Активные бонусы:\n• ×2 к работе и ежедневному бонусу\n"
+        f"• 👑 рядом с ником в топе\n• доступ к этой панели",
         reply_markup=kb)
 
-# ---------- 13. АДМИН-ПАНЕЛЬ И ЗАЯВКИ-АНКЕТА ----------
+# ---------- 13. АДМИН-ПАНЕЛЬ И ЗАЯВКИ ----------
+@bot.message_handler(commands=["panel"])
+def panel_cmd(m):
+    admin_panel(m.chat.id, m.from_user.id)
+
 @bot.callback_query_handler(func=lambda c: c.data == "m:panel")
 def cb_panel(call):
     bot.answer_callback_query(call.id)
     admin_panel(call.message.chat.id, call.from_user.id)
-
-@bot.message_handler(commands=["panel"])
-def panel_cmd(m):
-    admin_panel(m.chat.id, m.from_user.id)
 
 def admin_panel(chat_id, uid):
     lvl = admin_lvl(uid)
@@ -1284,32 +1236,27 @@ def admin_panel(chat_id, uid):
         perms += PERMS.get(i, [])
     rank_name = ADMIN_RANKS.get(lvl, "разработчик")
     bot.send_message(chat_id,
-        f"🛠 <b>Админ-панель DEAD STREETS</b>\n"
-        f"Твой ранг: <b>{rank_name}</b>\n\n"
-        f"📊 <b>Лимиты мест:</b>\n" +
-        "\n".join(quota_str(i) for i in range(1, 13)) + "\n\n"
-        f"Доступно:\n" + "\n".join(perms))
+        f"🛠 <b>Админ-панель DEAD STREETS</b>\nТвой ранг: <b>{rank_name}</b>\n\n"
+        f"📊 <b>Лимиты мест:</b>\n" + "\n".join(quota_str(i) for i in range(1, 13)) +
+        "\n\nДоступно:\n" + "\n".join(perms))
 
 APP_QS = [
     ("1/5. Был ли у вас опыт (модерации/админки/ботов)?", "yn"),
     ("2/5. Вы разбираетесь в админ-панели?", "yn"),
     ("3/5. Знаете ли вы правила группы?", "yn"),
-    ("4/5. Представь, что в чате кто-то устроил волну оффтопа "
-     "и сорвал обсуждение лора — как ты быстро восстановишь порядок, "
-     "не ломая «теневой» вайб группы?", "text"),
+    ("4/5. Представь, что в чате кто-то устроил волну оффтопа и сорвал "
+     "обсуждение лора — как ты быстро восстановишь порядок, не ломая "
+     "«теневой» вайб группы?", "text"),
     ("5/5. Назови одно правило, которое ты будешь модерировать строже всего, "
-     "и коротко объясни, почему именно оно держит атмосферу улиц "
-     "в DEAD STREETS.", "text"),
+     "и коротко объясни, почему именно оно держит атмосферу улиц в DEAD STREETS.", "text"),
 ]
 APP_STATE = {}
 
 def start_application(chat_id, uid):
     u = get_user(uid)
     if u[10]:
-        return bot.send_message(chat_id,
-            "У тебя уже есть админ-ранг — заявка не нужна 🙂")
-    row = db.execute("SELECT id FROM apps WHERE user_id=? AND status='new'",
-                     (uid,)).fetchone()
+        return bot.send_message(chat_id, "У тебя уже есть админ-ранг — заявка не нужна 🙂")
+    row = db.execute("SELECT id FROM apps WHERE user_id=? AND status='new'", (uid,)).fetchone()
     if row:
         return bot.send_message(chat_id, "Твоя заявка уже на рассмотрении. ⏳")
     APP_STATE[uid] = {"step": 0, "answers": []}
@@ -1328,15 +1275,12 @@ def finish_application(uid):
     for i, (q, qtype) in enumerate(APP_QS):
         lines.append(f"❓ {q}\n💬 Ответ: {st['answers'][i]}")
     full_text = "\n\n".join(lines)
-    db.execute("INSERT INTO apps(user_id, name, text) VALUES(?,?,?)",
-               (uid, u[1], full_text))
+    db.execute("INSERT INTO apps(user_id, name, text) VALUES(?,?,?)", (uid, u[1], full_text))
     db.commit()
     nick = f" (@{u[2]})" if u[2] else f" (ID {uid})"
-    notify = (f"📥 <b>Новая заявка на админство!</b>\n"
-              f"От: {u[1]}{nick}\n\n{full_text}")
+    notify = f"📥 <b>Новая заявка на админство!</b>\nОт: {u[1]}{nick}\n\n{full_text}"
     for (aid,) in db.execute(
-            "SELECT id FROM users WHERE admin_level>=3 AND admin_level<=7"
-    ).fetchall():
+            "SELECT id FROM users WHERE admin_level>=3 AND admin_level<=7").fetchall():
         try:
             bot.send_message(aid, notify)
         except Exception:
@@ -1346,8 +1290,8 @@ def finish_application(uid):
     except Exception:
         pass
     return ("✅ <b>Заявка отправлена!</b>\n"
-            "Её увидят модераторы от «известного админа» до "
-            "«старшего модератора». Ждём решения.")
+            "Её увидят модераторы от «известного админа» до «старшего модератора». "
+            "Ждём решения.")
 
 @bot.message_handler(commands=["apply"])
 def apply_cmd(m):
@@ -1359,8 +1303,7 @@ def cb_apply(call):
     start_application(call.message.chat.id, call.from_user.id)
 
 @bot.message_handler(
-    func=lambda m: m.from_user.id in APP_STATE
-    and not (m.text or "").startswith("/"))
+    func=lambda m: m.from_user.id in APP_STATE and not (m.text or "").startswith("/"))
 def app_answer(m):
     st = APP_STATE[m.from_user.id]
     q, qtype = APP_QS[st["step"]]
@@ -1372,8 +1315,7 @@ def app_answer(m):
         st["answers"].append(t)
     else:
         if len(text) < 20:
-            return bot.send_message(
-                m.chat.id, "Напиши подробнее — минимум 20 символов.")
+            return bot.send_message(m.chat.id, "Напиши подробнее — минимум 20 символов.")
         st["answers"].append(text)
     st["step"] += 1
     if st["step"] >= len(APP_QS):
@@ -1387,17 +1329,14 @@ def app_answer(m):
 @bot.message_handler(commands=["apps"])
 def apps_cmd(m):
     if admin_lvl(m.from_user.id) < 3 and m.from_user.id != DEV_ID: return
-    rows = db.execute("SELECT id, user_id, name, text FROM apps "
-                      "WHERE status='new'").fetchall()
+    rows = db.execute("SELECT id, user_id, name, text FROM apps WHERE status='new'").fetchall()
     if not rows:
         return bot.send_message(m.chat.id, "📥 Новых заявок нет.")
     lines = []
     for r in rows:
         un = get_user(r[1])[2]
-        lines.append(f"#{r[0]} | {r[2]} ({'@' + un if un else 'ID ' + str(r[1])})"
-                     f"\n💬 {r[3][:600]}")
-    bot.send_message(m.chat.id,
-        f"📥 <b>Заявки на админство:</b>\n\n" + "\n\n".join(lines))
+        lines.append(f"#{r[0]} | {r[2]} ({'@' + un if un else 'ID ' + str(r[1])})\n💬 {r[3][:600]}")
+    bot.send_message(m.chat.id, "📥 <b>Заявки на админство:</b>\n\n" + "\n\n".join(lines))
 
 @bot.message_handler(commands=["accept", "reject"])
 def review_cmd(m):
@@ -1407,8 +1346,7 @@ def review_cmd(m):
         app_id = int(m.text.split()[1])
     except (ValueError, IndexError):
         return bot.send_message(m.chat.id, "Формат: /accept номер_заявки")
-    row = db.execute("SELECT user_id, name, status FROM apps WHERE id=?",
-                     (app_id,)).fetchone()
+    row = db.execute("SELECT user_id, name, status FROM apps WHERE id=?", (app_id,)).fetchone()
     if not row or row[2] != "new":
         return bot.send_message(m.chat.id, "Такой заявки нет или она уже рассмотрена.")
     ok = m.text.startswith("/accept")
@@ -1424,8 +1362,7 @@ def review_cmd(m):
         db.execute("UPDATE users SET admin_level=1 WHERE id=?", (row[0],))
         db.commit()
         bot.send_message(m.chat.id,
-            f"✅ Заявка #{app_id} принята. {uname_of(row[0])} — стажёр "
-            f"({QUOTA[1] - quota_free(1)}/{QUOTA[1]} мест занято).")
+            f"✅ Заявка #{app_id} принята. {uname_of(row[0])} — стажёр.")
         try:
             bot.send_message(row[0], "🎉 Поздравляем! Тебя приняли стажёром. /panel")
         except Exception:
@@ -1440,39 +1377,36 @@ def review_cmd(m):
         except Exception:
             pass
 
-# ---------- 14. ЭКЗАМЕН НА ПОВЫШЕНИЕ (до 9 ранга) ----------
+# ---------- 14. ЭКЗАМЕН НА ПОВЫШЕНИЕ ----------
 ADV_QS = [
-    "1/10. В группе одновременно начался массовый флуд, кто-то выложил "
-    "запрещённый контент, а несколько пользователей пишут в личку админу "
-    "«где модерация?». Как ты расставишь приоритеты и в какой "
-    "последовательности будешь действовать в первые 15 минут?",
-    "2/10. Участник регулярно нарушает правила, но у него высокая "
-    "вовлеченность: много комментирует, запускает обсуждения, собирает "
-    "реакции. Как ты будешь балансировать между активностью и правилами? "
-    "Дай план из 3–4 шагов.",
-    "3/10. Спор двух авторитетных участников быстро накаляется. Какие "
-    "приёмы деэскалации ты используешь, чтобы не выглядеть «заминающим "
-    "проблему», но и не допустить оскорблений?",
-    "4/10. Как ты будешь проверять достоверность жалобы («он спамит», "
-    "«он оскорбляет», «он выдаёт себя за админа»), чтобы не банить по "
-    "первому сигналу, но и не затягивать с реакцией?",
-    "5/10. В группе появился бот-спаммер с однотипными сообщениями и "
-    "разными ссылками. Опиши алгоритм: какие инструменты Telegram "
-    "используешь, кого уведомляешь, какие данные собираешь для "
-    "старшего админа.",
-    "6/10. Часть пользователей игнорирует закреплённые правила. Что ты "
-    "сделаешь, чтобы повысить осведомленность, не превращая чат в "
-    "«напоминалку» и не раздражая остальных?",
+    "1/10. В группе одновременно начался массовый флуд, кто-то выложил запрещённый "
+    "контент, а несколько пользователей пишут в личку админу «где модерация?». "
+    "Как ты расставишь приоритеты и в какой последовательности будешь действовать "
+    "в первые 15 минут?",
+    "2/10. Участник регулярно нарушает правила, но у него высокая вовлеченность: "
+    "много комментирует, запускает обсуждения, собирает реакции. Как ты будешь "
+    "балансировать между активностью и правилами? Дай план из 3–4 шагов.",
+    "3/10. Спор двух авторитетных участников быстро накаляется. Какие приёмы "
+    "деэскалации ты используешь, чтобы не выглядеть «заминающим проблему», "
+    "но и не допустить оскорблений?",
+    "4/10. Как ты будешь проверять достоверность жалобы («он спамит», «он "
+    "оскорбляет», «он выдаёт себя за админа»), чтобы не банить по первому "
+    "сигналу, но и не затягивать с реакцией?",
+    "5/10. В группе появился бот-спаммер с однотипными сообщениями и разными "
+    "ссылками. Опиши алгоритм: какие инструменты Telegram используешь, кого "
+    "уведомляешь, какие данные собираешь для старшего админа.",
+    "6/10. Часть пользователей игнорирует закреплённые правила. Что ты сделаешь, "
+    "чтобы повысить осведомленность, не превращая чат в «напоминалку» и не "
+    "раздражая остальных?",
     "7/10. Как ты организуешь хранение и быстрый доступ к доказательствам "
-    "нарушений (скриншоты, ссылки, логи)? Предложи простую и надёжную "
-    "схему, которую легко передать другому админу.",
-    "8/10. Участник просит раскрыть, кто на него пожаловался. Как ты "
-    "ответишь, чтобы сохранить конфиденциальность заявителя?",
+    "нарушений (скриншоты, ссылки, логи)? Предложи простую и надёжную схему, "
+    "которую легко передать другому админу.",
+    "8/10. Участник просит раскрыть, кто на него пожаловался. Как ты ответишь, "
+    "чтобы сохранить конфиденциальность заявителя?",
     "9/10. Ты хочешь ввести новое правило. Напиши короткий шаблон анонса "
     "(3–4 предложения): причина, срок, последствия, возможность задать вопросы.",
-    "10/10. Как ты будешь отслеживать «скрытые» нарушения: сарказм, "
-    "пассивную агрессию, систематические перебивания? Приведи 2–3 "
-    "конкретных маркера.",
+    "10/10. Как ты будешь отслеживать «скрытые» нарушения: сарказм, пассивную "
+    "агрессию, систематические перебивания? Приведи 2–3 конкретных маркера.",
 ]
 ADV_STATE = {}
 
@@ -1480,8 +1414,7 @@ def start_promotion(chat_id, uid):
     lvl = admin_lvl(uid)
     if lvl < 1 and uid != DEV_ID:
         return bot.send_message(chat_id,
-            "🚫 Экзамен на повышение доступен только администрации.\n"
-            "Сначала подай заявку: /apply")
+            "🚫 Экзамен на повышение доступен только администрации.\nСначала подай заявку: /apply")
     if lvl == 12:
         return bot.send_message(chat_id,
             "🧰 Программист назначается главой лично — экзамен не для этой роли.")
@@ -1512,8 +1445,7 @@ def finish_promotion(uid):
     notify = (f"🎓 <b>Экзамен на повышение</b>\n"
               f"Кандидат: {u[1]}{nick} • текущий ранг: "
               f"{ADMIN_RANKS.get(u[10], '—')} ({u[10]}/12)\n\n{full_text}")
-    for (aid,) in db.execute(
-            "SELECT id FROM users WHERE admin_level>=8").fetchall():
+    for (aid,) in db.execute("SELECT id FROM users WHERE admin_level>=8").fetchall():
         try:
             bot.send_message(aid, notify)
         except Exception:
@@ -1523,8 +1455,7 @@ def finish_promotion(uid):
     except Exception:
         pass
     return ("✅ <b>Экзамен сдан на рассмотрение!</b>\n"
-            "Ответы ушли зам. ветерана, ветерану и зам. главы. "
-            "Решение о повышении — за ними.")
+            "Ответы ушли зам. ветерана, ветерану и зам. главы. Решение о повышении — за ними.")
 
 @bot.message_handler(commands=["promote"])
 def promote_cmd(m):
@@ -1536,14 +1467,12 @@ def cb_promote(call):
     start_promotion(call.message.chat.id, call.from_user.id)
 
 @bot.message_handler(
-    func=lambda m: m.from_user.id in ADV_STATE
-    and not (m.text or "").startswith("/"))
+    func=lambda m: m.from_user.id in ADV_STATE and not (m.text or "").startswith("/"))
 def adv_answer(m):
     st = ADV_STATE[m.from_user.id]
     text = (m.text or "").strip()
     if len(text) < 40:
-        return bot.send_message(m.chat.id,
-            "Развёрнуто, пожалуйста — минимум 40 символов.")
+        return bot.send_message(m.chat.id, "Развёрнуто, пожалуйста — минимум 40 символов.")
     st["answers"].append(text)
     st["step"] += 1
     if st["step"] >= len(ADV_QS):
@@ -1568,12 +1497,9 @@ def adm_mute(m):
             max_mins = 10080 if (lvl >= 5 or lvl == 12 or m.from_user.id == DEV_ID) else 720
             if mins > max_mins:
                 mins = max_mins
-                bot.send_message(m.chat.id,
-                    f"Твой ранг позволяет максимум {max_mins // 60} ч. Ставлю его.")
-            db.execute("INSERT INTO mutes VALUES(?,?)",
-                       (uid, int(time.time()) + mins * 60))
-            bot.send_message(m.chat.id,
-                f"🔇 Игрок {uname_of(uid)} в муте на {mins} мин.")
+                bot.send_message(m.chat.id, f"Твой ранг позволяет максимум {max_mins // 60} ч. Ставлю его.")
+            db.execute("INSERT INTO mutes VALUES(?,?)", (uid, int(time.time()) + mins * 60))
+            bot.send_message(m.chat.id, f"🔇 Игрок {uname_of(uid)} в муте на {mins} мин.")
         else:
             db.execute("DELETE FROM mutes WHERE user_id=?", (uid,))
             bot.send_message(m.chat.id, f"🔊 Мут снят с {uname_of(uid)}.")
@@ -1588,8 +1514,8 @@ def adm_ban(m):
         target = m.text.split()[1]
         uid, tu = resolve_target(target)
         if not tu:
-            return bot.send_message(
-                m.chat.id, f"Игрок {target} не найден — он должен написать боту /start.")
+            return bot.send_message(m.chat.id,
+                f"Игрок {target} не найден — он должен написать боту /start.")
         val = 1 if m.text.startswith("/ban") else 0
         db.execute("UPDATE users SET banned=? WHERE id=?", (val, uid))
         db.commit()
@@ -1608,12 +1534,11 @@ def setjob(m):
             return bot.send_message(m.chat.id, "Нет такой профессии. /jobs")
         uid, tu = resolve_target(target)
         if not tu:
-            return bot.send_message(
-                m.chat.id, f"Игрок {target} не найден — он должен написать боту /start.")
+            return bot.send_message(m.chat.id,
+                f"Игрок {target} не найден — он должен написать боту /start.")
         db.execute("UPDATE users SET job=? WHERE id=?", (job, uid))
         db.commit()
-        bot.send_message(m.chat.id,
-            f"✅ Игроку {uname_of(uid)} выдана профессия «{job}».")
+        bot.send_message(m.chat.id, f"✅ Игроку {uname_of(uid)} выдана профессия «{job}».")
     except (ValueError, IndexError):
         bot.send_message(m.chat.id, "Формат: /setjob @ник работа")
 
@@ -1626,8 +1551,8 @@ def adm_money(m):
         amount = int(amount)
         uid, tu = resolve_target(target)
         if not tu:
-            return bot.send_message(
-                m.chat.id, f"Игрок {target} не найден — он должен написать боту /start.")
+            return bot.send_message(m.chat.id,
+                f"Игрок {target} не найден — он должен написать боту /start.")
         sign = 1 if m.text.startswith("/give") else -1
         if sign < 0:
             victim = get_user(uid)
@@ -1635,16 +1560,15 @@ def adm_money(m):
         add_balance(uid, sign * amount)
         bot.send_message(m.chat.id,
             f"✅ {'Выдал' if sign > 0 else 'Забрал'} {amount} монет "
-            f"{'у' if sign < 0 else ''}игроку {uname_of(uid)}.")
+            f"{'у ' if sign < 0 else ''}игрока {uname_of(uid)}.")
     except (ValueError, IndexError):
         bot.send_message(m.chat.id, "Формат: /give @ник сумма или /take @ник сумма")
 
 @bot.message_handler(commands=["donaters"])
 def donaters(m):
     if admin_lvl(m.from_user.id) < 1 and m.from_user.id != DEV_ID: return
-    rows = db.execute("SELECT name, username, donate_rank, premium_until "
-                      "FROM users WHERE premium_until > ?",
-                      (int(time.time()),)).fetchall()
+    rows = db.execute("SELECT name, username, donate_rank, premium_until FROM users "
+                      "WHERE premium_until > ?", (int(time.time()),)).fetchall()
     if not rows:
         return bot.send_message(m.chat.id, "Активных донатеров пока нет.")
     txt = "\n".join(
@@ -1683,17 +1607,16 @@ def setadmin(m):
         _, target, new_lvl = m.text.split()
         new_lvl = int(new_lvl)
         if new_lvl < 1 or new_lvl > max_target:
-            return bot.send_message(
-                m.chat.id, f"Твой ранг позволяет назначать от 1 до {max_target}.")
+            return bot.send_message(m.chat.id,
+                f"Твой ранг позволяет назначать от 1 до {max_target}.")
         if new_lvl in QUOTA and quota_free(new_lvl) <= 0:
-            return bot.send_message(
-                m.chat.id,
+            return bot.send_message(m.chat.id,
                 f"⛔ На ранге «{ADMIN_RANKS[new_lvl]}» нет свободных мест "
                 f"({QUOTA[new_lvl]}/{QUOTA[new_lvl]}). Лимит мест исчерпан.")
         uid, tu = resolve_target(target)
         if not tu:
-            return bot.send_message(
-                m.chat.id, f"Игрок {target} не найден — он должен написать боту /start.")
+            return bot.send_message(m.chat.id,
+                f"Игрок {target} не найден — он должен написать боту /start.")
         db.execute("UPDATE users SET admin_level=? WHERE id=?", (new_lvl, uid))
         db.commit()
         extra = (f" ({QUOTA[new_lvl] - quota_free(new_lvl)}/{QUOTA[new_lvl]})"
@@ -1711,8 +1634,7 @@ def setadmin(m):
         bot.send_message(m.chat.id, "Формат: /setadmin @ник уровень (1-12)")
 
 def warn_count(uid):
-    return db.execute("SELECT COUNT(*) FROM warns WHERE user_id=?",
-                      (uid,)).fetchone()[0]
+    return db.execute("SELECT COUNT(*) FROM warns WHERE user_id=?", (uid,)).fetchone()[0]
 
 @bot.message_handler(commands=["warn"])
 def warn_cmd(m):
@@ -1725,8 +1647,8 @@ def warn_cmd(m):
     except (ValueError, IndexError):
         return bot.send_message(m.chat.id, "Формат: /warn @ник причина")
     if not tu:
-        return bot.send_message(
-            m.chat.id, f"Игрок {parts[1]} не найден — он должен написать боту /start.")
+        return bot.send_message(m.chat.id,
+            f"Игрок {parts[1]} не найден — он должен написать боту /start.")
     db.execute("INSERT INTO warns VALUES(?,?,?,?)",
                (uid, reason, m.from_user.id, int(time.time())))
     db.commit()
@@ -1738,17 +1660,15 @@ def warn_cmd(m):
             f"⚠️ {uname_of(uid)}: предупреждение №{cnt} — «{reason}».\n"
             f"⛔ Три варна — автоматический бан!")
         try:
-            bot.send_message(uid, f"⚠️ Тебе выдано предупреждение №{cnt}: {reason}.\n"
-                                  "Это был третий — ты забанен.")
+            bot.send_message(uid,
+                f"⚠️ Тебе выдано предупреждение №{cnt}: {reason}.\nЭто был третий — ты забанен.")
         except Exception:
             pass
     else:
         bot.send_message(m.chat.id,
             f"⚠️ {uname_of(uid)}: предупреждение №{cnt} из 3 — «{reason}».")
         try:
-            bot.send_message(uid,
-                f"⚠️ Предупреждение №{cnt} из 3: {reason}.\n"
-                f"Три предупреждения — бан.")
+            bot.send_message(uid, f"⚠️ Предупреждение №{cnt} из 3: {reason}.\nТри предупреждения — бан.")
         except Exception:
             pass
 
@@ -1762,11 +1682,10 @@ def warns_cmd(m):
         return bot.send_message(m.chat.id, "Формат: /warns @ник")
     if not tu:
         return bot.send_message(m.chat.id, "Игрок не найден.")
-    rows = db.execute("SELECT reason, ts FROM warns WHERE user_id=? "
-                      "ORDER BY ts", (uid,)).fetchall()
+    rows = db.execute("SELECT reason, ts FROM warns WHERE user_id=? ORDER BY ts",
+                      (uid,)).fetchall()
     if not rows:
-        return bot.send_message(m.chat.id,
-            f"📋 У {uname_of(uid)} чистая история. Пока что.")
+        return bot.send_message(m.chat.id, f"📋 У {uname_of(uid)} чистая история. Пока что.")
     txt = "\n".join(
         f"{i+1}. «{r[0]}» — {time.strftime('%d.%m %H:%M', time.localtime(r[1]))}"
         for i, r in enumerate(rows))
@@ -1783,15 +1702,14 @@ def unwarn_cmd(m):
         return bot.send_message(m.chat.id, "Формат: /unwarn @ник")
     if not tu:
         return bot.send_message(m.chat.id, "Игрок не найден.")
-    row = db.execute("SELECT rowid FROM warns WHERE user_id=? "
-                     "ORDER BY ts DESC LIMIT 1", (uid,)).fetchone()
+    row = db.execute("SELECT rowid FROM warns WHERE user_id=? ORDER BY ts DESC LIMIT 1",
+                     (uid,)).fetchone()
     if not row:
         return bot.send_message(m.chat.id, f"У {uname_of(uid)} нет предупреждений.")
     db.execute("DELETE FROM warns WHERE rowid=?", (row[0],))
     db.commit()
     bot.send_message(m.chat.id,
-        f"❌ Последнее предупреждение снято: {uname_of(uid)} "
-        f"({warn_count(uid)}/3).")
+        f"❌ Последнее предупреждение снято: {uname_of(uid)} ({warn_count(uid)}/3).")
 
 @bot.message_handler(commands=["kick"])
 def kick_cmd(m):
@@ -1822,12 +1740,10 @@ def reset_cmd(m):
         return bot.send_message(m.chat.id, "Формат: /reset @ник")
     if not tu:
         return bot.send_message(m.chat.id, "Игрок не найден.")
-    db.execute("UPDATE users SET last_work=0, last_daily=0, last_rob=0 WHERE id=?",
-               (uid,))
+    db.execute("UPDATE users SET last_work=0, last_daily=0, last_rob=0 WHERE id=?", (uid,))
     db.commit()
     bot.send_message(m.chat.id,
-        f"♻️ Кулдауны {uname_of(uid)} сброшены — можно работать, "
-        f"брать бонус и грабить прямо сейчас.")
+        f"♻️ Кулдауны {uname_of(uid)} сброшены — можно работать, брать бонус и грабить прямо сейчас.")
 
 @bot.message_handler(commands=["givecase"])
 def givecase_cmd(m):
@@ -1853,14 +1769,11 @@ def givecase_cmd(m):
 def banlist_cmd(m):
     lvl = admin_lvl(m.from_user.id)
     if lvl < 7 and lvl != 12 and m.from_user.id != DEV_ID: return
-    rows = db.execute("SELECT name, username, id FROM users "
-                      "WHERE banned=1").fetchall()
+    rows = db.execute("SELECT name, username, id FROM users WHERE banned=1").fetchall()
     if not rows:
         return bot.send_message(m.chat.id, "⛔ Забаненных нет — улицы спокойны.")
-    txt = "\n".join(
-        f"• {('@' + r[1]) if r[1] else r[0]} (ID {r[2]})" for r in rows)
-    bot.send_message(m.chat.id,
-        f"⛔ <b>Забаненные ({len(rows)}):</b>\n{txt}")
+    txt = "\n".join(f"• {('@' + r[1]) if r[1] else r[0]} (ID {r[2]})" for r in rows)
+    bot.send_message(m.chat.id, f"⛔ <b>Забаненные ({len(rows)}):</b>\n{txt}")
 
 @bot.message_handler(commands=["adms"])
 def adms_cmd(m):
@@ -1871,12 +1784,10 @@ def adms_cmd(m):
     if not rows:
         return bot.send_message(m.chat.id, "Администрация пока не набрана.")
     txt = "\n".join(
-        f"{ADMIN_RANKS[r[2]]} ({r[2]}) — "
-        f"{('@' + r[1]) if r[1] else r[0]}" for r in rows)
+        f"{ADMIN_RANKS[r[2]]} ({r[2]}) — {('@' + r[1]) if r[1] else r[0]}" for r in rows)
     quotas = "\n".join(quota_str(i) for i in range(1, 13))
     bot.send_message(m.chat.id,
-        f"👥 <b>Администрация DEAD STREETS:</b>\n{txt}\n\n"
-        f"📊 <b>Лимиты мест:</b>\n{quotas}")
+        f"👥 <b>Администрация DEAD STREETS:</b>\n{txt}\n\n📊 <b>Лимиты мест:</b>\n{quotas}")
 
 # ---------- 16. /spl И /sql — ДОСТУП К БАЗЕ ----------
 @bot.message_handler(commands=["spl"])
@@ -1885,34 +1796,26 @@ def spl_cmd(m):
     lvl = admin_lvl(uid)
     if uid == DEV_ID or lvl == 11:
         return bot.send_message(m.chat.id,
-            "🧰 У тебя уже есть прямой доступ к базе.\n"
-            "Команда: /sql SELECT ... — только SELECT-запросы.")
+            "🧰 У тебя уже есть прямой доступ к базе.\nКоманда: /sql SELECT ...")
     if lvl == 12:
         if uid in SPL_APPROVED:
             return bot.send_message(m.chat.id,
-                "🧰 Доступ к базе уже открыт главой.\n"
-                "Команда: /sql SELECT ...")
+                "🧰 Доступ к базе уже открыт главой.\nКоманда: /sql SELECT ...")
         row = db.execute("SELECT request_id FROM access_requests "
-                         "WHERE user_id=? AND status='pending'",
-                         (uid,)).fetchone()
+                         "WHERE user_id=? AND status='pending'", (uid,)).fetchone()
         if row:
-            return bot.send_message(m.chat.id,
-                "🔐 Твой запрос уже на столе у главы. Жди ответа.")
+            return bot.send_message(m.chat.id, "🔐 Твой запрос уже на столе у главы. Жди ответа.")
         db.execute("INSERT INTO access_requests(user_id, requested_time, status) "
                    "VALUES(?, ?, 'pending')", (uid, int(time.time())))
         db.commit()
         kb = types.InlineKeyboardMarkup()
-        kb.add(types.InlineKeyboardButton("✅ Разрешить доступ",
-                                          callback_data=f"spl:ok:{uid}"))
-        kb.add(types.InlineKeyboardButton("❌ Отказать",
-                                          callback_data=f"spl:no:{uid}"))
+        kb.add(types.InlineKeyboardButton("✅ Разрешить доступ", callback_data=f"spl:ok:{uid}"))
+        kb.add(types.InlineKeyboardButton("❌ Отказать", callback_data=f"spl:no:{uid}"))
         text = (f"🔐 <b>Запрос доступа к базе данных</b>\n\n"
-                f"Здравствуйте! Можно ли {uname_of(uid)} получить доступ "
-                f"к базе данных?\n\n"
+                f"Здравствуйте! Можно ли {uname_of(uid)} получить доступ к базе данных?\n\n"
                 f"Ранг запросившего: программист 👨‍💻")
         sent_any = False
-        for (cid,) in db.execute(
-                "SELECT id FROM users WHERE admin_level=11").fetchall():
+        for (cid,) in db.execute("SELECT id FROM users WHERE admin_level=11").fetchall():
             try:
                 bot.send_message(cid, text, reply_markup=kb)
                 sent_any = True
@@ -1927,8 +1830,7 @@ def spl_cmd(m):
             bot.send_message(m.chat.id,
                 "🔐 Запрос отправлен главе. Как разрешит — напиши /spl ещё раз.")
         else:
-            bot.send_message(m.chat.id,
-                "⛔ Глав сейчас нет в системе. Позови главу или разработчика.")
+            bot.send_message(m.chat.id, "⛔ Глав сейчас нет в системе. Позови главу или разработчика.")
         return
     bot.send_message(m.chat.id,
         "🚫 Команда /spl — только для программиста, главы и разработчика.")
@@ -1940,13 +1842,11 @@ def spl_cb(call):
     if call.from_user.id != DEV_ID and lvl_caller != 11:
         return bot.answer_callback_query(call.id, "Решение принимает только глава!")
     row = db.execute("SELECT request_id, status FROM access_requests "
-                     "WHERE user_id=? AND status='pending'",
-                     (uid_s,)).fetchone()
+                     "WHERE user_id=? AND status='pending'", (uid_s,)).fetchone()
     if not row:
         return bot.answer_callback_query(call.id, "Запрос уже рассмотрен")
     if decision == "ok":
-        db.execute("UPDATE access_requests SET status='approved' WHERE request_id=?",
-                   (row[0],))
+        db.execute("UPDATE access_requests SET status='approved' WHERE request_id=?", (row[0],))
         db.commit()
         SPL_APPROVED.add(uid_s)
         bot.answer_callback_query(call.id, "Доступ разрешён ✅")
@@ -1964,8 +1864,7 @@ def spl_cb(call):
         except Exception:
             pass
     else:
-        db.execute("UPDATE access_requests SET status='denied' WHERE request_id=?",
-                   (row[0],))
+        db.execute("UPDATE access_requests SET status='denied' WHERE request_id=?", (row[0],))
         db.commit()
         bot.answer_callback_query(call.id, "Отказано ❌")
         try:
@@ -2020,8 +1919,7 @@ def sql_cmd(m):
             return bot.send_message(m.chat.id,
                 "🔐 Доступ к базе не открыт. Напиши /spl — запрос уйдёт главе.")
         return bot.send_message(m.chat.id,
-            "🚫 Доступ к базе есть только у главы, программиста "
-            "с разрешением и разработчика.")
+            "🚫 Доступ к базе есть только у главы, программиста с разрешением и разработчика.")
     q = m.text.replace("/sql", "", 1).strip()
     if not q.lower().startswith("select"):
         return bot.send_message(m.chat.id, "Разрешены только SELECT-запросы.")
@@ -2044,8 +1942,7 @@ def stats_cmd(m):
 # ---------- 17. ФОНОВЫЙ ОБРАБОТЧИК (всегда последним!) ----------
 @bot.message_handler(func=lambda m: True)
 def all_messages(m):
-    row = db.execute("SELECT until FROM mutes WHERE user_id=?",
-                     (m.from_user.id,)).fetchone()
+    row = db.execute("SELECT until FROM mutes WHERE user_id=?", (m.from_user.id,)).fetchone()
     if row and row[0] > time.time():
         try:
             bot.delete_message(m.chat.id, m.message_id)
@@ -2060,9 +1957,11 @@ def all_messages(m):
     db.commit()
 
 # ---------- 18. ЗАПУСК С ПЕРЕЗАПУСКОМ ПРИ ОБРЫВАХ СЕТИ ----------
-while True:
-    try:
-        bot.infinity_polling(timeout=90, long_polling_timeout=90)
-    except Exception as e:
-        print("🔁 Соединение потеряно, перезапуск через 5 сек:", e)
-        time.sleep(5)
+if __name__ == "__main__":
+    print("🚀 Запуск DEAD STREETS BOT...")
+    while True:
+        try:
+            bot.infinity_polling(timeout=90, long_polling_timeout=90)
+        except Exception as e:
+            print("🔁 Соединение потеряно, перезапуск через 5 сек:", e)
+            time.sleep(5)
