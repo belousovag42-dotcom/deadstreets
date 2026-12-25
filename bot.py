@@ -5,7 +5,7 @@ from telebot import types
 from telebot.types import LabeledPrice, MenuButtonWebApp, WebAppInfo, ReplyKeyboardMarkup
 
 # ---------- 1. НАСТРОЙКИ ----------
-TOKEN = "8602301760:AAFsGGywE7X_7ot7t_-z8LjeqV48ASf2cxw"   # ← новый токен! Старый отзови в @BotFather (/revoke)
+TOKEN = "8602301760:AAHKum4Wpebenf-Yu-8-vmnzCFaWwIozKlI"   # ← токен вида 1234567890:AAExxxx
 DEV_ID = 7294623977
 MINIAPP_URL = "https://belousovag42-dotcom.github.io/deadstreets/"
 
@@ -257,7 +257,7 @@ RULES = """⛓ ЗАКОНЫ ТЕНИ — УСТАВ АДМИНИСТРАЦИИ D
 5.7. Программист входит в базу только с разрешения главы."""
 
 STAR_RATE = 100          # 1 звезда = 100 монет
-GAME_REWARD_MAX = 500
+GAME_REWARD_MAX = 1100   # потолок награды за мини-игры (учитывает сложность «ПИЗДА ТЕБЕ»)
 GAME_COOLDOWN = 120
 DUEL_SHOOT_TIMEOUT = 10
 
@@ -275,8 +275,9 @@ def main_menu(uid):
            types.InlineKeyboardButton("🎁 Открыть кейс", callback_data="m:case"))
     kb.add(types.InlineKeyboardButton("💼 Генератор", callback_data="m:gen"),
            types.InlineKeyboardButton("💎 Донаты", callback_data="m:donate"))
-    kb.add(types.InlineKeyboardButton("🎮 Мини-игра Дурак", callback_data="m:play_durak"),
-           types.InlineKeyboardButton("📜 Устав", callback_data="m:rules"))
+    kb.add(types.InlineKeyboardButton("🃏 Мини-игра Дурак", callback_data="m:play_durak"),
+           types.InlineKeyboardButton("♟ Мини-игра Шахматы", callback_data="m:play_chess"))
+    kb.add(types.InlineKeyboardButton("📜 Устав", callback_data="m:rules"))
     if admin_lvl(uid) > 0 or uid == DEV_ID:
         kb.add(types.InlineKeyboardButton("🛠 Админ-панель", callback_data="m:panel"))
         kb.add(types.InlineKeyboardButton("🎓 Экзамен на повышение", callback_data="m:promote"))
@@ -368,8 +369,24 @@ def cb_play_durak(call):
     kb.add(types.KeyboardButton("🃏 Открыть игру Дурак", web_app=WebAppInfo(url=MINIAPP_URL)))
     bot.send_message(call.message.chat.id,
         "🎮 <b>DEAD STREETS | Дурак (мини-игра)</b>\n\n"
-        "Сыграй партию против бота — победа приносит монеты!\n"
-        "Максимум за одну победу: 500 монет + бонус за «чистую» победу.\n"
+        "Режимы: против бота и дуэль на одном устройстве.\n"
+        "Сложности: Легко → Нормально → Сложно → Эксперт → ПИЗДА ТЕБЕ.\n"
+        "Чем выше сложность — тем больше награда (до 1050 монет).\n"
+        "Нажми кнопку ниже, чтобы начать.",
+        reply_markup=kb)
+
+@bot.callback_query_handler(func=lambda c: c.data == "m:play_chess")
+def cb_play_chess(call):
+    bot.answer_callback_query(call.id)
+    kb = ReplyKeyboardMarkup(resize_keyboard=True)
+    kb.add(types.KeyboardButton("♟ Открыть игру Шахматы", web_app=WebAppInfo(url=MINIAPP_URL)))
+    bot.send_message(call.message.chat.id,
+        "♟ <b>DEAD STREETS | Шахматы (мини-игра)</b>\n\n"
+        "Полноценные шахматы: шах, мат, пат, превращение пешки.\n"
+        "Режимы: против бота и дуэль на одном устройстве.\n"
+        "Сложности: Легко → Нормально → Сложно → Эксперт → ПИЗДА ТЕБЕ "
+        "(бот просчитывает до 3 ходов вперёд).\n"
+        "Награда за победу: до 1050 монет.\n"
         "Нажми кнопку ниже, чтобы начать.",
         reply_markup=kb)
 
@@ -1024,6 +1041,9 @@ def handle_web_app_data(message):
     except Exception:
         return
 
+    DIFF_LABEL = {"easy": "Легко", "normal": "Нормально", "hard": "Сложно",
+                  "expert": "Эксперт", "hell": "ПИЗДА ТЕБЕ"}
+
     if data.get("type") == "durak_win":
         now = int(time.time())
         u = get_user(user_id)
@@ -1031,13 +1051,35 @@ def handle_web_app_data(message):
             left = GAME_COOLDOWN - (now - u[16])
             return bot.send_message(message.chat.id,
                 f"⏳ Награда за партию на перезарядке: {left} сек.")
-        reward = min(int(data.get("score", 0)), GAME_REWARD_MAX + 50)
+        reward = min(int(data.get("score", 0)), GAME_REWARD_MAX)
+        diff = data.get("diff", "normal")
         add_balance(user_id, reward)
         add_xp(user_id, 10)
         db.execute("UPDATE users SET last_game_win=? WHERE id=?", (now, user_id))
         db.commit()
+        diff_txt = DIFF_LABEL.get(diff, diff)
         bot.send_message(message.chat.id,
-            f"🃏 Партия в Дурака завершена!\n"
+            f"🃏 Партия в Дурака завершена ({diff_txt})!\n"
+            f"🏆 Награда: <b>+{reward:,}</b> монет • +10 опыта\n"
+            f"💰 Баланс: {get_user(user_id)[3]:,} монет")
+        return
+
+    if data.get("type") == "chess_win":
+        now = int(time.time())
+        u = get_user(user_id)
+        if u[16] and (now - u[16]) < GAME_COOLDOWN:
+            left = GAME_COOLDOWN - (now - u[16])
+            return bot.send_message(message.chat.id,
+                f"⏳ Награда за партию на перезарядке: {left} сек.")
+        reward = min(int(data.get("score", 0)), GAME_REWARD_MAX)
+        diff = data.get("diff", "normal")
+        add_balance(user_id, reward)
+        add_xp(user_id, 10)
+        db.execute("UPDATE users SET last_game_win=? WHERE id=?", (now, user_id))
+        db.commit()
+        diff_txt = DIFF_LABEL.get(diff, diff)
+        bot.send_message(message.chat.id,
+            f"♟ Партия в шахматы завершена ({diff_txt})!\n"
             f"🏆 Награда: <b>+{reward:,}</b> монет • +10 опыта\n"
             f"💰 Баланс: {get_user(user_id)[3]:,} монет")
         return
