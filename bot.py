@@ -5,7 +5,7 @@ from telebot import types
 from telebot.types import LabeledPrice, MenuButtonWebApp, WebAppInfo, ReplyKeyboardMarkup
 
 # ---------- 1. НАСТРОЙКИ ----------
-TOKEN = TOKEN"8602301760:AAGQSuBzqpkLchmZhtE5SKYX9rSZlO0Wya4"   # ← токен вида 1234567890:AAExxxx
+TOKEN = "8602301760:AAGQSuBzqpkLchmZhtE5SKYX9rSZlO0Wya4"   # ← токен вида 1234567890:AAExxxx
 DEV_ID = 7294623977
 MINIAPP_URL = "https://belousovag42-dotcom.github.io/deadstreets/"
 
