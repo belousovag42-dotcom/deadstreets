@@ -20,21 +20,30 @@ h1{text-align:center;color:#f1c40f;margin:10px 0 12px;font-size:22px;letter-spac
 .stars-count{font-size:18px;font-weight:bold;color:#f1c40f}
 .omega-card{background:linear-gradient(135deg,#2c3e50,#9b59b6);border:none;box-shadow:0 0 15px rgba(155,89,182,.4)}
 .footer-note{margin-top:18px;text-align:center;font-size:12px;color:#7f8c8d;border-top:1px solid #2c3e50;padding-top:10px}
-.game-top{display:flex;justify-content:space-between;background:#121420;border:1px solid #2c3e50;border-radius:12px;padding:10px 14px;margin-bottom:10px;font-size:14px}
+.game-top{display:flex;justify-content:space-between;background:#121420;border:1px solid #2c3e50;border-radius:12px;padding:10px 14px;margin-bottom:10px;font-size:14px;flex-wrap:wrap;gap:4px}
 .trump{color:#f1c40f;font-weight:bold;font-size:18px}
 .table-zone{background:#121420;border:1px solid #2c3e50;border-radius:12px;min-height:100px;padding:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px}
 .pcard{width:48px;height:66px;background:#fff;color:#111;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold;font-size:16px;border:2px solid #999;cursor:pointer;user-select:none}
 .pcard.red{color:#c0392b}
 .pcard.trump{border-color:#f1c40f;box-shadow:0 0 8px rgba(241,196,15,.5)}
 .pcard.beat{opacity:.5;margin-left:-30px;transform:rotate(12deg)}
+.pcard.dim{opacity:.45;cursor:default}
 .hand{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:70px;margin-bottom:10px}
-.game-btns{display:flex;gap:8px;margin-bottom:10px}
-.game-btns button{flex:1;padding:12px;border:none;border-radius:10px;font-weight:bold;font-size:15px;color:#fff;cursor:pointer}
+.game-btns{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.game-btns button{flex:1;padding:12px;border:none;border-radius:10px;font-weight:bold;font-size:14px;color:#fff;cursor:pointer;min-width:80px}
 #btn-take{background:#e74c3c}#btn-bito{background:#2ecc71}
 #btn-take:disabled,#btn-bito:disabled{opacity:.35}
 .log{background:#121420;border-radius:10px;padding:10px;font-size:13px;color:#7f8c8d;min-height:44px}
+.sel-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.sel-row button{flex:1;padding:8px 4px;background:#121420;border:1px solid #2c3e50;color:#7f8c8d;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;min-width:60px}
+.sel-row button.on{color:#f1c40f;border-color:#f1c40f;background:#1a1d2b}
+.sel-row button.hell.on{color:#e74c3c;border-color:#e74c3c}
+.sel-label{font-size:12px;color:#7f8c8d;margin:4px 0}
+.pass-ov{position:absolute;inset:0;background:#0a0b12ee;display:none;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;z-index:5}
+.pass-ov h3{color:#f1c40f;margin:0 0 12px}
+.pass-ov p{color:#7f8c8d;font-size:13px;margin:0 0 16px;text-align:center;padding:0 12px}
 .battle-btns{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}
-.battle-btns button{flex:1;padding:12px;border:none;border-radius:10px;font-weight:bold;font-size:13px;color:#fff;cursor:pointer;min-width:80px}
+.battle-btns button{flex:1;padding:12px;border:none;border-radius:10px;font-weight:bold;font-size:12px;color:#fff;cursor:pointer;min-width:70px}
 .hpbar{height:10px;background:#222;border-radius:5px;overflow:hidden;margin:4px 0}
 .hpbar div{height:100%;border-radius:5px;transition:width .4s}
 .hp-enemy div{background:linear-gradient(90deg,#e74c3c,#f1c40f)}
@@ -62,13 +71,8 @@ h1{text-align:center;color:#f1c40f;margin:10px 0 12px;font-size:22px;letter-spac
 .hit-shake{animation:hitshake .3s ease}
 @keyframes hitshake{0%{transform:translate(0)}25%{transform:translate(-6px,2px) rotate(-4deg)}50%{transform:translate(5px,-2px) rotate(3deg)}75%{transform:translate(-3px,1px)}100%{transform:translate(0)}}
 .enemy-dead{filter:grayscale(1) brightness(.4);opacity:.4}
-.dmg-float{position:absolute;font-weight:bold;font-size:18px;pointer-events:none;animation:floatup 1s ease forwards}
+.dmg-float{position:absolute;font-weight:bold;font-size:18px;pointer-events:none;animation:floatup 1s ease forwards;z-index:6}
 @keyframes floatup{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-40px)}}
-.enemy-pick{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
-.ep{min-width:90px;background:#121420;border:2px solid #2c3e50;border-radius:10px;padding:6px;text-align:center;cursor:pointer}
-.ep.sel{border-color:#f1c40f}
-.ep h5{margin:4px 0 2px;font-size:12px;color:#f1c40f}
-.ep small{font-size:10px;color:#7f8c8d}
 .room-name{color:#f1c40f;margin:4px 0}
 </style>
 </head>
@@ -77,7 +81,6 @@ h1{text-align:center;color:#f1c40f;margin:10px 0 12px;font-size:22px;letter-spac
 <div class="tabs">
   <button id="tab-ranks" class="active" onclick="showTab('ranks')">Ранги</button>
   <button id="tab-durak" onclick="showTab('durak')">Дурак</button>
-  <button id="tab-battle" onclick="showTab('battle')">Бой</button>
   <button id="tab-quest" onclick="showTab('quest')">Сюжет</button>
 </div>
 
@@ -86,35 +89,32 @@ h1{text-align:center;color:#f1c40f;margin:10px 0 12px;font-size:22px;letter-spac
   <div class="footer-note">Оплата через Telegram Stars</div>
 </div>
 
-<div id="screen-durak" class="screen">
+<div id="screen-durak" class="screen" style="position:relative">
+  <div class="sel-label">Режим:</div>
+  <div class="sel-row" id="row-mode"></div>
+  <div class="sel-label">Сложность (для игры с ботом):</div>
+  <div class="sel-row" id="row-diff"></div>
   <div class="game-top">
-    <span>Бот: <b id="bot-count">0</b></span>
+    <span id="d-p0">Ты: 6</span>
     <span>Козырь: <span class="trump" id="trump-suit">?</span></span>
+    <span id="d-p1">Бот: 6</span>
     <span>Колода: <b id="deck-count">0</b></span>
   </div>
   <div class="table-zone" id="table"></div>
   <div class="hand" id="hand"></div>
+  <div class="pass-ov" id="pass-ov">
+    <h3 id="pass-name">Передай устройство</h3>
+    <p>Карты соперника скрыты. Передай телефон и жми кнопку.</p>
+    <button style="background:#f1c40f;color:#000;padding:12px 24px;border:none;border-radius:10px;font-weight:bold" onclick="revealPass()">Я готов — показать мои карты</button>
+  </div>
   <div class="game-btns">
     <button id="btn-take" onclick="playerTake()" disabled>Взять</button>
     <button id="btn-bito" onclick="playerBito()" disabled>Бито</button>
   </div>
-  <div class="log" id="log">Нажми «Новая игра».</div>
+  <div class="log" id="log">Выбери режим и жми «Новая игра».</div>
   <div class="game-btns">
     <button style="background:#f1c40f;color:#000" onclick="newGame()">Новая игра</button>
   </div>
-</div>
-
-<div id="screen-battle" class="screen">
-  <div class="game-top"><span>Твоё HP: <b id="p-hp">200</b></span><span>Удар: <b id="p-dmg">30</b></span></div>
-  <div class="enemy-pick" id="enemy-pick"></div>
-  <div class="arena" id="arena"><div id="arena-svg"></div><small id="e-hp-txt"></small></div>
-  <div class="hpbar hp-enemy"><div id="e-hpbar" style="width:100%"></div></div>
-  <div class="hpbar hp-player"><div id="p-hpbar" style="width:100%"></div></div>
-  <div class="battle-btns">
-    <button id="btn-hit" onclick="playerHit()">⚔️ Удар</button>
-    <button id="btn-block" onclick="playerBlock()">🛡 Блок</button>
-  </div>
-  <div class="log" id="blog">Выбери тварь и жми «Удар».</div>
 </div>
 
 <div id="screen-quest" class="screen">
@@ -130,6 +130,7 @@ h1{text-align:center;color:#f1c40f;margin:10px 0 12px;font-size:22px;letter-spac
     <button style="background:#e74c3c" onclick="qAtk()">⚔️ Атака</button>
     <button style="background:#2980b9" onclick="qBlk()">🛡 Блок</button>
     <button style="background:#f39c12" onclick="qSearch()">🔍 Обыскать</button>
+    <button style="background:#16a085" onclick="qHack()">🔓 Взломать</button>
     <button style="background:#8e44ad" onclick="qWpnCycle()">🔁 Оружие</button>
     <button style="background:#27ae60" onclick="qGo()">➡️ Дальше</button>
   </div>
@@ -140,7 +141,7 @@ h1{text-align:center;color:#f1c40f;margin:10px 0 12px;font-size:22px;letter-spac
 var tg = window.Telegram.WebApp;
 tg.ready();
 function showTab(name){
-  var ids=['ranks','durak','battle','quest'];
+  var ids=['ranks','durak','quest'];
   for(var i=0;i<ids.length;i++){
     document.getElementById('screen-'+ids[i]).className='screen'+(name===ids[i]?' active':'');
     document.getElementById('tab-'+ids[i]).className=name===ids[i]?'active':'';
@@ -166,17 +167,17 @@ for (var i=0;i<products.length;i++){
   pc.appendChild(d);
 }
 
-/* ---------- СПРАЙТЫ: БОССЫ И ЗОМБИ ---------- */
+/* ---------- СПРАЙТЫ ---------- */
 var MONSTERS = [
- {id:'brute', name:'ГРОМИЛА', hp:600, dmg:50, cls:'brute', reward:300, armor:0,
+ {id:'brute', name:'ГРОМИЛА', hp:600, dmg:50, cls:'brute',
   svg:'<rect x="32" y="62" width="36" height="48" fill="#3b4d8f"/><circle cx="50" cy="46" r="15" fill="#d9c6a5"/><circle cx="44" cy="43" r="3" fill="#111"/><circle cx="56" cy="43" r="3" fill="#111"/><path d="M43 53 q7 7 14 0" stroke="#a22" stroke-width="3" fill="none"/><path d="M32 66 Q10 32 44 24" stroke="#3b4d8f" stroke-width="13" fill="none" stroke-linecap="round"/><circle cx="46" cy="24" r="9" fill="#3b4d8f"/><path d="M68 66 Q86 88 78 110" stroke="#3b4d8f" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M36 110 h12 M54 110 h12" stroke="#222" stroke-width="8"/>'},
- {id:'wall', name:'СТЕНА', hp:400, dmg:40, cls:'wall', reward:200, armor:5,
+ {id:'wall', name:'СТЕНА', hp:400, dmg:40, cls:'wall', armor:5,
   svg:'<path d="M22 118 Q14 60 48 34 Q84 44 80 118 Z" fill="#6e6a63"/><path d="M30 70 Q50 52 72 70 L72 118 L30 118 Z" fill="#5a564f"/><circle cx="52" cy="46" r="10" fill="#8a857c"/><circle cx="49" cy="44" r="2.5" fill="#c0392b"/><circle cx="56" cy="44" r="2.5" fill="#c0392b"/><path d="M46 52 q7 4 12 0" stroke="#3a352e" stroke-width="2.5" fill="none"/><path d="M20 118 h62" stroke="#443f38" stroke-width="8" stroke-linecap="round"/><path d="M26 84 Q12 96 18 118 M78 84 Q92 96 86 118" stroke="#5a564f" stroke-width="9" fill="none" stroke-linecap="round"/>'},
- {id:'chert', name:'ЧЕРТЬ', hp:250, dmg:30, cls:'chert', reward:130, armor:0,
+ {id:'chert', name:'ЧЕРТЬ', hp:250, dmg:30, cls:'chert',
   svg:'<ellipse cx="50" cy="86" rx="21" ry="25" fill="#7d2b2b"/><circle cx="50" cy="53" r="13" fill="#9c3a3a"/><path d="M40 44 l-6 -9 M60 44 l6 -9" stroke="#9c3a3a" stroke-width="4" stroke-linecap="round"/><circle cx="45" cy="51" r="3" fill="#ffd700"/><circle cx="55" cy="51" r="3" fill="#ffd700"/><circle cx="45" cy="51" r="1.2" fill="#000"/><circle cx="55" cy="51" r="1.2" fill="#000"/><path d="M42 60 q8 6 16 0" stroke="#111" stroke-width="3" fill="none"/><path d="M30 62 q-14 10 -10 28 M70 62 q14 10 10 28" stroke="#7d2b2b" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M34 104 l-9 18 M66 104 l9 18 M44 110 l-5 14 M56 110 l5 14" stroke="#5a1e1e" stroke-width="5" stroke-linecap="round"/>'},
- {id:'melt', name:'ОПЛЫВШИЙ', hp:120, dmg:13, cls:'melt', reward:70, armor:0, poison:true,
+ {id:'melt', name:'ОПЛЫВШИЙ', hp:120, dmg:13, cls:'melt', poison:true,
   svg:'<path d="M32 62 h36 v52 q-18 8 -36 0z" fill="#cfc4b0"/><circle cx="50" cy="45" r="15" fill="#dcd2bf"/><ellipse cx="46" cy="43" rx="5" ry="7" fill="#5a5148"/><circle cx="58" cy="40" r="4" fill="#5a5148"/><path d="M42 55 q9 6 17 1" stroke="#6e4a3a" stroke-width="3" fill="none"/><circle cx="40" cy="75" r="5" fill="#a8895c"/><circle cx="55" cy="88" r="7" fill="#a8895c"/><circle cx="48" cy="100" r="4" fill="#a8895c"/><path d="M30 68 q-12 22 -4 44 M70 68 q12 22 4 44" stroke="#b3a892" stroke-width="6" fill="none"/>'},
- {id:'hunter', name:'МНОГОРУКИЙ ОХОТНИК', hp:350, dmg:40, cls:'hunter', reward:180, armor:0, dodge:.3,
+ {id:'hunter', name:'МНОГОРУКИЙ ОХОТНИК', hp:350, dmg:40, cls:'hunter', dodge:.3,
   svg:'<path d="M20 100 q30 -18 60 -8 q12 4 8 14 q-6 8 -20 4 q-28 6 -48 -10z" fill="#8f2f2f"/><circle cx="28" cy="98" r="10" fill="#b24141"/><circle cx="24" cy="96" r="2.5" fill="#ffd700"/><circle cx="31" cy="95" r="2.5" fill="#ffd700"/><path d="M22 105 l6 4 M26 108 l6 2" stroke="#eee" stroke-width="2"/><path d="M78 96 l14 -12 M80 106 l16 -4 M70 104 l14 2" stroke="#8f2f2f" stroke-width="5" stroke-linecap="round"/><path d="M50 108 l8 12 M62 106 l10 12 M42 106 l-4 14" stroke="#6e1f1f" stroke-width="5" stroke-linecap="round"/>'}
 ];
 var MON_BY_ID={}; for(var _i=0;_i<MONSTERS.length;_i++)MON_BY_ID[MONSTERS[_i].id]=MONSTERS[_i];
@@ -188,27 +189,63 @@ var ZTYPES={
  'солдат':{cls:'zsol',svg:'<rect x="36" y="62" width="28" height="46" fill="#4a5240"/><circle cx="50" cy="46" r="13" fill="#6d7558"/><rect x="37" y="38" width="26" height="9" rx="4" fill="#33392a"/><circle cx="45" cy="48" r="2.5" fill="#c0392b"/><circle cx="55" cy="48" r="2.5" fill="#c0392b"/><rect x="20" y="66" width="9" height="34" rx="4" fill="#3a4130"/><rect x="71" y="66" width="9" height="34" rx="4" fill="#3a4130"/><path d="M40 108 h10 M52 108 h10" stroke="#22261c" stroke-width="7"/>'}
 };
 
-/* ---------- ДУРАК (рабочая логика) ---------- */
+/* ---------- ДУРАК: РЕЖИМЫ И СЛОЖНОСТИ ---------- */
+var dMode='bot', dDiff='normal';
+var DIFF_NAME={'easy':'Легко','normal':'Нормально','hard':'Сложно','expert':'Эксперт','hell':'ПИЗДА ТЕБЕ'};
+var DIFF_MULT={'easy':1,'normal':1.2,'hard':1.6,'expert':2.2,'hell':3.5};
 var SUITS=['♠','♥','♦','♣'], RNAMES={6:'6',7:'7',8:'8',9:'9',10:'10',11:'В',12:'Д',13:'К',14:'А'};
-var deck=[], trump='', playerHand=[], botHand=[], table=[];
-var attacker='player', phase='idle', gameOn=false, botTimer=null;
+var deck=[], trump='', hands=[[],[]], table=[];
+var turnAttacker=0, phase='idle', gameOn=false, botTimer=null;
+var dPlayers=['Ты','Бот'], curP=0, passPending=false, passActor=0;
+
+(function(){
+  var rm=document.getElementById('row-mode');
+  [['bot','Против бота'],['2p','Дуэль (1 устройство)']].forEach(function(md){
+    var b=document.createElement('button');
+    b.textContent=md[1]; if(md[0]==='bot')b.className='on';
+    b.onclick=function(){
+      if(gameOn){log('Сначала закончи или начни новую игру.');return;}
+      dMode=md[0];
+      for(var i=0;i<rm.children.length;i++)rm.children[i].className='';
+      b.className='on';
+      log('Режим: '+md[1]+'.');
+    };
+    rm.appendChild(b);
+  });
+  var rd=document.getElementById('row-diff');
+  [['easy','Легко'],['normal','Нормально'],['hard','Сложно'],['expert','Эксперт'],['hell','ПИЗДА ТЕБЕ']].forEach(function(df){
+    var b=document.createElement('button');
+    b.textContent=df[1]; if(df[0]==='hell')b.classList.add('hell');
+    if(df[0]==='normal')b.className='on';
+    b.onclick=function(){
+      dDiff=df[0];
+      for(var i=0;i<rd.children.length;i++)rd.children[i].className=rd.children[i].classList.contains('hell')?'hell':'';
+      b.className='on'+(df[0]==='hell'?' hell':'');
+      log('Сложность: '+df[1]+'.');
+    };
+    rd.appendChild(b);
+  });
+})();
 
 function log(t){document.getElementById('log').textContent=t;}
+function cardScore(c){return (c.s===trump?100:0)+c.r;}
 function newGame(){
   if(botTimer){clearTimeout(botTimer);botTimer=null;}
+  dPlayers = dMode==='bot' ? ['Ты','Бот ('+DIFF_NAME[dDiff]+')'] : ['Игрок 1','Игрок 2'];
   deck=[];
   for(var s=0;s<4;s++)for(var r=6;r<=14;r++)deck.push({r:r,s:SUITS[s]});
   for(var i=deck.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=deck[i];deck[i]=deck[j];deck[j]=t;}
-  playerHand=deck.splice(0,6);
-  botHand=deck.splice(0,6);
+  hands=[deck.splice(0,6),deck.splice(0,6)];
   trump=deck[deck.length-1].s;
-  table=[];attacker='player';phase='attack';gameOn=true;
-  log('Раздача! Козырь: '+trump+'. Твой ход — выбери карту.');
-  render();
+  table=[];turnAttacker=0;phase='attack';curP=0;passPending=false;gameOn=true;
+  log('Раздача! Козырь: '+trump+'. Первым атакует '+dPlayers[0]+'.');
+  renderDurak();
 }
 function beats(a,d){return (d.s===a.s&&d.r>a.r)||(d.s===trump&&a.s!==trump);}
 function ranksOnTable(){var s={};for(var i=0;i<table.length;i++){s[table[i].a.r]=1;if(table[i].d)s[table[i].d.r]=1;}return s;}
 function unbeaten(){for(var i=0;i<table.length;i++)if(!table[i].d)return table[i];return null;}
+function actingIdx(){return phase==='defend' ? 1-turnAttacker : turnAttacker;}
+function displayIdx(){return dMode==='bot'?0:curP;}
 function cardEl(c,cls,onclick){
   var d=document.createElement('div');
   var red=(c.s==='♥'||c.s==='♦');
@@ -217,246 +254,208 @@ function cardEl(c,cls,onclick){
   if(onclick)d.onclick=onclick;
   return d;
 }
-function render(){
-  document.getElementById('bot-count').textContent=botHand.length;
+function renderDurak(){
+  document.getElementById('d-p0').textContent=dPlayers[0]+': '+hands[0].length;
+  document.getElementById('d-p1').textContent=dPlayers[1]+': '+hands[1].length;
   document.getElementById('deck-count').textContent=deck.length;
   document.getElementById('trump-suit').textContent=trump||'—';
+  var ov=document.getElementById('pass-ov');
+  ov.style.display='none';
+  if(dMode==='2p'&&passPending){
+    document.getElementById('pass-name').textContent='Передай устройство: '+dPlayers[passActor];
+    document.getElementById('hand').innerHTML='';
+    ov.style.display='flex';
+  } else {
+    var disp=displayIdx();
+    var myTurn=gameOn&&actingIdx()===disp;
+    var show=hands[disp];
+    var h=document.getElementById('hand');h.innerHTML='';
+    for(var k=0;k<show.length;k++){
+      (function(idx,c2){
+        h.appendChild(cardEl(c2,'',myTurn?function(){onCard(idx);}:null));
+      })(k,show[k]);
+    }
+    if(!myTurn)for(var k2=0;k2<h.children.length;k2++)h.children[k2].classList.add('dim');
+  }
+  var act=actingIdx();
+  document.getElementById('btn-take').disabled=!(gameOn&&phase==='defend'&&act===displayIdx());
+  document.getElementById('btn-bito').disabled=!(gameOn&&phase==='add'&&table.length>0&&!unbeaten()&&act===displayIdx());
   var tz=document.getElementById('table');tz.innerHTML='';
   for(var i=0;i<table.length;i++){tz.appendChild(cardEl(table[i].a,''));if(table[i].d)tz.appendChild(cardEl(table[i].d,'beat'));}
-  var h=document.getElementById('hand');h.innerHTML='';
-  for(var k=0;k<playerHand.length;k++){(function(idx){h.appendChild(cardEl(playerHand[idx],'',function(){onCard(idx);}));})(k);}
-  document.getElementById('btn-take').disabled=!(gameOn&&attacker==='bot'&&phase==='defend');
-  document.getElementById('btn-bito').disabled=!(gameOn&&attacker==='player'&&phase==='add'&&table.length>0&&!unbeaten());
 }
+function revealPass(){curP=passActor;passPending=false;renderDurak();}
 function refill(){
-  var order=(attacker==='player')?['player','bot']:['bot','player'];
+  var order=[turnAttacker,1-turnAttacker];
   for(var o=0;o<2;o++){
-    var h=(order[o]==='player')?playerHand:botHand;
+    var h=hands[order[o]];
     while(h.length<6&&deck.length>0)h.push(deck.shift());
   }
 }
 function checkWin(){
   if(!gameOn||deck.length>0)return;
-  var pE=playerHand.length===0, bE=botHand.length===0;
+  var pE=hands[0].length===0, bE=hands[1].length===0;
   if(pE&&bE)return endDurak(null);
-  if(pE)return endDurak(true);
-  if(bE)return endDurak(false);
+  if(pE)return endDurak(0);
+  if(bE)return endDurak(1);
+}
+function playCard(i,c){hands[i].splice(hands[i].indexOf(c),1);table.push({a:c,d:null});}
+function playDef(i,c){var t=unbeaten();t.d=c;hands[i].splice(hands[i].indexOf(c),1);}
+function advance(){
+  if(!gameOn)return;
+  var a=actingIdx();
+  if(dMode==='bot'&&a===1){botTimer=setTimeout(botAct,700);}
+  else if(dMode==='2p'&&curP!==a){passPending=true;passActor=a;renderDurak();}
+  else renderDurak();
 }
 function onCard(i){
   if(!gameOn)return;
-  var c=playerHand[i];
-  if(phase==='attack'||(phase==='add'&&attacker==='player')){
+  var disp=displayIdx();
+  if(actingIdx()!==disp){log('Сейчас ход: '+dPlayers[actingIdx()]+'.');return;}
+  var c=hands[disp][i];
+  if(phase==='attack'||phase==='add'){
     if(table.length>=6){log('Максимум 6 карт за круг.');return;}
     if(table.length>0&&!ranksOnTable()[c.r]){log('Подкидывать можно только номиналы, которые уже на столе.');return;}
-    playerHand.splice(i,1);
-    table.push({a:c,d:null});
+    playCard(disp,c);
     phase='defend';
-    log('Бот отбивается…');
-    render();
-    botTimer=setTimeout(botDefend,700);
-    return;
+    log(dPlayers[disp]+' положил карту. Отбивается: '+dPlayers[1-turnAttacker]+'.');
+    renderDurak();advance();return;
   }
-  if(attacker==='bot'&&phase==='defend'){
+  if(phase==='defend'){
     var t=unbeaten();
     if(!t){log('Нечего отбивать — жми «Бито» или «Взять».');return;}
     if(!beats(t.a,c)){log('Не бьёт: нужна карта старше той же масти или козырь.');return;}
-    t.d=c;
-    playerHand.splice(i,1);
-    phase='botadds';
-    log('Отбил! Ход бота…');
-    render();
-    botTimer=setTimeout(botAddOrBito,700);
-    return;
+    playDef(disp,c);
+    phase='add';
+    log(dPlayers[disp]+' отбил карту.');
+    renderDurak();advance();return;
   }
-  log(attacker==='bot'?'Секунду — бот думает…':'Сейчас не твой ход.');
 }
-function botDefend(){
-  botTimer=null;
-  if(!gameOn||phase!=='defend')return;
-  var t=unbeaten();
-  if(!t){phase='add';log('Все карты отбиты — подкинь ещё или жми «Бито».');render();return;}
-  var best=-1,bestR=99;
-  for(var i=0;i<botHand.length;i++){var c=botHand[i];if(beats(t.a,c)&&c.s!==trump&&c.r<bestR){best=i;bestR=c.r;}}
-  if(best<0)for(var j=0;j<botHand.length;j++){var c2=botHand[j];if(beats(t.a,c2)&&c2.r<bestR){best=j;bestR=c2.r;}}
-  if(best>=0){
-    t.d=botHand.splice(best,1)[0];
-    if(table.length>=6||botHand.length===0){clearRound('bot','Круг отбит. Теперь атакует бот.');}
-    else{phase='add';log('Бот отбился. Подкинь ещё или жми «Бито».');}
-    render();
-  } else {
-    botTake();
+/* ---------- бот по сложностям ---------- */
+function chooseDef(hand,atk,diff){
+  var opts=hand.filter(function(c){return beats(atk,c);});
+  if(!opts.length)return null;
+  if(diff==='easy')return opts[Math.floor(Math.random()*opts.length)];
+  opts.sort(function(a,b){return cardScore(a)-cardScore(b);});
+  return opts[0];
+}
+function chooseAtk(hand,diff){
+  if(!hand.length)return null;
+  if(diff==='easy')return hand[Math.floor(Math.random()*hand.length)];
+  var sorted=hand.slice().sort(function(a,b){return cardScore(a)-cardScore(b);});
+  if(diff==='normal')return sorted[0];
+  var nt=sorted.filter(function(c){return c.s!==trump;});
+  if(diff==='hard')return nt.length?nt[0]:sorted[0];
+  if(nt.length>1){
+    for(var i=0;i<nt.length;i++)
+      for(var j=i+1;j<nt.length;j++)
+        if(nt[i].r===nt[j].r)return nt[i];
+  }
+  return nt.length?nt[0]:sorted[0];
+}
+function chooseAdd(hand,diff){
+  var rs=ranksOnTable();
+  var cand=hand.filter(function(c){return rs[c.r];});
+  if(!cand.length)return null;
+  if(diff==='easy')return cand[Math.floor(Math.random()*cand.length)];
+  cand.sort(function(a,b){return cardScore(a)-cardScore(b);});
+  var nt=cand.filter(function(c){return c.s!==trump;});
+  return (diff==='expert'||diff==='hell')?(nt.length?nt[0]:cand[0]):cand[0];
+}
+function botAct(){
+  if(!gameOn)return;botTimer=null;
+  if(actingIdx()!==1)return;
+  if(phase==='attack'){
+    var c=chooseAtk(hands[1],dDiff);
+    if(!c){clearRound(0,'Боту нечего атаковать — бито. Ход переходит.');return;}
+    playCard(1,c);phase='defend';
+    log('Бот атакует: '+RNAMES[c.r]+c.s+'.');
+    renderDurak();advance();return;
+  }
+  if(phase==='defend'){
+    var t=unbeaten();
+    if(!t){phase='add';advance();return;}
+    var d=chooseDef(hands[1],t.a,dDiff);
+    if(d){
+      playDef(1,d);
+      log('Бот отбился: '+RNAMES[d.r]+d.s+'.');
+      if(table.length>=6||hands[1].length===0){clearRound(1,'Круг отбит. Атакует бот.');return;}
+      phase='add';renderDurak();advance();return;
+    }
+    botTake();return;
+  }
+  if(phase==='add'){
+    if(table.length>=6){clearRound(0,'Предел круга — бито. Ход переходит.');return;}
+    var c2=chooseAdd(hands[1],dDiff);
+    if(c2){playCard(1,c2);phase='defend';log('Бот подкинул: '+RNAMES[c2.r]+c2.s+'.');renderDurak();advance();}
+    else clearRound(0,'Бито от бота! Атакует '+dPlayers[0]+'.');
   }
 }
 function botTake(){
-  for(var k=0;k<table.length;k++){botHand.push(table[k].a);if(table[k].d)botHand.push(table[k].d);}
-  table=[];attacker='player';phase='attack';
+  for(var k=0;k<table.length;k++){hands[1].push(table[k].a);if(table[k].d)hands[1].push(table[k].d);}
+  table=[];phase='attack';
   refill();checkWin();
   if(!gameOn)return;
-  log('Бот не отбился и забрал карты. Твой ход!');
-  render();
-}
-function botAddOrBito(){
-  botTimer=null;
-  if(!gameOn||phase!=='botadds')return;
-  var rs=ranksOnTable(),cand=null,candR=99;
-  for(var i=0;i<botHand.length;i++){
-    var c=botHand[i];
-    if(table.length<6&&rs[c.r]&&c.r<candR){cand=c;candR=c.r;}
-  }
-  if(cand){
-    botHand.splice(botHand.indexOf(cand),1);
-    table.push({a:cand,d:null});
-    phase='defend';
-    log('Бот подкинул карту! Отбивайся или жми «Взять».');
-    render();
-  } else {
-    clearRound('player','Бито от бота! Теперь атакуешь ты.');
-  }
+  log('Бот забрал карты. Атакует '+dPlayers[0]+'.');
+  renderDurak();advance();
 }
 function playerTake(){
-  if(!gameOn||attacker!=='bot'||phase!=='defend')return;
-  for(var k=0;k<table.length;k++){playerHand.push(table[k].a);if(table[k].d)playerHand.push(table[k].d);}
-  table=[];attacker='bot';phase='attack';
+  if(!gameOn||phase!=='defend'||actingIdx()!==displayIdx())return;
+  for(var k=0;k<table.length;k++){hands[displayIdx()].push(table[k].a);if(table[k].d)hands[displayIdx()].push(table[k].d);}
+  table=[];phase='attack';
   refill();checkWin();
   if(!gameOn)return;
-  log('Ты забрал карты. Бот продолжает атаку.');
-  botTimer=setTimeout(botAttack,800);
+  log(dPlayers[displayIdx()]+' забрал карты. Атака продолжается.');
+  renderDurak();advance();
 }
 function playerBito(){
-  if(!gameOn||attacker!=='player'||phase!=='add')return;
-  clearRound('bot','Бито! Теперь атакует бот.');
+  if(!gameOn||phase!=='add'||actingIdx()!==displayIdx())return;
+  if(table.length===0||unbeaten()){log('Сначала отбей все карты!');return;}
+  clearRound(1-turnAttacker,'Бито! Атакует '+dPlayers[1-turnAttacker]+'.');
 }
-function clearRound(nextAttacker,msg){
-  table=[];attacker=nextAttacker;phase='attack';
+function clearRound(next,msg){
+  table=[];turnAttacker=next;phase='attack';
   refill();checkWin();
   if(!gameOn)return;
   log(msg);
-  if(attacker==='bot')botTimer=setTimeout(botAttack,800);
-  else render();
+  advance();
 }
-function botAttack(){
-  botTimer=null;
-  if(!gameOn||attacker!=='bot'||phase!=='attack')return;
-  var cand=null,candR=99;
-  for(var i=0;i<botHand.length;i++){
-    var c=botHand[i];
-    if(c.r<candR&&(table.length===0||ranksOnTable()[c.r])){
-      if(table.length===0&&c.s===trump&&botHand.length>1&&deck.length>0)continue;
-      cand=c;candR=c.r;
-    }
-  }
-  if(!cand&&table.length===0){
-    for(var k=0;k<botHand.length;k++){if(botHand[k].r<candR){cand=botHand[k];candR=botHand[k].r;}}
-  }
-  if(cand){
-    botHand.splice(botHand.indexOf(cand),1);
-    table.push({a:cand,d:null});
-    phase='defend';
-    log('Бот атакует: '+RNAMES[cand.r]+cand.s+'. Отбейся или жми «Взять».');
-    render();
-  } else {
-    clearRound('player','Боту нечего подкинуть — бито. Твой ход!');
-  }
-}
-function endDurak(win){
+function endDurak(winIdx){
   gameOn=false;
   if(botTimer){clearTimeout(botTimer);botTimer=null;}
-  render();
-  var score=(win===true)?300:(win===false?50:150);
-  log(win===true?'🏆 Ты выиграл! Награда летит в чат…':win===false?'Дурак остался ты. Утешительная награда — в чате.':'Ничья!');
+  renderDurak();
+  var score;
+  if(winIdx===null){
+    score=Math.round(150*DIFF_MULT[dDiff]);
+    log('🤝 Ничья! Награда летит в чат…');
+  } else if(dMode==='2p'){
+    score=Math.round(150*DIFF_MULT[dDiff]);
+    log('🏆 '+dPlayers[winIdx]+' выиграл! Награда летит в чат…');
+  } else if(winIdx===0){
+    score=Math.round(300*DIFF_MULT[dDiff]);
+    log('🏆 Ты выиграл ('+DIFF_NAME[dDiff]+')! Награда летит в чат…');
+  } else {
+    score=50;
+    log('Дурак остался ты. Утешительная награда — в чате.');
+  }
   setTimeout(function(){
-    tg.sendData(JSON.stringify({type:'durak_win',score:score,cards_left:playerHand.length}));
+    tg.sendData(JSON.stringify({type:'durak_win',score:score,diff:dDiff,mode:dMode,cards_left:hands[0].length}));
   },500);
 }
 
 /* ---------- ОБЩИЕ БОЕВЫЕ ЭФФЕКТЫ ---------- */
-function shakeIn(container){
-  var el=container.querySelector('svg');
-  if(!el)return;
-  el.classList.remove('hit-shake');void el.offsetWidth;el.classList.add('hit-shake');
-}
 function floatDmg(txt,color,where){
   var f=document.createElement('div');f.className='dmg-float';f.style.color=color;f.textContent=txt;
   f.style.left='45%';f.style.top='20px';
   document.getElementById(where).appendChild(f);
   setTimeout(function(){f.remove();},1000);
 }
+function shakeEl(container){
+  var el=container.querySelector('svg');
+  if(!el)return;
+  el.classList.remove('hit-shake');void el.offsetWidth;el.classList.add('hit-shake');
+}
 
-/* ---------- БОЙ С МУТАНТАМИ (арена) ---------- */
-var P_MAX=200,pHP=P_MAX,pDMG=30,cur=null,eHP=0,blocking=false,busy=false,poisonTicks=0;
-function blog(t){document.getElementById('blog').textContent=t;}
-function renderPick(){
-  var c=document.getElementById('enemy-pick');c.innerHTML='';
-  for(var i=0;i<MONSTERS.length;i++){(function(idx){
-    var m=MONSTERS[idx];var d=document.createElement('div');d.className='ep';
-    d.innerHTML='<svg viewBox="0 0 100 130" style="width:54px;height:70px" class="'+m.cls+'">'+m.svg+'</svg><h5>'+m.name+'</h5><small>'+m.hp+' HP • '+m.dmg+'</small>';
-    d.onclick=function(){pickEnemy(idx);};c.appendChild(d);})(i);}
-}
-function pickEnemy(i){
-  if(busy)return;
-  cur=MONSTERS[i];eHP=cur.hp;pHP=P_MAX;poisonTicks=0;blocking=false;
-  document.getElementById('arena-svg').innerHTML='<svg viewBox="0 0 100 130" class="'+cur.cls+'">'+cur.svg+'</svg>';
-  blog('Ты выходишь против «'+cur.name+'». Удачи — она понадобится.');
-  updateBars();
-}
-function updateBars(){
-  document.getElementById('e-hpbar').style.width=(eHP/cur.hp*100)+'%';
-  document.getElementById('e-hp-txt').textContent=cur.name+': '+Math.max(0,eHP)+' / '+cur.hp;
-  document.getElementById('p-hpbar').style.width=(pHP/P_MAX*100)+'%';
-  document.getElementById('p-hp').textContent=Math.max(0,pHP);
-  document.getElementById('p-dmg').textContent=pDMG;
-}
-function playerHit(){
-  if(!cur||busy||eHP<=0)return;
-  busy=true;blocking=false;
-  var dmg=Math.round(pDMG*(0.85+Math.random()*0.3));
-  var crit=Math.random()<0.15;if(crit)dmg*=2;
-  var real=Math.max(1,dmg-(cur.armor||0));
-  eHP=Math.max(0,eHP-real);
-  shakeIn(document.getElementById('arena-svg'));
-  floatDmg('-'+real+(crit?' 💥':''),'#e74c3c','arena');
-  blog((crit?'КРИТ! ':'')+'Ты бьёшь: -'+real+' HP'+(cur.armor?' (броня -'+cur.armor+')':'')+'.');
-  updateBars();
-  if(eHP<=0)return winFight();
-  setTimeout(monsterTurn,600);
-}
-function playerBlock(){
-  if(!cur||busy||eHP<=0)return;
-  busy=true;blocking=true;blog('Ты встал в блок.');
-  setTimeout(monsterTurn,600);
-}
-function monsterTurn(){
-  if(!cur||eHP<=0){busy=false;return;}
-  if(cur.poison&&poisonTicks>0){
-    var pd=poisonTicks;poisonTicks=0;
-    pHP=Math.max(0,pHP-pd);
-    blog('Яд ещё жжёт: -'+pd+' HP.');
-    if(pHP<=0){updateBars();busy=false;return loseFight();}
-  }
-  if(Math.random()<0.15){
-    blog(cur.name+' замахнулся и промахнулся!');
-    updateBars();busy=false;return;
-  }
-  var dmg=cur.dmg;if(blocking)dmg=Math.round(dmg/2);
-  pHP=Math.max(0,pHP-dmg);floatDmg('-'+dmg,'#f39c12','arena');
-  if(cur.poison)poisonTicks=5;
-  blog(cur.name+' бьёт тебя: -'+dmg+' HP.'+(cur.poison?' Яд налип!':''));
-  updateBars();busy=false;
-  if(pHP<=0)loseFight();
-}
-function winFight(){
-  blog('💀 '+cur.name+' повержен! Награда летит в чат…');
-  document.querySelector('#arena-svg svg').classList.add('enemy-dead');
-  setTimeout(function(){tg.sendData(JSON.stringify({type:'monster_kill',monster:cur.id,reward:cur.reward,hp_left:pHP}));},500);
-}
-function loseFight(){
-  blog('☠️ Ты вырубился. '+cur.name+' стоит над тобой.');
-  document.querySelector('#arena-svg svg').classList.add('enemy-dead');
-  setTimeout(function(){tg.sendData(JSON.stringify({type:'monster_lose',monster:cur.id}));},500);
-}
-renderPick();
-
-/* ---------- СЮЖЕТНАЯ КАМПАНИЯ (бои как в арене) ---------- */
+/* ---------- СЮЖЕТНАЯ КАМПАНИЯ ---------- */
 var WP={
  knife:{n:'Нож',ic:'🔪',d:12,inf:1},
  machete:{n:'Мачете',ic:'🗡',d:20,inf:1},
@@ -465,42 +464,83 @@ var WP={
  dbl:{n:'Двустволка',ic:'🔫',d:60},
  rifle:{n:'Автомат',ic:'🔫',d:30}
 };
-var CHAP=[
- {t:'Глава 1',w:[],rooms:[
-  {n:'Подвал',z:[['зомби',40,10]],s:'Ты просыпаешься на бетоне. Рисунки на стенах... они двигаются?'},
-  {n:'Кухня',z:[['зомби',40,10]]},
-  {n:'Комната',z:[['бегун',30,14]],s:'Рисунок №1 на стене: громила с поднятой дланью.'},
-  {n:'Коридор',z:[['зомби',40,10],['бегун',30,14]]},
-  {n:'Чердак',z:[['зомби',40,10]],s:'Рисунок №2: маска хоккейного вратаря.'},
-  {n:'Окно чердака',z:[],s:'Улица внизу кишит. Пора в город.'}]},
- {t:'Глава 2',w:['pistol'],rooms:[
-  {n:'Двор',z:[['зомби',40,10],['бегун',30,14]]},
-  {n:'Квартира соседей',z:[['зомби',40,10]],s:'Рисунок №3: стена с горбом.'},
-  {n:'Подъезд',z:[['зомби',40,10],['зомби',40,10]],item:'pistol',ammo:6},
-  {n:'Крыша',z:[],boss:'brute',s:'ГРОМИЛА ждёт тебя на крыше.'}]},
- {t:'Глава 3',w:['shotgun'],rooms:[
-  {n:'Аптека',z:[['бегун',30,14],['зомби',40,10]],med:40},
-  {n:'Больница: морг',z:[['жируха',90,18]],s:'В темноте морга кто-то есть...'},
-  {n:'Военная база',z:[['солдат',70,22],['солдат',70,22],['бегун',30,14]],item:'shotgun',ammo:8},
-  {n:'Парк',z:[],boss:'hunter',s:'МНОГОРУКИЙ ОХОТНИК ползёт по траве.'}]},
- {t:'Глава 4',w:['dbl','rifle'],rooms:[
-  {n:'КПП',z:[['солдат',70,22],['зомби',40,10]],item:'dbl',ammo:6},
-  {n:'Лаборатория',z:[['жируха',90,18],['бегун',30,14]],s:'Рисунки №4 и №5. Это твой почерк.'},
-  {n:'Реакторный зал',z:[['солдат',70,22],['солдат',70,22],['жируха',90,18]],item:'rifle',ammo:20},
-  {n:'Зал портала',z:[],boss:'wall',final:'keeper',s:'СТЕНА стоит перед порталом. За ней — свет.'}]}
+var CHAPTER_NAMES=['Глава 1. Дом','Глава 2. Улица','Глава 3. Город','Глава 4. База'];
+var CHAPTER_ZCOUNT=[10,20,40,60];
+var ROOMNAMES=[
+ ['Подвал','Кухня','Комната','Коридор','Чердак','Окно чердака'],
+ ['Двор','Квартира соседей','Подъезд','Лестница','Крыша'],
+ ['Аптека','Морг','Военная база','Парк','Развалины'],
+ ['КПП','Лаборатория','Реакторный зал','Коридор базы','Зал портала']
 ];
+var SPECIALS=[
+ {'Подвал':{locked:1},'Комната':{egg:'r1'},'Чердак':{egg:'jason1'}},
+ {'Квартира соседей':{egg:'skromnik'},'Подъезд':{item:'pistol',ammo:6}},
+ {'Аптека':{med:40},'Морг':{egg:'jason2'},'Военная база':{item:'shotgun',ammo:8}},
+ {'КПП':{item:'dbl',ammo:6},'Лаборатория':{egg:'wall4'},'Реакторный зал':{item:'rifle',ammo:20}}
+];
+var ROOM_TEXT={
+ 'Подвал':'Ты просыпаешься на бетоне. Дверь наверх заперта на засов. На стенах — угольные рисунки.',
+ 'Окно чердака':'Отсюда виден весь мёртвый город.',
+ 'Квартира соседей':'Кто-то жил здесь совсем недавно…',
+ 'Морг':'Холодно. Слишком холодно.',
+ 'Лаборатория':'Повсюду схемы портала и формулы.'
+};
 var BOSS={
- brute:{id:'brute',n:'ГРОМИЛА',hp:600,dmg:50},
+ meltboss:{id:'melt',n:'ОПЛЫВШИЙ (БОСС)',hp:300,dmg:20,poison:1},
  hunter:{id:'hunter',n:'МНОГОРУКИЙ ОХОТНИК',hp:350,dmg:40,dodge:.3},
+ brute:{id:'brute',n:'ГРОМИЛА',hp:600,dmg:50},
  wall:{id:'wall',n:'СТЕНА',hp:400,dmg:40,armor:5},
  keeper:{id:null,n:'ХРАНИТЕЛЬ ПОРТАЛА',hp:500,dmg:45,armor:3,
    cls:'loom',svg:'<rect x="38" y="55" width="24" height="58" fill="#1d1b33"/><circle cx="50" cy="40" r="14" fill="#2b2850"/><circle cx="45" cy="38" r="3.5" fill="#7df9ff"/><circle cx="55" cy="38" r="3.5" fill="#7df9ff"/><path d="M38 60 Q8 40 14 14" stroke="#1d1b33" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="14" cy="14" r="7" fill="#7df9ff"/><path d="M62 60 Q92 40 86 14" stroke="#1d1b33" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="86" cy="14" r="7" fill="#7df9ff"/><path d="M42 113 h6 M52 113 h6" stroke="#0e0d1e" stroke-width="7"/>'}
 };
-var q, qBusy=false;
+var ZPOOLS=[
+ [['зомби',.7],['бегун',.3]],
+ [['зомби',.45],['бегун',.3],['жируха',.25]],
+ [['зомби',.25],['бегун',.3],['жируха',.2],['солдат',.25]],
+ [['бегун',.3],['жируха',.25],['солдат',.45]]
+];
+var ZBASE={'зомби':[40,10],'бегун':[30,14],'жируха':[90,18],'солдат':[70,22]};
+function genZombies(ch,n){
+  var out=[];
+  for(var i=0;i<n;i++){
+    var r=Math.random(),acc=0,t=ZPOOLS[ch][0][0];
+    for(var j=0;j<ZPOOLS[ch].length;j++){acc+=ZPOOLS[ch][j][1];if(r<=acc){t=ZPOOLS[ch][j][0];break;}}
+    out.push([t,Math.round(ZBASE[t][0]*(1+.15*ch)),Math.round(ZBASE[t][1]*(1+.15*ch))]);
+  }
+  return out;
+}
+function buildChapters(){
+  var CH=[];
+  var bossIds=['meltboss','hunter','brute','wall'];
+  for(var ch=0;ch<4;ch++){
+    var names=ROOMNAMES[ch];
+    var nZ=CHAPTER_ZCOUNT[ch];
+    var fightRooms=names.length-1;
+    var per=Math.floor(nZ/fightRooms), rest=nZ-per*fightRooms;
+    var rooms=[];
+    for(var ri=0;ri<names.length;ri++){
+      var nm=names[ri];
+      var r={n:nm};
+      if(ri===names.length-1){r.boss=bossIds[ch];if(ch===3)r.final='keeper';}
+      else{
+        var cnt=per+(ri===0?rest:0);
+        r.z=genZombies(ch,cnt);
+      }
+      var sp=SPECIALS[ch][nm];
+      if(sp)for(var k in sp)r[k]=sp[k];
+      if(ROOM_TEXT[nm])r.s=ROOM_TEXT[nm];
+      rooms.push(r);
+    }
+    CH.push({t:CHAPTER_NAMES[ch],w:[[],['pistol'],['shotgun'],['dbl','rifle']][ch],rooms:rooms});
+  }
+  return CH;
+}
+var CHAP=buildChapters();
+var q,qBusy=false;
 function qLog(t){document.getElementById('q-log').textContent=t;}
 function qRoom(){return CHAP[q.ch].rooms[q.ri];}
 function qStart(){
- q={ch:0,ri:0,kz:0,hp:100,max:100,wp:['knife'],cur:'knife',ammo:{},bl:0,kills:0,eggs:[],searched:{},e:null,done:false};
+ q={ch:0,ri:0,kz:0,doorOpen:0,hp:100,max:100,wp:['knife'],cur:'knife',ammo:{},bl:0,kills:0,eggs:[],searched:{},e:null,done:false};
  qLog('Подвал. Ты открываешь глаза.');qSpawn();
 }
 function qUI(){
@@ -514,30 +554,38 @@ function qSpawn(){
  var r=qRoom();
  document.getElementById('q-roomname').textContent=r.n;
  var desc=r.s||'Тишина. Пока что.';
+ if(r.locked&&!q.doorOpen)desc+=' ВХОД ЗАПЕРТ! Сломай замок — кнопка «🔓 Взломать».';
  if(r.boss){
    var b=BOSS[r.boss];
-   q.e={n:b.n,hp:b.hp,maxhp:b.hp,dmg:b.dmg,armor:b.armor||0,dodge:b.dodge||0,
+   q.e={n:b.n,hp:b.hp,maxhp:b.hp,dmg:b.dmg,armor:b.armor||0,dodge:b.dodge||0,poison:b.poison||0,
         cls:b.cls||MON_BY_ID[b.id].cls,svg:b.svg||MON_BY_ID[b.id].svg,boss:1};
-   desc+=' Он замечает тебя!';
+   desc+=' '+b.n+' замечает тебя!';
  } else if(r.z&&q.kz<r.z.length){
    var t=r.z[q.kz],z=ZTYPES[t[0]];
    q.e={n:t[0],hp:t[1],maxhp:t[1],dmg:t[2],armor:0,cls:z.cls,svg:z.svg};
-   desc+=' Из темноты выходит '+t[0]+'!';
+   desc+=' Из темноты выходит '+t[0]+'! ('+(q.kz+1)+'/'+r.z.length+')';
  } else {
    q.e=null;
-   if(r.egg&&!q.eggs.includes(r.egg))desc+=' Здесь что-то спрятано. Попробуй «Обыскать».';
+   if(r.egg&&!q.eggs.includes(r.egg))desc+=' Здесь что-то спрятано. «Обыскать»!';
  }
  document.getElementById('q-enemy').innerHTML=q.e?'<svg viewBox="0 0 100 130" class="'+q.e.cls+'">'+q.e.svg+'</svg>':'';
  document.getElementById('q-ehp').textContent=q.e?q.e.n+': '+q.e.hp+' HP':'';
- if(q.e)document.getElementById('q-ehpbar').style.width='100%';
- else document.getElementById('q-ehpbar').style.width='0%';
- qLog((q.ri===0&&q.ch===0&&q.kz===0?desc:desc)+(q.e?'':' Комната чиста — жми «Дальше» или «Обыскать».'));
+ document.getElementById('q-ehpbar').style.width=q.e?'100%':'0%';
+ qLog(desc+(q.e?'':' Комната чиста — «Дальше» или «Обыскать».'));
  qUI();
 }
 function qWpnCycle(){
  if(q.e){qLog('Не сейчас — тварь рядом!');return;}
  var i=q.wp.indexOf(q.cur);q.cur=q.wp[(i+1)%q.wp.length];
  qUI();qLog('В руках: '+WP[q.cur].n+'.');
+}
+function qHack(){
+ if(q.done)return;
+ var r=qRoom();
+ if(!r.locked){qLog('Здесь нечего взламывать.');return;}
+ if(q.doorOpen){qLog('Замок уже вскрыт — иди «Дальше».');return;}
+ if(Math.random()<.4){q.doorOpen=1;qLog('🔓 Замок поддался! Дверь открыта, путь наверх свободен.');}
+ else qLog('🔒 Засов держит. Дёргай сильнее — жми ещё раз!');
 }
 function qAtk(){
  if(q.done||!q.e||qBusy){if(!q.e)qLog('Врагов нет. Жми «Дальше».');return;}
@@ -555,7 +603,7 @@ function qAtk(){
  }
  var real=Math.max(1,d-(q.e.armor||0));
  q.e.hp=Math.max(0,q.e.hp-real);
- shakeIn(document.getElementById('q-enemy'));
+ shakeEl(document.getElementById('q-enemy'));
  floatDmg('-'+real+(crit?' 💥':''),'#e74c3c','q-scene');
  qLog((crit?'КРИТ! ':'')+'Ты бьёшь '+WP[q.cur].n+': -'+real+'.');
  document.getElementById('q-ehpbar').style.width=(q.e.hp/q.e.maxhp*100)+'%';
@@ -566,15 +614,12 @@ function qAtk(){
 function qBlk(){
  if(q.done||!q.e||qBusy){if(!q.e)qLog('Врагов нет.');return;}
  qBusy=true;
- q.bl=1;qLog('Ты встал в блок — следующий удар вдвое слабее.');
+ q.bl=1;qLog('Ты в блоке — следующий удар вдвое слабее.');
  setTimeout(qTurn,600);
 }
 function qTurn(){
  if(!q.e){qBusy=false;return qUI();}
- if(Math.random()<.15){
-   qBusy=false;
-   qLog(q.e.n+' замахнулся и промахнулся!');return qUI();
- }
+ if(Math.random()<.15){qBusy=false;qLog(q.e.n+' замахнулся и промахнулся!');return qUI();}
  var d=q.e.dmg;if(q.bl)d=Math.round(d/2);q.bl=0;
  q.hp=Math.max(0,q.hp-d);
  floatDmg('-'+d,'#f39c12','q-scene');
@@ -582,13 +627,13 @@ function qTurn(){
  qUI();
  if(q.hp<=0){
    qBusy=false;
-   q.hp=40;q.e=null;q.ammo={};
+   q.hp=40;q.e=null;q.kz=0;q.ammo={};
    for(var i=0;i<q.wp.length;i++)if(!WP[q.wp[i]].inf)q.ammo[q.wp[i]]=4;
-   qLog('☠️ Ты вырубился и очнулся у входа в главу с 40 HP. Патроны частично восстановлены.');
+   qLog('☠️ Ты вырубился и очнулся в начале главы. Зомби вернулись.');
    document.getElementById('q-enemy').innerHTML='';
    document.getElementById('q-ehp').textContent='';
    document.getElementById('q-ehpbar').style.width='0%';
-   qUI();return;
+   q.ri=0;qUI();qSpawn();return;
  }
  qBusy=false;
 }
@@ -599,7 +644,7 @@ function qKill(){
  if(svgEl)svgEl.classList.add('enemy-dead');
  var r=qRoom();
  if(r.boss){
-   qLog('🏆 '+q.e.n+' повержен! Портал дрогнул.');
+   qLog('🏆 '+q.e.n+' повержен!');
    q.e=null;qUI();
    if(r.final)return qFinish();
    return;
@@ -607,7 +652,7 @@ function qKill(){
  var deadName=q.e.n;
  q.kz++;q.e=null;
  if(r.z&&q.kz<r.z.length){
-   qLog(deadName+' мёртв. Из тени выходит следующая тварь!');
+   qLog(deadName+' мёртв. Из тени выходит следующая тварь! ('+(q.kz+1)+'/'+r.z.length+')');
    setTimeout(qSpawn,600);
  } else {
    qLog(deadName+' мёртв. Комната чиста!');
@@ -619,7 +664,7 @@ function qKill(){
 }
 function qSearch(){
  if(q.done)return;
- if(q.e){qLog('Сначала зачисти врага!');return;}
+ if(q.e){qLog('Сначала зачисти тварь!');return;}
  var r=qRoom(),key=q.ch+':'+q.ri;
  if(q.searched[key]){qLog('Тут уже всё обыскано.');return;}
  q.searched[key]=1;
@@ -637,12 +682,13 @@ function qSearch(){
  if(r.ammo){qLog('🔋 Патроны найдены.');for(var k2 in q.ammo)q.ammo[k2]+=3;qUI();return;}
  if(r.egg&&q.eggs.indexOf(r.egg)<0){
    q.eggs.push(r.egg);
-   if(r.egg==='jason1')qLog('🥚 На чердаке — рисунок хоккейной маски. Кто-то очень хотел, чтобы ты её увидел.');
+   if(r.egg==='r1')qLog('🥚 Рисунок №1: громила с поднятой дланью.');
+   if(r.egg==='jason1')qLog('🥚 На чердаке — рисунок хоккейной маски. Кто-то хотел, чтобы ты её увидел.');
    if(r.egg==='jason2'){
      qLog('🥚 В темноте морга — фигура в маске. Она молча протягивает тебе МАЧЕТе и растворяется.');
-     q.wp.push('machete');q.cur='machete';q.ammo.machete=99;
+     q.wp.push('machete');q.cur='machete';
    }
-   if(r.egg==='skromnik')qLog('🥚 Скромник молча протягивает патроны и показывает пальцем на крышу. Там кто-то огромный.');
+   if(r.egg==='skromnik')qLog('🥚 Скромник молча протягивает патроны и кивает на крышу. Там кто-то огромный.');
    if(r.egg==='wall4')qLog('🥚 Все пять рисунков собраны! Это твой почерк. Ты — ключ к порталу.');
    qUI();return;
  }
@@ -652,10 +698,11 @@ function qGo(){
  if(q.done)return;
  if(q.e){qLog('Нельзя уйти — '+q.e.n+' на пути!');return;}
  var r=qRoom();
- if(r.z&&q.kz<r.z.length){qLog('Не все твари убиты! Зачисти комнату.');return;}
+ if(r.locked&&!q.doorOpen){qLog('Вход заперт на засов! Сначала сломай замок — «🔓 Взломать».');return;}
+ if(r.z&&q.kz<r.z.length){qLog('Не все твари убиты ('+q.kz+'/'+r.z.length+')! Зачисти комнату.');return;}
  if(q.ri<CHAP[q.ch].rooms.length-1){q.ri++;q.kz=0;qSpawn();return;}
  if(q.ch<3){
-   q.ch++;q.ri=0;q.kz=0;
+   q.ch++;q.ri=0;q.kz=0;q.doorOpen=0;
    var nw=CHAP[q.ch].w||[];
    for(var i=0;i<nw.length;i++)if(q.wp.indexOf(nw[i])<0)q.wp.push(nw[i]);
    for(var k in q.ammo)q.ammo[k]+=2;
@@ -671,8 +718,7 @@ function qFinish(){
  document.getElementById('q-ehpbar').style.width='0%';
  var bonus=q.eggs.length>=5?500:200;
  document.getElementById('q-roomname').textContent='ФИНАЛ';
- qLog('🏆 ПОРТАЛ ЗАКРЫТ! Пасхалок: '+q.eggs.length+'/5. Бонус: '+bonus+' монет.');
- qLog('Портал схлопнулся со звуком лопнувшего стекла. Тишина. Настоящая. Впервые за неделю.');
+ qLog('🏆 ПОРТАЛ ЗАКРЫТ! Пасхалок: '+q.eggs.length+'/5. Бонус: '+bonus+' монет. Портал схлопнулся со звуком лопнувшего стекла. Тишина. Настоящая. Впервые за неделю.');
  setTimeout(function(){
    tg.sendData(JSON.stringify({type:'quest_win',chapters:4,bosses:q.kills,eggs:q.eggs.length,bonus:bonus}));
  },500);
