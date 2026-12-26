@@ -81,6 +81,22 @@ h1{text-align:center;color:#f1c40f;margin:10px 0 12px;font-size:22px;letter-spac
 .dmg-float{position:absolute;font-weight:bold;font-size:18px;pointer-events:none;animation:floatup 1s ease forwards;z-index:6}
 @keyframes floatup{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-40px)}}
 .room-name{color:#f1c40f;margin:4px 0}
+.gore{animation:gore 1.6s ease-in-out infinite}
+@keyframes gore{0%,100%{filter:drop-shadow(0 0 4px rgba(160,10,10,.4))}50%{filter:drop-shadow(0 0 10px rgba(200,20,20,.75))}}
+.void{animation:void 2.4s ease-in-out infinite}
+@keyframes void{0%,100%{filter:drop-shadow(0 0 8px rgba(60,220,255,.35))}50%{filter:drop-shadow(0 0 18px rgba(60,220,255,.8))}}
+.crawl{animation:crawl 2.2s ease-in-out infinite}
+@keyframes crawl{0%,100%{transform:translateY(0) skewX(-4deg)}50%{transform:translateY(-6px) skewX(4deg)}}
+.bdrip{animation:bdrip 1.8s ease-in-out infinite}
+@keyframes bdrip{0%{transform:translateY(0);opacity:.95}70%{transform:translateY(7px);opacity:.9}100%{transform:translateY(10px);opacity:0}}
+.eyeflick{animation:eyeflick 2.2s ease-in-out infinite}
+@keyframes eyeflick{0%,100%{opacity:1}48%{opacity:1}52%{opacity:.35}56%{opacity:1}}
+.twitch{animation:twitch .9s steps(2) infinite}
+@keyframes twitch{0%{transform:rotate(0)}100%{transform:rotate(2deg)}}
+.gasp{animation:gasp 2.8s ease-in-out infinite}
+@keyframes gasp{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.12)}}
+.veinpulse{animation:veinpulse 1.4s ease-in-out infinite}
+@keyframes veinpulse{0%,100%{opacity:.55}50%{opacity:.95}}
 </style>
 </head>
 <body>
@@ -137,7 +153,7 @@ h1{text-align:center;color:#f1c40f;margin:10px 0 12px;font-size:22px;letter-spac
 </div>
 
 <div id="screen-quest" class="screen">
-  <div class="game-top"><span id="q-chap">Глава 1</span><span>❤️ <b id="q-hp">100</b></span><span id="q-wpn">🔪 Нож</span></div>
+  <div class="game-top"><span id="q-chap">Глава 1</span><span>❤️ <b id="q-hp">100</b></span><span id="q-wpn">🤜 Кулаки</span></div>
   <div class="arena" id="q-scene">
     <div id="q-roomname" class="room-name"></div>
     <div id="q-enemy"></div>
@@ -148,6 +164,7 @@ h1{text-align:center;color:#f1c40f;margin:10px 0 12px;font-size:22px;letter-spac
   <div class="battle-btns">
     <button style="background:#e74c3c" onclick="qAtk()">⚔️ Атака</button>
     <button style="background:#2980b9" onclick="qBlk()">🛡 Блок</button>
+    <button id="btn-heal" style="background:#c0392b;display:none" onclick="qHeal()">💊 Аптечка</button>
     <button style="background:#f39c12" onclick="qSearch()">🔍 Обыскать</button>
     <button style="background:#16a085" onclick="qHack()">🔓 Взломать</button>
     <button style="background:#8e44ad" onclick="qWpnCycle()">🔁 Оружие</button>
@@ -186,27 +203,28 @@ for (var i=0;i<products.length;i++){
   pc.appendChild(d);
 }
 
-/* ---------- СПРАЙТЫ (перерисованы страшнее) ---------- */
+/* ---------- СПРАЙТЫ: боссы (страшная детализация) ---------- */
 var MONSTERS = [
- {id:'brute', name:'ГРОМИЛА', hp:600, dmg:50, cls:'brute',
-  svg:'<rect x="32" y="62" width="36" height="48" fill="#3b4d8f"/><circle cx="50" cy="46" r="15" fill="#c9b28f"/><circle cx="44" cy="43" r="3" fill="#ff2a2a"/><circle cx="56" cy="43" r="3" fill="#ff2a2a"/><circle cx="44" cy="43" r="1.2" fill="#ffdada"/><circle cx="56" cy="43" r="1.2" fill="#ffdada"/><path d="M41 52 l3 4 l3 -4 l3 4 l3 -4 l3 4 l3 -4" stroke="#5c0f0f" stroke-width="2" fill="#3a0808"/><path d="M32 66 Q10 32 44 24" stroke="#3b4d8f" stroke-width="13" fill="none" stroke-linecap="round"/><circle cx="46" cy="24" r="9" fill="#3b4d8f"/><path d="M68 66 Q86 88 78 110" stroke="#3b4d8f" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M34 108 l4 6 M40 110 l3 6 M56 110 l-3 6 M62 108 l-4 6" stroke="#c9b28f" stroke-width="2" stroke-linecap="round"/><path d="M38 96 q5 -4 8 0 M54 92 q5 -4 8 0" stroke="#7a1f1f" stroke-width="2.5" fill="none"/><path d="M46 66 l2 8 M50 66 l1 6" stroke="#7a1f1f" stroke-width="2"/>'},
+ {id:'brute', name:'ГРОМИЛА', hp:600, dmg:50, cls:'brute gore',
+  svg:'<path d="M22 120 Q12 58 34 46 L68 46 Q88 58 80 120 Z" fill="#273357"/><path d="M26 120 Q18 64 36 52 Q50 66 64 52 Q82 64 76 120 Z" fill="#2f3d64" opacity=".8"/><path d="M36 46 Q50 22 66 46 Z" fill="#273357"/><path d="M40 32 q10 -8 20 0 q-10 -4 -20 0z" fill="#1a2340"/><path d="M38 26 l3 4 l-1 -7 M62 26 l-3 4 l1 -7" stroke="#8f7a5a" stroke-width="2.5" stroke-linecap="round"/><circle cx="50" cy="40" r="14" fill="#b09a78"/><path d="M37 30 q6 -7 13 -5 q7 -2 13 5" stroke="#6b543a" stroke-width="3" fill="none"/><circle cx="43" cy="38" r="4.5" fill="#ff1a1a" class="eyeflick"/><circle cx="57" cy="38" r="4.5" fill="#ff1a1a" class="eyeflick"/><circle cx="43" cy="38" r="1.8" fill="#ffdede"/><circle cx="57" cy="38" r="1.8" fill="#ffdede"/><path d="M38 46 Q50 64 62 46 Q61 58 52 62 Q48 58 38 46 Z" fill="#260505" class="gasp"/><path d="M40 47 l2 6 l3 -5 l2 7 l3 -5 l2 6 l3 -5 l2 6 l2 -6 l2 5" stroke="#f0e8d8" stroke-width="1.7" fill="none"/><path d="M46 58 q2 6 1 10" stroke="#8f2a2a" stroke-width="2.5" class="bdrip"/><circle cx="47" cy="72" r="2" fill="#7a1f1f" class="bdrip"/><path d="M22 58 Q4 40 30 24" stroke="#273357" stroke-width="16" fill="none" stroke-linecap="round"/><circle cx="30" cy="22" r="11" fill="#273357"/><path d="M23 17 l5 5 M30 15 l2 7 M37 19 l-3 6" stroke="#b09a78" stroke-width="2.4" stroke-linecap="round"/><path d="M78 58 Q98 90 88 118" stroke="#273357" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M84 106 l7 5 M81 113 l7 5 M88 100 l6 5" stroke="#b09a78" stroke-width="2.8" stroke-linecap="round"/><path d="M34 60 h32 M34 74 h32 M34 88 h32 M34 102 h32" stroke="#141a30" stroke-width="3.5"/><path d="M42 60 v14 M54 74 v14 M46 88 v14 M56 102 v12" stroke="#10152a" stroke-width="3.5"/><path d="M34 56 q-2 10 2 20 q-4 10 0 22 q-3 10 1 20" stroke="#c9b28f" stroke-width="2.5" fill="none" opacity=".85"/><path d="M66 56 q2 10 -2 20 q4 10 0 22 q3 10 -1 20" stroke="#c9b28f" stroke-width="2.5" fill="none" opacity=".85"/><path d="M40 52 q10 6 20 0 M40 68 q10 6 20 0 M40 84 q10 6 20 0" stroke="#3a2c22" stroke-width="2.5" fill="none"/><circle cx="36" cy="64" r="4" fill="#7a1f1f" class="bdrip"/><circle cx="62" cy="80" r="4.5" fill="#8f2a2a" class="bdrip"/><path d="M44 94 q3 7 -1 12 M58 96 q3 7 -1 12" stroke="#5c1414" stroke-width="3" fill="none"/><path d="M48 108 q2 8 0 12" stroke="#7a1f1f" stroke-width="3" class="bdrip"/><path d="M38 34 l4 3 M66 34 l-4 3" stroke="#c9b28f" stroke-width="2"/>'},
  {id:'wall', name:'СТЕНА', hp:400, dmg:40, cls:'wall', armor:5,
-  svg:'<path d="M22 118 Q14 60 48 34 Q84 44 80 118 Z" fill="#5e5a52"/><path d="M30 70 Q50 52 72 70 L72 118 L30 118 Z" fill="#4a463e"/><path d="M34 78 l8 6 M52 84 l10 -4 M40 96 l8 8 M58 100 l8 -6" stroke="#332f28" stroke-width="3"/><circle cx="52" cy="46" r="10" fill="#8a857c"/><circle cx="49" cy="44" r="2.5" fill="#ff2a2a"/><circle cx="56" cy="44" r="2.5" fill="#ff2a2a"/><path d="M47 52 q6 5 12 1" stroke="#2b2721" stroke-width="3" fill="none"/><path d="M49 52 l1 3 M53 53 l1 2" stroke="#fff" stroke-width="1.5"/><path d="M20 118 h62" stroke="#443f38" stroke-width="8" stroke-linecap="round"/><path d="M26 84 Q12 96 18 118 M78 84 Q92 96 86 118" stroke="#4a463e" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M46 30 l3 -6 M54 31 l3 -6" stroke="#7a1f1f" stroke-width="2"/>'},
- {id:'chert', name:'ЧЕРТЬ', hp:250, dmg:30, cls:'chert',
-  svg:'<ellipse cx="50" cy="86" rx="21" ry="25" fill="#6b2020"/><circle cx="50" cy="53" r="13" fill="#8a2a2a"/><path d="M40 44 l-8 -11 M60 44 l8 -11" stroke="#8a2a2a" stroke-width="4" stroke-linecap="round"/><path d="M32 33 l-4 -4 M68 33 l4 -4" stroke="#8a2a2a" stroke-width="3" stroke-linecap="round"/><circle cx="45" cy="51" r="3" fill="#ffcf00"/><circle cx="55" cy="51" r="3" fill="#ffcf00"/><circle cx="45" cy="51" r="1.4" fill="#000"/><circle cx="55" cy="51" r="1.4" fill="#000"/><path d="M40 59 l3 4 l3 -4 l3 4 l3 -4 l3 4 l3 -4" stroke="#2b0808" stroke-width="2.5" fill="#1a0404"/><path d="M30 62 q-14 10 -10 28 M70 62 q14 10 10 28" stroke="#6b2020" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M30 64 l-5 8 M70 64 l5 8" stroke="#c9b28f" stroke-width="2" stroke-linecap="round"/><path d="M34 104 l-9 18 M66 104 l9 18 M44 110 l-5 14 M56 110 l5 14" stroke="#4a1010" stroke-width="5" stroke-linecap="round"/><path d="M44 78 q3 6 0 10 M54 82 q3 6 0 10" stroke="#3a0c0c" stroke-width="2.5" fill="none"/>'},
+  svg:'<path d="M16 122 Q8 54 48 26 Q90 40 84 122 Z" fill="#544f47"/><path d="M24 64 Q44 44 68 66 L68 122 L24 122 Z" fill="#453f36"/><path d="M28 52 q10 -6 18 0 q10 -6 18 0 q8 -4 14 2" stroke="#38332c" stroke-width="4" fill="none"/><path d="M30 74 l10 8 M50 78 l12 -6 M34 96 l9 9 M56 102 l9 -7 M42 112 l8 5" stroke="#2b2721" stroke-width="3.5"/><path d="M30 74 l10 8 M50 78 l12 -6" stroke="#1f1c17" stroke-width="5" opacity=".6"/><circle cx="33" cy="80" r="8" fill="#6b665c"/><ellipse cx="33" cy="80" rx="4.5" ry="6" fill="#0d0b09"/><circle cx="31.5" cy="78" r="1.4" fill="#ff2a2a" class="eyeflick"/><circle cx="35" cy="78" r="1.4" fill="#ff2a2a" class="eyeflick"/><path d="M29 84 q4 5 8 0" stroke="#0d0b09" stroke-width="2.5" fill="none"/><circle cx="53" cy="90" r="10" fill="#6b665c"/><ellipse cx="53" cy="90" rx="5.5" ry="7" fill="#0d0b09"/><circle cx="51" cy="88" r="1.6" fill="#ff2a2a" class="eyeflick"/><circle cx="56" cy="88" r="1.6" fill="#ff2a2a" class="eyeflick"/><path d="M48 95 q5 6 10 0" stroke="#0d0b09" stroke-width="3" fill="none"/><circle cx="66" cy="74" r="6" fill="#6b665c"/><circle cx="66" cy="74" r="3" fill="#0d0b09"/><circle cx="66" cy="74" r="1" fill="#ff2a2a"/><circle cx="52" cy="42" r="11" fill="#8a857c"/><path d="M44 36 q8 -6 16 0" stroke="#5a564f" stroke-width="3" fill="none"/><circle cx="48" cy="40" r="3.5" fill="#ff1a1a" class="eyeflick"/><circle cx="57" cy="40" r="3.5" fill="#ff1a1a" class="eyeflick"/><circle cx="48" cy="40" r="1.4" fill="#ffdede"/><circle cx="57" cy="40" r="1.4" fill="#ffdede"/><path d="M45 48 q8 7 15 0 l-2 6 q-6 5 -11 0z" fill="#1a0404" class="gasp"/><path d="M47 49 l2 5 l2 -4 l2 5 l2 -4 l2 4" stroke="#e8e0d0" stroke-width="1.5" fill="none"/><path d="M48 54 q2 5 1 9" stroke="#8f2a2a" stroke-width="2.5" class="bdrip"/><circle cx="49" cy="66" r="2.2" fill="#7a1f1f" class="bdrip"/><path d="M44 24 l4 -8 M52 22 l2 -8 M60 24 l3 -7" stroke="#7a1f1f" stroke-width="3" class="bdrip"/><path d="M14 122 h68" stroke="#38332c" stroke-width="10" stroke-linecap="round"/><path d="M22 78 Q6 94 12 122 M78 78 Q96 96 86 122" stroke="#453f36" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M20 110 q6 -2 10 2 M70 112 q6 -3 10 1" stroke="#3f5a38" stroke-width="2.5" fill="none" opacity=".8"/><path d="M38 30 q6 4 4 10 M58 32 q4 6 -2 10" stroke="#1f1c17" stroke-width="2.5" fill="none"/>'},
+ {id:'chert', name:'ЧЕРТЬ', hp:250, dmg:30, cls:'chert gore',
+  svg:'<ellipse cx="50" cy="88" rx="23" ry="27" fill="#4d1313"/><path d="M30 74 q-6 -14 2 -22 M70 74 q6 -14 -2 -22" stroke="#380c0c" stroke-width="4" fill="none"/><path d="M34 80 h32 M34 92 h32 M36 104 h28" stroke="#2b0808" stroke-width="3"/><path d="M38 80 v12 M46 82 v10 M54 80 v12 M62 82 v10" stroke="#1f0606" stroke-width="3"/><circle cx="50" cy="49" r="15" fill="#752020"/><path d="M36 38 l-12 -17 l7 2 l-3 -9 l14 13 M64 38 l12 -17 l-7 2 l3 -9 l-14 13" stroke="#752020" stroke-width="5" stroke-linecap="round" fill="#752020"/><path d="M32 30 l-5 -5 M68 30 l5 -5" stroke="#5c1414" stroke-width="3" stroke-linecap="round"/><circle cx="44" cy="47" r="4.5" fill="#ffb800" class="eyeflick"/><circle cx="56" cy="47" r="4.5" fill="#ffb800" class="eyeflick"/><circle cx="44" cy="47" r="2" fill="#000"/><circle cx="56" cy="47" r="2" fill="#000"/><circle cx="45.5" cy="45.5" r="1" fill="#fff8e0"/><circle cx="57.5" cy="45.5" r="1" fill="#fff8e0"/><path d="M37 56 Q50 76 63 56 Q62 70 50 73 Q38 70 37 56 Z" fill="#1a0303" class="gasp"/><path d="M40 57 l3 7 l3 -5 l3 7 l3 -5 l3 7 l3 -5 l3 6 l2 -6" stroke="#f0e8d8" stroke-width="1.8" fill="none"/><path d="M40 57 l3 7 M46 59 l3 7 M54 59 l3 7 M60 57 l2 6" stroke="#f0e8d8" stroke-width="1.4" fill="none"/><path d="M46 68 q3 8 1 14" stroke="#8f2a2a" stroke-width="2.5" class="bdrip"/><path d="M26 66 Q10 78 14 100 M74 66 Q90 78 86 100" stroke="#4d1313" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M12 100 l7 7 M19 93 l5 8 M88 100 l-7 7 M81 93 l-5 8" stroke="#c9b28f" stroke-width="3.2" stroke-linecap="round"/><path d="M18 108 q-4 8 -10 10" stroke="#4d1313" stroke-width="4" fill="none" class="twitch"/><path d="M82 108 q4 8 10 10" stroke="#4d1313" stroke-width="4" fill="none" class="twitch"/><path d="M32 114 l-11 13 M68 114 l11 13 M43 116 l-6 11 M57 116 l6 11" stroke="#330a0a" stroke-width="6" stroke-linecap="round"/><path d="M40 76 q4 9 -1 16 M60 78 q3 9 -1 14" stroke="#2b0606" stroke-width="3.5" fill="none"/><path d="M44 88 l4 6 M56 92 l3 6" stroke="#5c1414" stroke-width="2.5"/><circle cx="42" cy="98" r="3.5" fill="#8f2a2a" class="bdrip"/>'},
  {id:'melt', name:'ОПЛЫВШИЙ', hp:120, dmg:13, cls:'melt', poison:true,
-  svg:'<path d="M32 62 h36 v52 q-18 8 -36 0z" fill="#bfb2a0"/><circle cx="50" cy="45" r="15" fill="#d0c4b2"/><path d="M38 38 q6 -4 10 0 M50 36 q6 -4 10 0" stroke="#8f8578" stroke-width="2.5" fill="none"/><ellipse cx="46" cy="43" rx="5" ry="7" fill="#3f3830"/><circle cx="58" cy="40" r="4" fill="#3f3830"/><circle cx="46" cy="43" r="1.5" fill="#ffdada"/><circle cx="58" cy="40" r="1" fill="#ffdada"/><path d="M40 55 q9 7 17 1 l-2 4 q-7 4 -13 0z" fill="#4a2c20"/><path d="M42 56 l2 3 M47 58 l2 3 M52 57 l2 2" stroke="#e8e0d0" stroke-width="1.5"/><path d="M36 60 q-2 8 -1 12 M62 58 q3 8 2 13" stroke="#8f6e50" stroke-width="3" fill="none"/><circle cx="40" cy="75" r="5" fill="#a8895c"/><circle cx="55" cy="88" r="7" fill="#9c8a5c"/><circle cx="48" cy="100" r="4" fill="#a8895c"/><circle cx="55" cy="88" r="2" fill="#5c4a20"/><path d="M30 68 q-12 22 -4 44 M70 68 q12 22 4 44" stroke="#a89a84" stroke-width="6" fill="none"/><path d="M33 74 l-3 5 M67 72 l3 6" stroke="#7a1f1f" stroke-width="2.5"/>'},
- {id:'hunter', name:'МНОГОРУКИЙ ОХОТНИК', hp:350, dmg:40, cls:'hunter', dodge:.3,
-  svg:'<path d="M20 100 q30 -18 60 -8 q12 4 8 14 q-6 8 -20 4 q-28 6 -48 -10z" fill="#7d2828"/><circle cx="28" cy="98" r="10" fill="#a03a3a"/><circle cx="24" cy="96" r="3" fill="#ffe000"/><circle cx="31" cy="95" r="3" fill="#ffe000"/><circle cx="24" cy="96" r="1.2" fill="#000"/><circle cx="31" cy="95" r="1.2" fill="#000"/><path d="M20 104 l5 3 l6 -2 l5 4" stroke="#f0e8d8" stroke-width="2" fill="none"/><path d="M18 96 l-4 -6 M34 92 l3 -7" stroke="#5c1414" stroke-width="2.5"/><path d="M78 96 l14 -12 M80 106 l16 -4 M70 104 l14 2 M74 88 l10 -14" stroke="#7d2828" stroke-width="5" stroke-linecap="round"/><path d="M92 84 l4 -4 M86 102 l5 -1 M84 106 l5 1 M96 74 l4 -3" stroke="#c9b28f" stroke-width="2.5" stroke-linecap="round"/><path d="M50 108 l8 12 M62 106 l10 12 M42 106 l-4 14 M56 96 l12 8" stroke="#5c1414" stroke-width="5" stroke-linecap="round"/><path d="M60 100 q4 -6 8 -4" stroke="#7a1f1f" stroke-width="2.5" fill="none"/>'}
+  svg:'<path d="M28 62 h44 v50 q-22 12 -44 4 q-6 -28 0 -54z" fill="#ab9c84"/><path d="M28 70 q11 7 22 2 q11 5 22 -2 l0 42 q-11 9 -22 4 q-11 7 -22 -4z" fill="#8f8272" opacity=".75"/><path d="M34 96 q8 8 16 3 q8 5 16 -2" stroke="#6e6354" stroke-width="3" fill="none"/><circle cx="50" cy="43" r="16" fill="#c4b6a0"/><path d="M34 34 q8 -7 16 -3 q8 -4 16 3" stroke="#8f8272" stroke-width="3" fill="none"/><ellipse cx="43" cy="41" rx="6" ry="9" fill="#2e2a24"/><ellipse cx="43" cy="41" rx="3" ry="6" fill="#0d0b09"/><circle cx="43" cy="37" r="1.6" fill="#ffdede" class="eyeflick"/><circle cx="59" cy="37" r="5" fill="#2e2a24"/><circle cx="59" cy="37" r="2.6" fill="#0d0b09"/><circle cx="60" cy="33" r="1.4" fill="#ffdede" class="eyeflick"/><path d="M36 51 Q50 68 64 51 Q62 64 50 66 Q38 64 36 51 Z" fill="#33160c" class="gasp"/><path d="M39 52 l3 6 l3 -4 l3 6 l3 -4 l3 6 l3 -4 l2 5" stroke="#f0e8d8" stroke-width="1.7" fill="none"/><path d="M48 63 q1 6 0 10" stroke="#8f6e50" stroke-width="3" class="bdrip"/><path d="M34 56 q-5 11 -9 16 M66 54 q5 11 9 16" stroke="#8f6e50" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M24 72 l-3 6 M28 78 l-2 6 M76 70 l3 6 M72 78 l3 6" stroke="#c9b28f" stroke-width="2.4" stroke-linecap="round"/><circle cx="20" cy="86" r="4" fill="#9c8d74" class="bdrip"/><circle cx="80" cy="84" r="3" fill="#9c8d74" class="bdrip"/><circle cx="17" cy="98" r="2.5" fill="#9c8d74"/><circle cx="84" cy="96" r="2" fill="#9c8d74"/><circle cx="36" cy="78" r="7" fill="#a08858"/><circle cx="57" cy="92" r="9" fill="#a08858"/><circle cx="45" cy="104" r="5" fill="#a08858"/><circle cx="36" cy="78" r="2.8" fill="#4a3a10"/><circle cx="57" cy="92" r="3.5" fill="#4a3a10"/><circle cx="45" cy="104" r="2" fill="#4a3a10"/><path d="M57 92 l3 8 q2 4 0 7 M36 78 l-2 8 M45 104 l1 6" stroke="#4a3a10" stroke-width="2.2" fill="none" class="bdrip"/><path d="M26 66 q-11 26 -2 52 M74 64 q11 26 2 52" stroke="#9a8c72" stroke-width="6" fill="none"/><path d="M29 74 l-3 7 M71 72 l3 7 M31 94 l-3 7 M73 92 l3 7" stroke="#7a1f1f" stroke-width="2.6"/><path d="M40 68 q4 8 -1 14 M60 70 q3 8 -1 12" stroke="#5c1414" stroke-width="2.8" fill="none"/><circle cx="42" cy="86" r="3" fill="#7a1f1f" class="bdrip"/>'},
+ {id:'hunter', name:'МНОГОРУКИЙ ОХОТНИК', hp:350, dmg:40, cls:'hunter gore crawl', dodge:.3,
+  svg:'<path d="M12 104 q38 -24 76 -8 q16 6 10 17 q-8 10 -24 6 q-32 9 -62 -15z" fill="#5c1414"/><path d="M20 100 q30 -16 60 -7 q10 5 7 11 q-6 8 -20 5 q-26 7 -47 -9z" fill="#7d2323"/><path d="M26 98 q22 -10 44 -5 q6 4 4 8 q-5 6 -16 4 q-20 5 -32 -7z" fill="#963030" opacity=".8"/><circle cx="27" cy="99" r="12" fill="#a03a3a"/><circle cx="22" cy="95" r="4.5" fill="#ffe000" class="eyeflick"/><circle cx="32" cy="94" r="4.5" fill="#ffe000" class="eyeflick"/><circle cx="22" cy="95" r="2" fill="#000"/><circle cx="32" cy="94" r="2" fill="#000"/><circle cx="23.5" cy="93.5" r="1" fill="#fff8d0"/><circle cx="33.5" cy="92.5" r="1" fill="#fff8d0"/><path d="M19 106 l6 4 l6 -3 l7 5 l6 -3" stroke="#f0e8d8" stroke-width="2" fill="none"/><path d="M18 90 l-6 -9 M38 88 l4 -10 M27 86 l-2 -10" stroke="#3f0c0c" stroke-width="3"/><circle cx="17" cy="80" r="3" fill="#ffe000" class="eyeflick"/><circle cx="42" cy="77" r="3" fill="#ffe000" class="eyeflick"/><path d="M86 98 l18 -16 M88 110 l20 -8 M76 108 l18 4 M80 90 l13 -18 M70 110 l14 9 M92 118 l14 2" stroke="#5c1414" stroke-width="5.5" stroke-linecap="round"/><path d="M104 82 l4 -4 M108 102 l5 -1 M94 112 l5 1 M93 72 l5 -4 M84 119 l5 2 M106 120 l5 0" stroke="#c9b28f" stroke-width="3" stroke-linecap="round"/><path d="M86 98 l18 -16 M88 110 l20 -8" stroke="#8f2a2a" stroke-width="2" class="veinpulse" opacity=".6"/><path d="M48 112 l9 14 M64 110 l11 14 M38 110 l-6 16 M56 100 l13 10 M50 92 l8 12" stroke="#3f0c0c" stroke-width="5.5" stroke-linecap="round"/><path d="M57 104 q6 -8 11 -4 M36 96 q-5 -7 -10 -4" stroke="#7a1f1f" stroke-width="2.8" fill="none"/><circle cx="46" cy="108" r="3.5" fill="#8f2a2a" class="bdrip"/><circle cx="30" cy="106" r="2.5" fill="#7a1f1f" class="bdrip"/><path d="M60 116 q2 6 6 8 M70 118 q3 5 7 6" stroke="#5c1414" stroke-width="2.5" fill="none" class="bdrip"/>'}
 ];
 var MON_BY_ID={}; for(var _i=0;_i<MONSTERS.length;_i++)MON_BY_ID[MONSTERS[_i].id]=MONSTERS[_i];
 
+/* ---------- СПРАЙТЫ: зомби (страшная детализация) ---------- */
 var ZTYPES={
- 'зомби':{cls:'zwalk',svg:'<ellipse cx="50" cy="88" rx="18" ry="24" fill="#46583a"/><circle cx="50" cy="52" r="13" fill="#5e7350"/><circle cx="45" cy="50" r="3" fill="#ff2a2a"/><circle cx="56" cy="50" r="3" fill="#ff2a2a"/><circle cx="45" cy="50" r="1" fill="#ffdada"/><circle cx="56" cy="50" r="1" fill="#ffdada"/><path d="M41 58 q9 6 18 0 l-2 6 q-7 4 -14 0z" fill="#2b1408"/><path d="M43 59 l2 3 M48 61 l2 3 M53 60 l2 3 M57 58 l2 2" stroke="#e8e0d0" stroke-width="1.5"/><path d="M32 70 q-12 18 -8 42 M68 70 q12 18 8 42" stroke="#46583a" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M26 106 l-3 6 M29 110 l-3 6 M71 106 l3 6 M74 110 l3 6" stroke="#c9b28f" stroke-width="2" stroke-linecap="round"/><path d="M40 112 l-4 12 M62 112 l4 12" stroke="#333f2a" stroke-width="5" stroke-linecap="round"/><circle cx="42" cy="82" r="3" fill="#8a7a55"/><circle cx="56" cy="94" r="3" fill="#8a7a55"/><path d="M36 78 q3 5 0 8 M62 86 q3 5 0 8" stroke="#5c1414" stroke-width="2" fill="none"/>'},
- 'бегун':{cls:'zrun',svg:'<rect x="44" y="60" width="14" height="46" fill="#5a4c3a" transform="rotate(8 50 80)"/><circle cx="55" cy="50" r="11" fill="#7a6a52"/><circle cx="52" cy="48" r="3" fill="#ff2a2a"/><circle cx="59" cy="48" r="3" fill="#ff2a2a"/><circle cx="52" cy="48" r="1" fill="#ffdada"/><circle cx="59" cy="48" r="1" fill="#ffdada"/><path d="M48 56 q7 6 14 0 l-2 5 q-5 3 -10 0z" fill="#2b1408"/><path d="M50 57 l2 3 M56 58 l2 2" stroke="#e8e0d0" stroke-width="1.5"/><path d="M44 66 Q20 78 24 106" stroke="#5a4c3a" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M58 66 Q84 72 80 100" stroke="#5a4c3a" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M20 102 l-4 7 M26 108 l-2 7 M82 96 l5 -5 M78 104 l5 2" stroke="#c9b28f" stroke-width="2" stroke-linecap="round"/><path d="M46 106 l-8 16 M56 106 l6 16" stroke="#3f342a" stroke-width="5" stroke-linecap="round"/><path d="M42 80 q3 6 0 10" stroke="#5c1414" stroke-width="2" fill="none"/>'},
- 'скример':{cls:'zcream',svg:'<ellipse cx="50" cy="88" rx="14" ry="26" fill="#d8d2c4"/><circle cx="50" cy="46" r="13" fill="#e8e2d4"/><circle cx="44" cy="44" r="5" fill="#0a0a0a"/><circle cx="56" cy="44" r="5" fill="#0a0a0a"/><circle cx="44" cy="44" r="1.5" fill="#ff2a2a"/><circle cx="56" cy="44" r="1.5" fill="#ff2a2a"/><path d="M42 52 q8 14 16 0 q-8 4 -16 0z" fill="#1a0404"/><path d="M43 53 l2 4 M48 55 l1 4 M54 55 l1 4 M58 53 l2 4" stroke="#e8e0d0" stroke-width="1.5"/><path d="M36 64 Q16 82 20 112 M64 64 Q84 82 80 112" stroke="#d8d2c4" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M16 108 l-3 6 M22 112 l-2 6 M82 108 l3 6 M78 112 l2 6" stroke="#a09a8a" stroke-width="2" stroke-linecap="round"/><path d="M44 114 l-3 10 M58 114 l3 10" stroke="#b0aa9a" stroke-width="4" stroke-linecap="round"/><path d="M50 58 l0 8 M48 62 l0 6" stroke="#5c1414" stroke-width="2"/>'},
- 'жируха':{cls:'zfat',svg:'<ellipse cx="50" cy="90" rx="30" ry="28" fill="#7d7050"/><circle cx="50" cy="48" r="14" fill="#96865e"/><circle cx="45" cy="46" r="3" fill="#ff2a2a"/><circle cx="56" cy="46" r="3" fill="#ff2a2a"/><circle cx="45" cy="46" r="1" fill="#ffdada"/><circle cx="56" cy="46" r="1" fill="#ffdada"/><path d="M39 55 q11 8 22 0 l-3 6 q-8 5 -16 0z" fill="#2b1408"/><path d="M42 56 l3 4 M48 58 l2 4 M54 58 l2 3 M58 55 l2 3" stroke="#e8e0d0" stroke-width="1.5"/><circle cx="36" cy="80" r="7" fill="#b0a268"/><circle cx="62" cy="94" r="8" fill="#b0a268"/><circle cx="48" cy="76" r="5" fill="#b0a268"/><circle cx="62" cy="94" r="2.5" fill="#5c4a20"/><circle cx="36" cy="80" r="2" fill="#5c4a20"/><circle cx="48" cy="76" r="1.5" fill="#5c4a20"/><path d="M26 112 h16 M58 112 h16" stroke="#4f452e" stroke-width="8"/><path d="M30 70 q-3 8 -1 14 M70 72 q3 8 1 14" stroke="#5c1414" stroke-width="2.5" fill="none"/>'},
- 'солдат':{cls:'zsol',svg:'<rect x="36" y="62" width="28" height="46" fill="#3e4636"/><circle cx="50" cy="46" r="13" fill="#5e6a4c"/><rect x="37" y="38" width="26" height="9" rx="4" fill="#282e20"/><circle cx="45" cy="48" r="2.5" fill="#ff2a2a"/><circle cx="55" cy="48" r="2.5" fill="#ff2a2a"/><path d="M42 56 q8 5 16 0 l-2 4 q-6 3 -12 0z" fill="#2b1408"/><path d="M44 57 l2 3 M52 57 l2 3" stroke="#e8e0d0" stroke-width="1.5"/><rect x="20" y="66" width="9" height="34" rx="4" fill="#31382a"/><rect x="71" y="66" width="9" height="34" rx="4" fill="#31382a"/><path d="M18 96 l-3 7 M27 100 l-1 7 M82 96 l3 7 M73 100 l1 7" stroke="#c9b28f" stroke-width="2" stroke-linecap="round"/><path d="M40 108 h10 M52 108 h10" stroke="#1e2218" stroke-width="7"/><path d="M38 70 q4 6 0 12 M62 74 q3 6 0 10" stroke="#5c1414" stroke-width="2.5" fill="none"/>'}
+ 'зомби':{cls:'zwalk gore',svg:'<ellipse cx="50" cy="88" rx="20" ry="26" fill="#38462c"/><path d="M36 68 h28 v12 q-14 6 -28 0z" fill="#2a3420"/><path d="M39 70 v10 M45 72 v11 M51 70 v12 M57 72 v10" stroke="#c9b28f" stroke-width="2.6"/><path d="M37 69 q4 7 9 4 q5 5 10 0 q4 4 8 1" stroke="#7a1f1f" stroke-width="3" fill="none"/><circle cx="50" cy="49" r="14" fill="#5e7350"/><path d="M37 42 q6 -9 13 -7 q7 -2 13 7" stroke="#42503a" stroke-width="3" fill="none"/><circle cx="44" cy="48" r="4" fill="#ff1a1a" class="eyeflick"/><circle cx="57" cy="48" r="4" fill="#ff1a1a" class="eyeflick"/><circle cx="44" cy="48" r="1.4" fill="#ffdede"/><circle cx="57" cy="48" r="1.4" fill="#ffdede"/><path d="M40 56 Q50 72 60 56 Q59 68 50 70 Q41 68 40 56 Z" fill="#1c0a03" class="gasp"/><path d="M43 57 l2 6 l3 -5 l2 6 l3 -5 l2 6 l2 -5 l2 5" stroke="#f0e8d8" stroke-width="1.5" fill="none"/><path d="M46 66 q2 6 1 10" stroke="#8f2a2a" stroke-width="2.6" class="bdrip"/><circle cx="47" cy="80" r="2.2" fill="#7a1f1f" class="bdrip"/><path d="M32 68 q-13 19 -9 44 M68 68 q13 19 9 44" stroke="#38462c" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M25 106 l-3 8 M30 112 l-2 8 M75 106 l3 8 M70 112 l2 8" stroke="#c9b28f" stroke-width="2.4" stroke-linecap="round"/><path d="M40 114 l-4 12 M62 114 l4 12" stroke="#2a3420" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="84" r="4" fill="#8a7a55"/><circle cx="58" cy="96" r="4" fill="#8a7a55"/><circle cx="40" cy="84" r="1.6" fill="#4a3a10"/><circle cx="58" cy="96" r="1.6" fill="#4a3a10"/><path d="M35 76 q3 7 -1 12 M64 88 q3 7 -1 12" stroke="#5c1414" stroke-width="2.8" fill="none"/><path d="M44 96 l4 9 M54 78 l2 9" stroke="#7a1f1f" stroke-width="2.8" class="bdrip"/><path d="M46 42 l3 -4 M56 41 l-3 -4" stroke="#c9b28f" stroke-width="1.8"/>'},
+ 'бегун':{cls:'zrun gore',svg:'<rect x="42" y="56" width="16" height="50" fill="#4c4030" transform="rotate(8 50 80)"/><path d="M44 62 v11 M49 66 v13 M54 60 v12" stroke="#c9b28f" stroke-width="2.3"/><path d="M43 63 q4 6 8 3 q5 4 9 0" stroke="#7a1f1f" stroke-width="2.6" fill="none"/><circle cx="55" cy="46" r="12" fill="#75664e"/><path d="M44 40 q5 -7 11 -5 q5 -2 11 5" stroke="#5a4c38" stroke-width="2.8" fill="none"/><circle cx="51" cy="45" r="4" fill="#ff1a1a" class="eyeflick"/><circle cx="60" cy="45" r="4" fill="#ff1a1a" class="eyeflick"/><circle cx="51" cy="45" r="1.4" fill="#ffdede"/><circle cx="60" cy="45" r="1.4" fill="#ffdede"/><path d="M47 54 Q56 68 65 54 Q63 64 56 65 Q49 64 47 54 Z" fill="#1c0a03" class="gasp"/><path d="M49 55 l2 5 l2 -4 l2 5 l2 -4 l2 5 l2 -5" stroke="#f0e8d8" stroke-width="1.5" fill="none"/><path d="M52 62 q2 5 1 9" stroke="#8f2a2a" stroke-width="2.4" class="bdrip"/><path d="M44 62 Q18 75 22 108" stroke="#4c4030" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M58 62 Q86 68 82 100" stroke="#4c4030" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M18 102 l-5 9 M25 108 l-3 9 M84 94 l6 -7 M79 104 l6 4" stroke="#c9b28f" stroke-width="2.4" stroke-linecap="round"/><path d="M46 106 l-9 17 M56 106 l7 17" stroke="#3a3025" stroke-width="5.5" stroke-linecap="round"/><path d="M42 78 q4 8 -1 14" stroke="#5c1414" stroke-width="2.8" fill="none"/><path d="M52 68 l2 10" stroke="#7a1f1f" stroke-width="2.6" class="bdrip"/><path d="M50 36 l3 -4 M61 36 l-3 -4" stroke="#c9b28f" stroke-width="1.8"/>'},
+ 'скример':{cls:'zcream gore',svg:'<ellipse cx="50" cy="88" rx="16" ry="27" fill="#c8c1b2"/><path d="M41 66 v11 M50 64 v14 M59 66 v11" stroke="#968e80" stroke-width="2.2"/><path d="M42 68 q4 5 8 2 q4 4 8 0" stroke="#7a1f1f" stroke-width="2.2" fill="none"/><circle cx="50" cy="42" r="14" fill="#e4ddcd"/><path d="M38 32 q6 -5 12 -3 q6 -2 12 3" stroke="#b0a894" stroke-width="2.5" fill="none"/><circle cx="42" cy="40" r="7" fill="#0a0a0a"/><circle cx="58" cy="40" r="7" fill="#0a0a0a"/><circle cx="42" cy="40" r="2" fill="#ff1a1a" class="eyeflick"/><circle cx="58" cy="40" r="2" fill="#ff1a1a" class="eyeflick"/><path d="M39 49 Q50 76 61 49 Q60 68 50 71 Q40 68 39 49 Z" fill="#0c0202" class="gasp"/><path d="M42 51 l2 7 l3 -5 l2 7 l3 -5 l2 7 l2 -5 l2 6 l2 -6" stroke="#f0e8d8" stroke-width="1.6" fill="none"/><path d="M42 51 l2 7 M48 53 l2 7 M56 53 l2 7 M60 51 l2 6" stroke="#f0e8d8" stroke-width="1.2" fill="none"/><path d="M39 49 q-3 -4 -1 -7 M61 49 q3 -4 1 -7" stroke="#0c0202" stroke-width="2.5"/><path d="M50 68 v10 M47 72 v8" stroke="#5c1414" stroke-width="2.4" class="bdrip"/><path d="M36 60 Q12 80 16 114 M64 60 Q88 80 84 114" stroke="#c8c1b2" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M12 110 l-4 8 M19 114 l-2 8 M88 110 l4 8 M81 114 l2 8" stroke="#a09a8a" stroke-width="2.4" stroke-linecap="round"/><path d="M44 116 l-3 11 M58 116 l3 11" stroke="#aca694" stroke-width="4" stroke-linecap="round"/><path d="M38 74 q-4 9 1 16 M62 76 q4 9 -1 14" stroke="#5c1414" stroke-width="2.6" fill="none"/><path d="M44 84 l2 8 M54 88 l2 8" stroke="#7a1f1f" stroke-width="2.6" class="bdrip"/><path d="M30 52 q4 -6 8 -6 M70 52 q-4 -6 -8 -6" stroke="#968e80" stroke-width="2" fill="none" class="veinpulse"/>'},
+ 'жируха':{cls:'zfat gore',svg:'<ellipse cx="50" cy="90" rx="32" ry="30" fill="#665a3c"/><ellipse cx="50" cy="93" rx="25" ry="23" fill="#877a54"/><path d="M32 88 q9 10 18 5 q9 6 18 -4" stroke="#4f452e" stroke-width="3.5" fill="none"/><path d="M40 86 l4 8 l4 -6 l4 8 l4 -6 l4 7" stroke="#c9b28f" stroke-width="1.8" fill="none" opacity=".7"/><path d="M44 92 q4 6 -1 10" stroke="#8f2a2a" stroke-width="3" class="bdrip"/><circle cx="50" cy="46" r="15" fill="#96865e"/><circle cx="44" cy="44" r="4" fill="#ff1a1a" class="eyeflick"/><circle cx="57" cy="44" r="4" fill="#ff1a1a" class="eyeflick"/><circle cx="44" cy="44" r="1.4" fill="#ffdede"/><circle cx="57" cy="44" r="1.4" fill="#ffdede"/><path d="M37 53 Q50 72 63 53 Q62 67 50 70 Q38 67 37 53 Z" fill="#1c0a03" class="gasp"/><path d="M41 54 l3 6 l3 -5 l3 6 l3 -5 l3 5 l2 -5 l2 4" stroke="#f0e8d8" stroke-width="1.6" fill="none"/><path d="M47 66 q3 7 1 12" stroke="#8f2a2a" stroke-width="2.8" class="bdrip"/><circle cx="48" cy="82" r="2.5" fill="#7a1f1f" class="bdrip"/><circle cx="32" cy="76" r="9" fill="#b0a268"/><circle cx="66" cy="94" r="10" fill="#b0a268"/><circle cx="46" cy="74" r="6" fill="#b0a268"/><circle cx="32" cy="76" r="3" fill="#3f3210"/><circle cx="66" cy="94" r="3.5" fill="#3f3210"/><circle cx="46" cy="74" r="2" fill="#3f3210"/><path d="M32 76 l-3 9 M66 94 l4 9 M46 74 l-1 8" stroke="#3f3210" stroke-width="2.4" fill="none" class="bdrip"/><path d="M36 66 q10 6 20 0 q4 10 10 12" stroke="#5c1414" stroke-width="2.5" fill="none"/><path d="M38 78 l6 4" stroke="#3f3210" stroke-width="2.5"/><path d="M56 84 l6 -3 M42 96 l5 3" stroke="#c9b28f" stroke-width="2" class="twitch"/><path d="M24 112 h18 M58 112 h18" stroke="#4f452e" stroke-width="9"/><path d="M28 68 q-5 10 -1 17 M72 70 q5 10 1 17" stroke="#5c1414" stroke-width="3.2" fill="none"/><path d="M38 100 l5 9 M56 86 l4 9" stroke="#7a1f1f" stroke-width="2.8" class="bdrip"/>'},
+ 'солдат':{cls:'zsol gore',svg:'<rect x="35" y="60" width="30" height="48" fill="#363e2c"/><path d="M38 66 h24 v10 q-12 6 -24 0z" fill="#282e20"/><path d="M41 68 v8 M47 70 v9 M53 68 v9" stroke="#c9b28f" stroke-width="2.3"/><path d="M40 67 q4 6 9 3 q5 4 9 0" stroke="#7a1f1f" stroke-width="2.6" fill="none"/><circle cx="50" cy="44" r="14" fill="#5e6a4c"/><path d="M35 34 h30 v10 q-4 -3 -6 1 q-9 -5 -18 0 q-2 -4 -6 -1z" fill="#22281c"/><path d="M35 40 q-4 7 1 12 M65 40 q4 7 -1 12" stroke="#22281c" stroke-width="4.5" fill="none"/><path d="M40 30 q4 -3 6 0 M54 29 q4 -3 6 0" stroke="#3c4430" stroke-width="2.2" fill="none"/><path d="M44 36 l2 -6 M52 35 l2 -6" stroke="#11140c" stroke-width="2.5"/><circle cx="45" cy="46" r="3.5" fill="#ff1a1a" class="eyeflick"/><circle cx="55" cy="46" r="3.5" fill="#ff1a1a" class="eyeflick"/><path d="M41 54 Q50 68 59 54 Q57 64 50 66 Q43 64 41 54 Z" fill="#1c0a03" class="gasp"/><path d="M44 55 l2 5 l2 -4 l2 5 l2 -4 l2 4" stroke="#f0e8d8" stroke-width="1.4" fill="none"/><path d="M50 52 q4 5 7 7 M44 54 q-3 4 -6 6" stroke="#7a1f1f" stroke-width="2.2" fill="none"/><path d="M46 62 q2 5 1 9" stroke="#8f2a2a" stroke-width="2.4" class="bdrip"/><rect x="18" y="64" width="10" height="36" rx="5" fill="#2c3325"/><rect x="72" y="64" width="10" height="36" rx="5" fill="#2c3325"/><path d="M16 98 l-4 9 M26 102 l-2 9 M84 98 l4 9 M74 102 l2 9" stroke="#c9b28f" stroke-width="2.4" stroke-linecap="round"/><path d="M40 110 h11 M52 110 h11" stroke="#1e2218" stroke-width="7"/><path d="M38 70 q4 8 0 14 M62 74 q4 8 0 12" stroke="#5c1414" stroke-width="2.8" fill="none"/><path d="M44 88 l2 9 M56 92 l2 9" stroke="#7a1f1f" stroke-width="2.6" class="bdrip"/><circle cx="40" cy="98" r="3" fill="#8f2a2a" class="bdrip"/><path d="M46 30 l3 -4 M56 30 l-3 -4" stroke="#c9b28f" stroke-width="1.8"/>'}
 };
 
 /* ---------- ДУРАК: РЕЖИМЫ И СЛОЖНОСТИ ---------- */
@@ -651,7 +669,6 @@ function cCellClick(){
   if(!cOn)return;
   var r=+this.getAttribute('data-r'),c=+this.getAttribute('data-c');
   var myCol = cMode==='bot' ? 'w' : cTurn;
-  if(cTurn!==(cMode==='bot'?'w':cTurn)&&cMode==='bot')return;
   if(cTurn!==myCol){cLog('Сейчас не твой ход.');return;}
   var p=cB[r][c];
   if(cSel){
@@ -721,14 +738,29 @@ function cEndGame(winner){
   },500);
 }
 
+/* ---------- ОБЩИЕ БОЕВЫЕ ЭФФЕКТЫ ---------- */
+function floatDmg(txt,color,where){
+  var f=document.createElement('div');f.className='dmg-float';f.style.color=color;f.textContent=txt;
+  f.style.left='45%';f.style.top='20px';
+  document.getElementById(where).appendChild(f);
+  setTimeout(function(){f.remove();},1000);
+}
+function shakeEl(container){
+  var el=container.querySelector('svg');
+  if(!el)return;
+  el.classList.remove('hit-shake');void el.offsetWidth;el.classList.add('hit-shake');
+}
+
 /* ---------- СЮЖЕТНАЯ КАМПАНИЯ ---------- */
 var WP={
- knife:{n:'Нож',ic:'🔪',d:12,inf:1},
- machete:{n:'Мачете',ic:'🗡',d:20,inf:1},
- pistol:{n:'Пистолет',ic:'🔫',d:25},
- shotgun:{n:'Дробовик',ic:'💥',d:45},
- dbl:{n:'Двустволка',ic:'🔫',d:60},
- rifle:{n:'Автомат',ic:'🔫',d:30}
+ fists:{n:'Кулаки',ic:'🤜',min:5,max:18,inf:1},
+ knife:{n:'Нож',ic:'🔪',min:10,max:30,inf:1},
+ machete:{n:'Мачете',ic:'🗡',min:15,max:32,inf:1},
+ pistol:{n:'Пистолет',ic:'🔫',min:20,max:32},
+ shotgun:{n:'Дробовик',ic:'💥',min:35,max:58},
+ dbl:{n:'Двустволка',ic:'🔫',min:50,max:75},
+ rifle:{n:'Автомат',ic:'🔫',min:25,max:38},
+ flashlight:{n:'Фонарик',ic:'🔦',min:0,max:0,inf:1,light:1}
 };
 var CHAPTER_NAMES=['Глава 1. Дом','Глава 2. Улица','Глава 3. Город','Глава 4. База'];
 var CHAPTER_ZCOUNT=[10,20,40,60];
@@ -739,7 +771,7 @@ var ROOMNAMES=[
  ['КПП','Лаборатория','Реакторный зал','Коридор базы','Зал портала']
 ];
 var SPECIALS=[
- {'Подвал':{locked:1},'Комната':{egg:'r1'},'Чердак':{egg:'jason1'}},
+ {'Подвал':{locked:1,starter:1},'Комната':{egg:'r1'},'Чердак':{egg:'jason1'}},
  {'Квартира соседей':{egg:'skromnik'},'Подъезд':{item:'pistol',ammo:6}},
  {'Аптека':{med:40},'Морг':{egg:'jason2'},'Военная база':{item:'shotgun',ammo:8}},
  {'КПП':{item:'dbl',ammo:6},'Лаборатория':{egg:'wall4'},'Реакторный зал':{item:'rifle',ammo:20}}
@@ -757,7 +789,8 @@ var BOSS={
  brute:{id:'brute',n:'ГРОМИЛА',hp:600,dmg:50},
  wall:{id:'wall',n:'СТЕНА',hp:400,dmg:40,armor:5},
  keeper:{id:null,n:'ХРАНИТЕЛЬ ПОРТАЛА',hp:500,dmg:45,armor:3,
-   cls:'loom',svg:'<rect x="38" y="55" width="24" height="58" fill="#1d1b33"/><circle cx="50" cy="40" r="14" fill="#2b2850"/><circle cx="45" cy="38" r="3.5" fill="#7df9ff"/><circle cx="55" cy="38" r="3.5" fill="#7df9ff"/><path d="M38 60 Q8 40 14 14" stroke="#1d1b33" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="14" cy="14" r="7" fill="#7df9ff"/><path d="M62 60 Q92 40 86 14" stroke="#1d1b33" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="86" cy="14" r="7" fill="#7df9ff"/><path d="M42 113 h6 M52 113 h6" stroke="#0e0d1e" stroke-width="7"/>'}
+   cls:'void',
+   svg:'<path d="M50 22 Q18 32 20 74 Q20 116 32 120 h36 Q80 116 80 74 Q82 32 50 22 Z" fill="#0e0c1c"/><path d="M50 30 Q30 40 32 72 Q32 112 40 116 h20 Q68 112 68 72 Q70 40 50 30 Z" fill="#181629"/><path d="M36 46 Q50 38 64 46" stroke="#08070f" stroke-width="5" fill="none"/><path d="M38 60 Q44 54 50 58 Q56 54 62 60" stroke="#08070f" stroke-width="3" fill="none"/><circle cx="43" cy="52" r="5" fill="#7df9ff" class="eyeflick"/><circle cx="57" cy="52" r="5" fill="#7df9ff" class="eyeflick"/><circle cx="43" cy="52" r="2.2" fill="#fff"/><circle cx="57" cy="52" r="2.2" fill="#fff"/><circle cx="27" cy="70" r="3.5" fill="#7df9ff" class="eyeflick"/><circle cx="73" cy="70" r="3.5" fill="#7df9ff" class="eyeflick"/><circle cx="27" cy="70" r="1.4" fill="#fff"/><circle cx="73" cy="70" r="1.4" fill="#fff"/><path d="M41 64 Q50 78 59 64 Q57 74 50 76 Q43 74 41 64 Z" fill="#04040a" class="gasp"/><path d="M44 66 l2 4 l2 -3 l2 3 l2 -3 l2 3" stroke="#7df9ff" stroke-width="1.4" fill="none"/><path d="M47 74 q1 5 0 8" stroke="#3fd0d8" stroke-width="2" class="bdrip"/><path d="M36 62 Q2 42 10 8" stroke="#0e0c1c" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="10" cy="8" r="8" fill="#7df9ff" class="eyeflick"/><path d="M7 8 l3 3 M12 4 l3 4 M14 11 l-3 2" stroke="#0e0c1c" stroke-width="1.8" stroke-linecap="round"/><path d="M64 62 Q98 42 90 8" stroke="#0e0c1c" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="90" cy="8" r="8" fill="#7df9ff" class="eyeflick"/><path d="M87 8 l3 3 M92 4 l3 4 M94 11 l-3 2" stroke="#0e0c1c" stroke-width="1.8" stroke-linecap="round"/><path d="M40 116 h7 M53 116 h7" stroke="#04040a" stroke-width="8"/><path d="M44 84 q3 9 -1 16 M56 88 q3 9 -1 13" stroke="#04040a" stroke-width="3" fill="none" class="veinpulse"/><path d="M30 78 l-4 8 M70 80 l4 8" stroke="#0e0c1c" stroke-width="4" stroke-linecap="round" class="titch"/>'}
 };
 var ZPOOLS=[
  [['зомби',.65],['бегун',.35]],
@@ -806,21 +839,30 @@ var q,qBusy=false;
 function qLog(t){document.getElementById('q-log').textContent=t;}
 function qRoom(){return CHAP[q.ch].rooms[q.ri];}
 function qStart(){
- q={ch:0,ri:0,kz:0,doorOpen:0,hp:100,max:100,heal:1,wp:['knife'],cur:'knife',ammo:{},bl:0,kills:0,eggs:[],searched:{},e:null,done:false};
- qLog('Подвал. Ты открываешь глаза.');qSpawn();
+ q={ch:0,ri:0,kz:0,doorOpen:0,hp:100,max:100,heal:1,medkit:0,
+    wp:['fists'],cur:'fists',ammo:{},bl:0,kills:0,eggs:[],searched:{},e:null,done:false};
+ qLog('Темнота. Ты не видишь ничего. В глазах гул, во рту — вкус ржавчины. Из угла подвала — шорох…');
+ qSpawn();
 }
 function qUI(){
  document.getElementById('q-chap').textContent=CHAP[q.ch].t+' • '+(q.ri+1)+'/'+CHAP[q.ch].rooms.length;
  document.getElementById('q-hp').textContent=Math.max(0,q.hp);
  document.getElementById('q-hpbar').style.width=(Math.max(0,q.hp)/q.max*100)+'%';
  var w=WP[q.cur];
- document.getElementById('q-wpn').textContent=w.ic+' '+w.n+(w.inf?'':' ('+(q.ammo[q.cur]||0)+')');
+ document.getElementById('q-wpn').textContent=w.ic+' '+w.n+
+   (w.light?'':' ('+w.min+'–'+w.max+')'+(w.inf?'':' ('+(q.ammo[q.cur]||0)+')'));
+ var hb=document.getElementById('btn-heal');
+ hb.style.display=q.medkit>0?'inline-block':'none';
+ hb.textContent='💊 Аптечка ('+q.medkit+')';
 }
 function qSpawn(){
  var r=qRoom();
  document.getElementById('q-roomname').textContent=r.n;
+ var dark=!q.hasLight;
  var desc=r.s||'Тишина. Пока что.';
- if(r.locked&&!q.doorOpen)desc+=' ВХОД ЗАПЕРТ! Сломай замок — кнопка «🔓 Взломать».';
+ if(dark&&r.n==='Подвал')desc='Чёрный мрак. Глаза ничего не различают — только звуки.';
+ if(r.locked&&!q.doorOpen)desc+=' ВХОД ЗАПЕРТ! Сломай замок — «🔓 Взломать».';
+ if(dark&&r.n==='Подвал')desc+=' Тут что-то лежит рядом. «Обыскать» на ощупь!';
  if(r.boss){
    var b=BOSS[r.boss];
    q.e={n:b.n,hp:b.hp,maxhp:b.hp,dmg:b.dmg,armor:b.armor||0,dodge:b.dodge||0,poison:b.poison||0,
@@ -829,7 +871,8 @@ function qSpawn(){
  } else if(r.z&&q.kz<r.z.length){
    var t=r.z[q.kz],z=ZTYPES[t[0]];
    q.e={n:t[0],hp:t[1],maxhp:t[1],dmg:t[2],armor:0,cls:z.cls,svg:z.svg};
-   desc+=' Из темноты выходит '+t[0]+'! ('+(q.kz+1)+'/'+r.z.length+')';
+   if(dark)desc+=' Из угла — рывок! Что-то бросается на тебя наугад!';
+   else desc+=' Из темноты выходит '+t[0]+'! ('+(q.kz+1)+'/'+r.z.length+')';
  } else {
    q.e=null;
    if(r.egg&&!q.eggs.includes(r.egg))desc+=' Здесь что-то спрятано. «Обыскать»!';
@@ -845,6 +888,14 @@ function qWpnCycle(){
  var i=q.wp.indexOf(q.cur);q.cur=q.wp[(i+1)%q.wp.length];
  qUI();qLog('В руках: '+WP[q.cur].n+'.');
 }
+function qHeal(){
+ if(q.medkit<1)return;
+ if(q.hp>=q.max){qLog('Здоровье и так полное. Аптечка прибережётся.');return;}
+ q.medkit--;
+ q.hp=Math.min(q.max,q.hp+60);
+ qLog('💊 Аптечка использована: +60 HP. ('+q.medkit+' осталось)');
+ qUI();
+}
 function qHack(){
  if(q.done)return;
  var r=qRoom();
@@ -857,11 +908,18 @@ function qAtk(){
  if(q.done||!q.e||qBusy){if(!q.e)qLog('Врагов нет. Жми «Дальше».');return;}
  qBusy=true;
  var w=WP[q.cur];
+ if(w.light){
+   q.e.blind=1;
+   qLog('🔦 Ты бьёшь лучом твари по глазам — она зажмурилась и ослепла! Следующий её удар сорвётся.');
+   floatDmg('ФАП!','#f1c40f','q-scene');
+   qBusy=false;qUI();
+   return;
+ }
  if(!w.inf){
    if((q.ammo[q.cur]||0)<1){qBusy=false;qLog('Патроны кончились! Переключи оружие 🔁');return;}
    q.ammo[q.cur]--;
  }
- var d=w.d+Math.round(Math.random()*6);
+ var d=w.min+Math.round(Math.random()*(w.max-w.min));
  var crit=Math.random()<.15;if(crit)d*=2;
  if(q.e.dodge&&Math.random()<q.e.dodge){
    qLog(q.e.n+' уходит вбок — промах!');
@@ -869,10 +927,9 @@ function qAtk(){
  }
  var real=Math.max(1,d-(q.e.armor||0));
  q.e.hp=Math.max(0,q.e.hp-real);
- var el=document.querySelector('#q-enemy svg');
- if(el){el.classList.remove('hit-shake');void el.offsetWidth;el.classList.add('hit-shake');}
+ shakeEl(document.getElementById('q-enemy'));
  floatDmg('-'+real+(crit?' 💥':''),'#e74c3c','q-scene');
- qLog((crit?'КРИТ! ':'')+'Ты бьёшь '+WP[q.cur].n+': -'+real+'.');
+ qLog((crit?'КРИТ! ':'')+'Ты бьёшь '+w.n+': -'+real+'.');
  document.getElementById('q-ehpbar').style.width=(q.e.hp/q.e.maxhp*100)+'%';
  document.getElementById('q-ehp').textContent=q.e.n+': '+q.e.hp+' HP';
  if(q.e.hp<=0){qBusy=false;return qKill();}
@@ -886,6 +943,11 @@ function qBlk(){
 }
 function qTurn(){
  if(!q.e){qBusy=false;return qUI();}
+ if(q.e.blind){
+   q.e.blind=0;qBusy=false;
+   qLog(q.e.n+' бьёт вслепую и промахивается!');
+   return qUI();
+ }
  if(Math.random()<.15){qBusy=false;qLog(q.e.n+' замахнулся и промахнулся!');return qUI();}
  var d=q.e.dmg;if(q.bl)d=Math.round(d/2);q.bl=0;
  q.hp=Math.max(0,q.hp-d);
@@ -903,12 +965,6 @@ function qTurn(){
    q.ri=0;qUI();qSpawn();return;
  }
  qBusy=false;
-}
-function floatDmg(txt,color,where){
- var f=document.createElement('div');f.className='dmg-float';f.style.color=color;f.textContent=txt;
- f.style.left='45%';f.style.top='20px';
- document.getElementById(where).appendChild(f);
- setTimeout(function(){f.remove();},1000);
 }
 function qKill(){
  q.kills++;
@@ -941,6 +997,13 @@ function qSearch(){
  var r=qRoom(),key=q.ch+':'+q.ri;
  if(q.searched[key]){qLog('Тут уже всё обыскано.');return;}
  q.searched[key]=1;
+ if(r.starter&&!q.starterGot){
+   q.starterGot=1;
+   q.wp.push('flashlight');q.wp.push('knife');q.cur='knife';q.hasLight=true;
+   q.medkit++;
+   qLog('🔦 На ощупь находишь: ФОНАРИК! Луч выхватывает бетон, грызенные доски… там же — НОЖ 🔪 и АПТЕЧКА 💊 (она в инвентаре: кнопка «Аптечка»).');
+   qUI();return;
+ }
  if(Math.random()<.15){
    qLog('🔓 ТАЙНИК! Патроны и бинты.');
    q.hp=Math.min(q.max,q.hp+30);
@@ -948,8 +1011,8 @@ function qSearch(){
    qUI();return;
  }
  if(q.heal>0&&Math.random()<.2){
-   q.heal=0;q.hp=q.max;
-   qLog('💉 ХИЛКА! Ты нашёл шприц с адреналином — здоровье полностью восстановлено. Таких больше нет в городе, береги себя.');
+   q.heal=0;q.medkit++;q.hp=q.max;
+   qLog('💉 ХИЛКА! Шприц с адреналином — здоровье полностью восстановлено. Он в инвентаре как аптечка.');
    qUI();return;
  }
  if(r.med){q.hp=Math.min(q.max,q.hp+r.med);qLog('💊 Аптечка! +'+r.med+' HP.');qUI();return;}
