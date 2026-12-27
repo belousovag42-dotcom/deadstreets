@@ -60,6 +60,291 @@ h1{text-align:center;color:#f1c40f;margin:10px 0 12px;font-size:22px;letter-spac
 .hpbar div{height:100%;border-radius:5px;transition:width .4s}
 .hp-enemy div{background:linear-gradient(90deg,#e74c3c,#f1c40f)}
 .hp-player div{background:linear-gradient(90deg,#27ae60,#2ecc71)}
+.arena{background:#0a0c14;border:1px solid #2c3e50;border-radius:12px;padding:12px;text-align:center;min-height:190px;position:relative;overflow:hidden}
+.arena svg.mon{width:110px;height:140px;position:relative;z-index:2}
+.bgroom{position:absolute;inset:0;opacity:.4;pointer-events:none;z-index:1}
+.bgroom svg{width:100%;height:100%}
+.brute{animation:breathe 1.8s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.05)}}
+.wall{animation:loom 3.2s ease-in-out infinite}
+@keyframes loom{0%,100%{transform:rotate(-2deg) scale(1)}50%{transform:rotate(2deg) scale(1.03)}}
+.melt{animation:sway 2.4s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.hunter{animation:slither 1.1s ease-in-out infinite}
+@keyframes slither{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-5px) rotate(-4deg)}75%{transform:translateY(4px) rotate(4deg)}}
+.zwalk{animation:zwalk 1.4s ease-in-out infinite}
+@keyframes zwalk{0%,100%{transform:rotate(-3deg) translateY(0)}50%{transform:rotate(3deg) translateY(-3px)}}
+.zrun{animation:zrun .7s ease-in-out infinite}
+@keyframes zrun{0%,100%{transform:translateX(-4px) rotate(-4deg)}50%{transform:translateX(4px) rotate(4deg)}}
+.zcream{animation:zcream .35s ease-in-out infinite}
+@keyframes zcream{0%,100%{transform:scale(1.02) rotate(-2deg)}50%{transform:scale(1.08) rotate(2deg)}}
+.zfat{animation:zfat 2s ease-in-out infinite}
+@keyframes zfat{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.zsol{animation:zsol 2.6s ease-in-out infinite}
+@keyframes zsol{0%,100%{transform:rotate(0)}50%{transform:rotate(-3deg)}}
+.scary{animation:scarypulse 1.2s ease-in-out infinite}
+@keyframes scarypulse{0%,100%{filter:saturate(1.2) contrast(1.1) drop-shadow(0 0 6px rgba(120,0,0,.6))}50%{filter:saturate(1.7) contrast(1.3) drop-shadow(0 0 16px rgba(200,0,0,.95))}}
+.secret{animation:secretpulse 1.6s ease-in-out infinite}
+@keyframes secretpulse{0%,100%{filter:drop-shadow(0 0 10px rgba(255,0,255,.5))}50%{filter:drop-shadow(0 0 26px rgba(255,0,255,.95))}}
+.hit-shake{animation:hitshake .3s ease}
+@keyframes hitshake{0%{transform:translate(0)}25%{transform:translate(-6px,2px) rotate(-4deg)}50%{transform:translate(5px,-2px) rotate(3deg)}75%{transform:translate(-3px,1px)}100%{transform:translate(0)}}
+.enemy-dead{filter:grayscale(1) brightness(.4);opacity:.4}
+.dmg-float{position:absolute;font-weight:bold;font-size:18px;pointer-events:none;animation:floatup 1s ease forwards;z-index:6}
+@keyframes floatup{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-40px)}}
+.slashfx{position:absolute;inset:0;pointer-events:none;z-index:7}
+.slashfx svg{width:100%;height:100%;animation:slashanim .35s ease-out forwards}
+@keyframes slashanim{0%{opacity:0;transform:translateX(-30px) rotate(-15deg)}30%{opacity:1}100%{opacity:0;transform:translateX(30px) rotate(10deg)}}
+.room-name{color:#f1c40f;margin:4px 0;z-index:2}
+.gore{animation:gore 1.6s ease-in-out infinite}
+@keyframes gore{0%,100%{filter:drop-shadow(0 0 4px rgba(160,10,10,.4))}50%{filter:drop-shadow(0 0 10px rgba(200,20,20,.75))}}
+.void{animation:void 2.4s ease-in-out infinite}
+@keyframes void{0%,100%{filter:drop-shadow(0 0 8px rgba(60,220,255,.35))}50%{filter:drop-shadow(0 0 18px rgba(60,220,255,.8))}}
+.bdrip{animation:bdrip 1.8s ease-in-out infinite}
+@keyframes bdrip{0%{transform:translateY(0);opacity:.95}70%{transform:translateY(7px);opacity:.9}100%{transform:translateY(10px);opacity:0}}
+.eyeflick{animation:eyeflick 2.2s ease-in-out infinite}
+@keyframes eyeflick{0%,100%{opacity:1}48%{opacity:1}52%{opacity:.35}56%{opacity:1}}
+.twitch{animation:twitch .9s steps(2) infinite}
+@keyframes twitch{0%{transform:rotate(0)}100%{transform:rotate(2deg)}}
+.gasp{animation:gasp 2.8s ease-in-out infinite}
+@keyframes gasp{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.12)}}
+.veinpulse{animation:veinpulse 1.4s ease-in-out infinite}
+@keyframes veinpulse{0%,100%{opacity:.55}50%{opacity:.95}}
+.egg-ov{position:absolute;inset:0;background:rgba(4,4,8,.93);display:none;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;z-index:7;padding:12px}
+.egg-paper{background:#e3dcc8;border-radius:4px;max-width:250px;width:100%;padding:8px;box-shadow:0 6px 24px rgba(0,0,0,.85)}
+.egg-paper svg{width:100%;display:block}
+.egg-cap{margin-top:10px;color:#c9b28f;font-size:13px;text-align:center}
+.egg-stare{margin-top:6px;color:#e74c3c;font-size:12px;text-align:center;min-height:16px}
+.egg-close{margin-top:8px;background:#c0392b;color:#fff;border:none;border-radius:8px;padding:8px 20px;font-weight:bold;cursor:pointer}
+.cut-ov{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 2.5s ease;display:flex;align-items:center;justify-content:center;z-index:8;border-radius:12px}
+.cut-ov.show{opacity:1;pointer-events:auto}
+.cut-txt{color:#c0392b;font-size:20px;font-weight:bold;letter-spacing:2px;opacity:0;transition:opacity 1.5s;text-align:center}
+.cut-txt.show{opacity:1}
+.mutated{filter:saturate(1.5) hue-rotate(-25deg) brightness(.75) drop-shadow(0 0 10px rgba(120,0,0,.9))}
+.shovelman{animation:shovelswing 1.1s ease-in-out infinite}
+@keyframes shovelswing{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(8deg)}}
+</style>
+</head>
+<body>
+<h1>DEAD STREETS</h1>
+<div class="tabs">
+  <button id="tab-ranks" class="active" onclick="showTab('ranks')">Ранги</button>
+  <button id="tab-durak" onclick="showTab('durak')">Дурак</button>
+  <button id="tab-chess" onclick="showTab('chess')">Шахматы</button>
+  <button id="tab-quest" onclick="showTab('quest')">Сюжет</button>
+</div>
+
+<div id="screen-ranks" class="screen active">
+  <div class="products-list" id="products-container"></div>
+  <div class="footer-note">Оплата через Telegram Stars</div>
+</div>
+
+<div id="screen-durak" class="screen" style="position:relative">
+  <div class="sel-label">Режим:</div><div class="sel-row" id="row-mode"></div>
+  <div class="sel-label">Сложность (для игры с ботом):</div><div class="sel-row" id="row-diff"></div>
+  <div class="game-top">
+    <span id="d-p0">Ты: 6</span><span>Козырь: <span class="trump" id="trump-suit">?</span></span>
+    <span id="d-p1">Бот: 6</span><span>Колода: <b id="deck-count">0</b></span>
+  </div>
+  <div class="table-zone" id="table"></div>
+  <div class="hand" id="hand"></div>
+  <div class="pass-ov" id="pass-ov">
+    <h3 id="pass-name">Передай устройство</h3>
+    <p>Карты соперника скрыты. Передай телефон и жми кнопку.</p>
+    <button style="background:#f1c40f;color:#000;padding:12px 24px;border:none;border-radius:10px;font-weight:bold" onclick="revealPass()">Я готов — показать мои карты</button>
+  </div>
+  <div class="game-btns"><button id="btn-take" onclick="playerTake()" disabled>Взять</button><button id="btn-bito" onclick="playerBito()" disabled>Бито</button></div>
+  <div class="log" id="log">Выбери режим и жми «Новая игра».</div>
+  <div class="game-btns"><button style="background:#f1c40f;color:#000" onclick="newGame()">Новая игра</button></div>
+</div>
+
+<div id="screen-chess" class="screen">
+  <div class="sel-label">Режим:</div><div class="sel-row" id="c-row-mode"></div>
+  <div class="sel-label">Сложность (для игры с ботом):</div><div class="sel-row" id="c-row-diff"></div>
+  <div class="game-top"><span id="c-turn">—</span><span id="c-status"></span></div>
+  <div id="c-board" class="cboard"></div>
+  <div class="game-btns"><button style="background:#f1c40f;color:#000" onclick="cNewGame()">Новая игра</button></div>
+  <div class="log" id="c-log">Выбери режим и жми «Новая игра».</div>
+</div>
+
+<div id="screen-quest" class="screen">
+  <div class="game-top"><span id="q-chap">Глава 1</span><span>❤️ <b id="q-hp">100</b></span><span id="q-wpn">🤜 Кулаки</span></div>
+  <div class="arena" id="q-scene">
+    <div id="q-bg" class="bgroom"></div>
+    <div id="q-roomname" class="room-name"></div>
+    <div id="q-enemy" style="position:relative;z-index:2"></div>
+    <small id="q-ehp"></small>
+    <div class="hpbar hp-enemy"><div id="q-ehpbar" style="width:100%"></div></div>
+    <div class="hpbar hp-player"><div id="q-hpbar" style="width:100%"></div></div>
+    <div class="egg-ov" id="egg-ov">
+      <div class="egg-paper" id="egg-paper"></div>
+      <div class="egg-cap" id="egg-cap"></div>
+      <div class="egg-stare" id="egg-stare"></div>
+      <button class="egg-close" onclick="closeEgg()">Отвести взгляд</button>
+    </div>
+    <div class="cut-ov" id="cut-ov"><div class="cut-txt" id="cut-txt">ПРОШЛО 5 ЧАСОВ</div></div>
+  </div>
+  <div class="battle-btns">
+    <button style="background:#e74c3c" onclick="qAtk()">⚔️ Атака</button>
+    <button style="background:#2980b9" onclick="qBlk()">🛡 Блок</button>
+    <button id="btn-heal" style="background:#c0392b;display:none" onclick="qHeal()">💊 Аптечка</button>
+    <button style="background:#f39c12" onclick="qSearch()">🔍 Обыскать</button>
+    <button id="btn-hack" style="background:#16a085" onclick="qHack()">🔓 Взломать</button>
+    <button style="background:#8e44ad" onclick="qWpnCycle()">🔁 Оружие</button>
+    <button style="background:#27ae60" onclick="qGo()">➡️ Дальше</button>
+  </div>
+  <div class="log" id="q-log"></div>
+</div>
+
+<script>
+var tg = window.Telegram.WebApp;
+tg.ready();
+function showTab(name){
+  var ids=['ranks','durak','chess','quest'];
+  for(var i=0;i<ids.length;i++){
+    document.getElementById('screen-'+ids[i]).className='screen'+(name===ids[i]?' active':'');
+    document.getElementById('tab-'+ids[i]).className=name===ids[i]?'active':'';
+  }
+}
+
+/* ---------- РАНГИ (донат через Telegram Stars) ---------- */
+var products = [
+  ['Бета',7,7,false],['Дельта',7,13,false],['Усмиритель',14,20,false],
+  ['Альфа',14,26,false],['Глава Альфа',14,33,false],['Менеджер',14,40,false],
+  ['Прототип',14,46,false],['Спонсор бета',7,53,false],['Спонсор',7,60,false],
+  ['Альфа спонсор',7,66,false],['Омега',30,80,true]
+];
+(function(){
+  var pc=document.getElementById('products-container');
+  for (var i=0;i<products.length;i++){
+    var p=products[i],d=document.createElement('div');
+    d.className='product-card'+(p[3]?' omega-card':'');
+    d.innerHTML='<div class="product-info"><h3>'+p[0]+'</h3><span>'+p[1]+' дней</span></div><div class="stars-count">'+p[2]+' &#9733;</div>';
+    d.setAttribute('data-name',p[0]);
+    d.onclick=function(){tg.sendData('buy:'+this.getAttribute('data-name'));};
+    pc.appendChild(d);
+  }
+})();
+
+/* ---------- ЗВУК (всё синтезируется, файлов не нужно) ---------- */
+var AC=null;
+function getAC(){
+ if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+ if(AC&&AC.state==='suspended')AC.resume();
+ return AC;
+}
+function tone(type,f,vol,dur){
+ var ac=getAC();if(!ac)return;
+ var t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+ o.type=type;o.frequency.value=f;o.connect(g);g.connect(ac.destination);
+ g.gain.setValueAtTime(0.001,t);
+ g.gain.exponentialRampToValueAtTime(vol,t+0.05);
+ g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+ o.start(t);o.stop(t+dur+0.05);
+}
+function playMove(){tone('square',660,0.08,0.1);}
+function playAlarm(){for(var i=0;i<3;i++)setTimeout(function(){tone('sawtooth',470,0.2,0.32);},i*350);}
+function playSwing(){var ac=getAC();if(!ac)return;var t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(800,t);o.frequency.exponentialRampToValueAtTime(200,t+0.15);o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(0.12,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.18);o.start(t);o.stop(t+0.2);}
+function playHitSnd(){tone('square',90,0.2,0.12);}
+function playGroan(){
+ var ac=getAC();if(!ac)return;
+ var t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+ o.type='sawtooth';o.frequency.setValueAtTime(110+Math.random()*40,t);
+ o.frequency.linearRampToValueAtTime(70,t+0.7);
+ o.connect(g);g.connect(ac.destination);
+ g.gain.setValueAtTime(0.001,t);g.gain.exponentialRampToValueAtTime(0.18,t+0.15);g.gain.exponentialRampToValueAtTime(0.001,t+0.8);
+ o.start(t);o.stop(t+0.9);
+}
+function playScream(){
+ var ac=getAC();if(!ac)return;
+ var t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+ o.type='sawtooth';o.frequency.setValueAtTime(900,t);o.frequency.linearRampToValueAtTime(500,t+0.5);
+ o.connect(g);g.connect(ac.destination);
+ g.gain.setValueAtTime(0.001,t);g.gain.exponentialRampToValueAtTime(0.22,t+0.08);g.gain.exponentialRampToValueAtTime(0.001,t+0.6);
+ o.start(t);o.stop(t+0.7);
+}
+function playAcid(){for(var i=0;i<5;i++)setTimeout(function(){tone('sawtooth',300+Math.random()*500,0.07,0.1);},i*70);}
+var ambTimer=null,ambI=0,bossTimer=null,bossI=0;
+function startAmbient(){
+ if(ambTimer)return;
+ ambTimer=setInterval(function(){
+  var seq=[82,82,98,77,82,110,98,87];
+  tone('sine',seq[ambI%seq.length],0.05,0.8);
+  if(ambI%4===0)tone('triangle',seq[ambI%seq.length]/2,0.06,1.2);
+  ambI++;
+ },800);
+}
+function startBossMusic(){
+ if(bossTimer)return;
+ var seq=[116,116,146,110,116,155,146,123];
+ bossTimer=setInterval(function(){
+  tone('sawtooth',seq[bossI%seq.length],0.05,0.3);
+  if(bossI%2)tone('square',seq[bossI%seq.length]*2,0.02,0.15);
+  bossI++;
+ },300);
+}
+function stopBossMusic(){if(bossTimer){clearInterval(bossTimer);bossTimer=null;}}
+document.addEventListener('click',function(){getAC();startAmbient();},{once:true}); <!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>DEAD STREETS</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:#0a0b12;color:#f1faee;margin:0;padding:10px;overflow-x:hidden}
+h1{text-align:center;color:#f1c40f;margin:10px 0 12px;font-size:22px;letter-spacing:2px}
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+.tabs button{flex:1;padding:10px;background:#121420;border:1px solid #2c3e50;color:#7f8c8d;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer}
+.tabs button.active{background:#1a1d2b;color:#f1c40f;border-color:#f1c40f}
+.screen{display:none}.screen.active{display:block}
+.products-list{display:flex;flex-direction:column;gap:12px}
+.product-card{background:#121420;border:1px solid #2c3e50;border-radius:16px;padding:16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.product-card:active{transform:scale(.98)}
+.product-info h3{margin:0 0 5px;font-size:18px}
+.product-info span{font-size:13px;color:#7f8c8d}
+.stars-count{font-size:18px;font-weight:bold;color:#f1c40f}
+.omega-card{background:linear-gradient(135deg,#2c3e50,#9b59b6);border:none;box-shadow:0 0 15px rgba(155,89,182,.4)}
+.footer-note{margin-top:18px;text-align:center;font-size:12px;color:#7f8c8d;border-top:1px solid #2c3e50;padding-top:10px}
+.game-top{display:flex;justify-content:space-between;background:#121420;border:1px solid #2c3e50;border-radius:12px;padding:10px 14px;margin-bottom:10px;font-size:14px;flex-wrap:wrap;gap:4px}
+.trump{color:#f1c40f;font-weight:bold;font-size:18px}
+.table-zone{background:#121420;border:1px solid #2c3e50;border-radius:12px;min-height:100px;padding:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px}
+.pcard{width:48px;height:66px;background:#fff;color:#111;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold;font-size:16px;border:2px solid #999;cursor:pointer;user-select:none}
+.pcard.red{color:#c0392b}
+.pcard.trump{border-color:#f1c40f;box-shadow:0 0 8px rgba(241,196,15,.5)}
+.pcard.beat{opacity:.5;margin-left:-30px;transform:rotate(12deg)}
+.pcard.dim{opacity:.45;cursor:default}
+.hand{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:70px;margin-bottom:10px}
+.game-btns{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.game-btns button{flex:1;padding:12px;border:none;border-radius:10px;font-weight:bold;font-size:14px;color:#fff;cursor:pointer;min-width:80px}
+#btn-take{background:#e74c3c}#btn-bito{background:#2ecc71}
+#btn-take:disabled,#btn-bito:disabled{opacity:.35}
+.log{background:#121420;border-radius:10px;padding:10px;font-size:13px;color:#7f8c8d;min-height:44px}
+.sel-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.sel-row button{flex:1;padding:8px 4px;background:#121420;border:1px solid #2c3e50;color:#7f8c8d;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;min-width:60px}
+.sel-row button.on{background:#1a1d2b}
+.sel-label{font-size:12px;color:#7f8c8d;margin:4px 0}
+.pass-ov{position:absolute;inset:0;background:#0a0b12ee;display:none;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;z-index:5}
+.pass-ov h3{color:#f1c40f;margin:0 0 12px}
+.pass-ov p{color:#7f8c8d;font-size:13px;margin:0 0 16px;text-align:center;padding:0 12px}
+.cboard{display:grid;grid-template-columns:repeat(8,1fr);max-width:340px;margin:10px auto;border:4px solid #3e2c1a;border-radius:8px;overflow:hidden;user-select:none;transition:box-shadow .4s,border-color .4s}
+.cboard.check{border-color:#e67e22;animation:checkglow 1s ease-in-out infinite}
+@keyframes checkglow{0%,100%{box-shadow:0 0 20px 4px rgba(255,140,0,.8),inset 0 0 12px rgba(255,140,0,.35)}50%{box-shadow:0 0 38px 10px rgba(255,140,0,1),inset 0 0 20px rgba(255,140,0,.55)}}
+.cboard.mate{border-color:#c0392b;animation:mateglow .8s ease-in-out infinite}
+@keyframes mateglow{0%,100%{box-shadow:0 0 26px 6px rgba(220,20,20,.85),inset 0 0 14px rgba(220,0,0,.4)}50%{box-shadow:0 0 50px 14px rgba(255,0,0,1),inset 0 0 26px rgba(255,0,0,.6)}}
+.ccell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:26px;cursor:pointer;position:relative;line-height:1}
+.ccell.dark{background:#6d4c33;box-shadow:inset 0 0 6px rgba(0,0,0,.35)}
+.ccell.light{background:#d9b98c;box-shadow:inset 0 0 4px rgba(255,255,255,.25)}
+.ccell.sel{outline:3px solid #f1c40f;outline-offset:-3px;z-index:2}
+.ccell.hint::after{content:'';position:absolute;width:26%;height:26%;border-radius:50%;background:rgba(241,196,15,.85);box-shadow:0 0 6px rgba(241,196,15,.8)}
+.ccell.cap::after{content:'';position:absolute;inset:3px;border-radius:50%;border:3px solid rgba(231,76,60,.9);box-shadow:0 0 8px rgba(231,76,60,.7)}
+.ccell.checkking{background:radial-gradient(circle,#e74c3c 15%,#8b0000 100%)!important}
+.ccell.piece{filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
+.battle-btns{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}
+.battle-btns button{flex:1;padding:12px;border:none;border-radius:10px;font-weight:bold;font-size:12px;color:#fff;cursor:pointer;min-width:70px}
+.hpbar{height:10px;background:#222;border-radius:5px;overflow:hidden;margin:4px 0}
+.hpbar div{height:100%;border-radius:5px;transition:width .4s}
+.hp-enemy div{background:linear-gradient(90deg,#e74c3c,#f1c40f)}
+.hp-player div{background:linear-gradient(90deg,#27ae60,#2ecc71)}
 .arena{background:#121420;border:1px solid #2c3e50;border-radius:12px;padding:12px;text-align:center;min-height:150px;position:relative;overflow:hidden}
 .arena svg{width:110px;height:140px}
 .brute{animation:breathe 1.8s ease-in-out infinite}
