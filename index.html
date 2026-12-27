@@ -41,19 +41,26 @@ h1{text-align:center;color:#f1c40f;margin:10px 0 12px;font-size:22px;letter-spac
 .pass-ov{position:absolute;inset:0;background:#0a0b12ee;display:none;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;z-index:5}
 .pass-ov h3{color:#f1c40f;margin:0 0 12px}
 .pass-ov p{color:#7f8c8d;font-size:13px;margin:0 0 16px;text-align:center;padding:0 12px}
-.cboard{display:grid;grid-template-columns:repeat(8,1fr);max-width:340px;margin:0 auto 10px;border:2px solid #2c3e50;border-radius:6px;overflow:hidden;user-select:none}
-.ccell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer;position:relative}
-.ccell.dark{background:#4a5568}.ccell.light{background:#cbd5e0}
+.cboard{display:grid;grid-template-columns:repeat(8,1fr);max-width:340px;margin:10px auto;border:4px solid #3e2c1a;border-radius:8px;overflow:hidden;user-select:none;transition:box-shadow .4s,border-color .4s}
+.cboard.check{border-color:#e67e22;animation:checkglow 1s ease-in-out infinite}
+@keyframes checkglow{0%,100%{box-shadow:0 0 20px 4px rgba(255,140,0,.8),inset 0 0 12px rgba(255,140,0,.35)}50%{box-shadow:0 0 38px 10px rgba(255,140,0,1),inset 0 0 20px rgba(255,140,0,.55)}}
+.cboard.mate{border-color:#c0392b;animation:mateglow .8s ease-in-out infinite}
+@keyframes mateglow{0%,100%{box-shadow:0 0 26px 6px rgba(220,20,20,.85),inset 0 0 14px rgba(220,0,0,.4)}50%{box-shadow:0 0 50px 14px rgba(255,0,0,1),inset 0 0 26px rgba(255,0,0,.6)}}
+.ccell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:26px;cursor:pointer;position:relative;line-height:1}
+.ccell.dark{background:#6d4c33;box-shadow:inset 0 0 6px rgba(0,0,0,.35)}
+.ccell.light{background:#d9b98c;box-shadow:inset 0 0 4px rgba(255,255,255,.25)}
 .ccell.sel{outline:3px solid #f1c40f;outline-offset:-3px;z-index:2}
-.ccell.hint::after{content:'';position:absolute;width:24%;height:24%;border-radius:50%;background:rgba(241,196,15,.85)}
-.ccell.cap::after{content:'';position:absolute;inset:3px;border-radius:50%;border:3px solid rgba(231,76,60,.9)}
+.ccell.hint::after{content:'';position:absolute;width:26%;height:26%;border-radius:50%;background:rgba(241,196,15,.85);box-shadow:0 0 6px rgba(241,196,15,.8)}
+.ccell.cap::after{content:'';position:absolute;inset:3px;border-radius:50%;border:3px solid rgba(231,76,60,.9);box-shadow:0 0 8px rgba(231,76,60,.7)}
+.ccell.checkking{background:radial-gradient(circle,#e74c3c 15%,#8b0000 100%)!important}
+.ccell.piece{filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
 .battle-btns{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}
 .battle-btns button{flex:1;padding:12px;border:none;border-radius:10px;font-weight:bold;font-size:12px;color:#fff;cursor:pointer;min-width:70px}
 .hpbar{height:10px;background:#222;border-radius:5px;overflow:hidden;margin:4px 0}
 .hpbar div{height:100%;border-radius:5px;transition:width .4s}
 .hp-enemy div{background:linear-gradient(90deg,#e74c3c,#f1c40f)}
 .hp-player div{background:linear-gradient(90deg,#27ae60,#2ecc71)}
-.arena{background:#121420;border:1px solid #2c3e50;border-radius:12px;padding:12px;text-align:center;min-height:150px;position:relative}
+.arena{background:#121420;border:1px solid #2c3e50;border-radius:12px;padding:12px;text-align:center;min-height:150px;position:relative;overflow:hidden}
 .arena svg{width:110px;height:140px}
 .brute{animation:breathe 1.8s ease-in-out infinite}
 @keyframes breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.05)}}
@@ -97,6 +104,18 @@ h1{text-align:center;color:#f1c40f;margin:10px 0 12px;font-size:22px;letter-spac
 @keyframes gasp{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.12)}}
 .veinpulse{animation:veinpulse 1.4s ease-in-out infinite}
 @keyframes veinpulse{0%,100%{opacity:.55}50%{opacity:.95}}
+.egg-ov{position:absolute;inset:0;background:rgba(4,4,8,.93);display:none;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;z-index:7;padding:12px}
+.egg-paper{background:#e3dcc8;border-radius:4px;max-width:250px;width:100%;padding:8px;box-shadow:0 6px 24px rgba(0,0,0,.85)}
+.egg-paper svg{width:100%;display:block}
+.egg-cap{margin-top:10px;color:#c9b28f;font-size:13px;text-align:center}
+.egg-close{margin-top:8px;background:#c0392b;color:#fff;border:none;border-radius:8px;padding:8px 20px;font-weight:bold;cursor:pointer}
+.cut-ov{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 2.5s ease;display:flex;align-items:center;justify-content:center;z-index:8;border-radius:12px}
+.cut-ov.show{opacity:1;pointer-events:auto}
+.cut-txt{color:#c0392b;font-size:20px;font-weight:bold;letter-spacing:2px;opacity:0;transition:opacity 1.5s;text-align:center}
+.cut-txt.show{opacity:1}
+.mutated{filter:saturate(1.5) hue-rotate(-25deg) brightness(.75) drop-shadow(0 0 10px rgba(120,0,0,.9))}
+.shovelman{animation:shovelswing 1.1s ease-in-out infinite}
+@keyframes shovelswing{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(8deg)}}
 </style>
 </head>
 <body>
@@ -160,13 +179,19 @@ h1{text-align:center;color:#f1c40f;margin:10px 0 12px;font-size:22px;letter-spac
     <small id="q-ehp"></small>
     <div class="hpbar hp-enemy"><div id="q-ehpbar" style="width:100%"></div></div>
     <div class="hpbar hp-player"><div id="q-hpbar" style="width:100%"></div></div>
+    <div class="egg-ov" id="egg-ov">
+      <div class="egg-paper" id="egg-paper"></div>
+      <div class="egg-cap" id="egg-cap"></div>
+      <button class="egg-close" onclick="closeEgg()">Закрыть</button>
+    </div>
+    <div class="cut-ov" id="cut-ov"><div class="cut-txt" id="cut-txt">ПРОШЛО 5 ЧАСОВ</div></div>
   </div>
   <div class="battle-btns">
     <button style="background:#e74c3c" onclick="qAtk()">⚔️ Атака</button>
     <button style="background:#2980b9" onclick="qBlk()">🛡 Блок</button>
     <button id="btn-heal" style="background:#c0392b;display:none" onclick="qHeal()">💊 Аптечка</button>
     <button style="background:#f39c12" onclick="qSearch()">🔍 Обыскать</button>
-    <button style="background:#16a085" onclick="qHack()">🔓 Взломать</button>
+    <button id="btn-hack" style="background:#16a085" onclick="qHack()">🔓 Взломать</button>
     <button style="background:#8e44ad" onclick="qWpnCycle()">🔁 Оружие</button>
     <button style="background:#27ae60" onclick="qGo()">➡️ Дальше</button>
   </div>
@@ -203,7 +228,7 @@ for (var i=0;i<products.length;i++){
   pc.appendChild(d);
 }
 
-/* ---------- СПРАЙТЫ: боссы ---------- */
+/* ---------- БОССЫ ---------- */
 var MONSTERS = [
  {id:'brute', name:'ГРОМИЛА', hp:600, dmg:50, cls:'brute gore',
   svg:'<path d="M22 120 Q12 58 34 46 L68 46 Q88 58 80 120 Z" fill="#273357"/><path d="M26 120 Q18 64 36 52 Q50 66 64 52 Q82 64 76 120 Z" fill="#2f3d64" opacity=".8"/><path d="M36 46 Q50 22 66 46 Z" fill="#273357"/><path d="M40 32 q10 -8 20 0 q-10 -4 -20 0z" fill="#1a2340"/><path d="M38 26 l3 4 l-1 -7 M62 26 l-3 4 l1 -7" stroke="#8f7a5a" stroke-width="2.5" stroke-linecap="round"/><circle cx="50" cy="40" r="14" fill="#b09a78"/><path d="M37 30 q6 -7 13 -5 q7 -2 13 5" stroke="#6b543a" stroke-width="3" fill="none"/><circle cx="43" cy="38" r="4.5" fill="#ff1a1a" class="eyeflick"/><circle cx="57" cy="38" r="4.5" fill="#ff1a1a" class="eyeflick"/><circle cx="43" cy="38" r="1.8" fill="#ffdede"/><circle cx="57" cy="38" r="1.8" fill="#ffdede"/><path d="M38 46 Q50 64 62 46 Q61 58 52 62 Q48 58 38 46 Z" fill="#260505" class="gasp"/><path d="M40 47 l2 6 l3 -5 l2 7 l3 -5 l2 6 l3 -5 l2 6 l2 -6 l2 5" stroke="#f0e8d8" stroke-width="1.7" fill="none"/><path d="M46 58 q2 6 1 10" stroke="#8f2a2a" stroke-width="2.5" class="bdrip"/><circle cx="47" cy="72" r="2" fill="#7a1f1f" class="bdrip"/><path d="M22 58 Q4 40 30 24" stroke="#273357" stroke-width="16" fill="none" stroke-linecap="round"/><circle cx="30" cy="22" r="11" fill="#273357"/><path d="M23 17 l5 5 M30 15 l2 7 M37 19 l-3 6" stroke="#b09a78" stroke-width="2.4" stroke-linecap="round"/><path d="M78 58 Q98 90 88 118" stroke="#273357" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M84 106 l7 5 M81 113 l7 5 M88 100 l6 5" stroke="#b09a78" stroke-width="2.8" stroke-linecap="round"/><path d="M34 60 h32 M34 74 h32 M34 88 h32 M34 102 h32" stroke="#141a30" stroke-width="3.5"/><path d="M42 60 v14 M54 74 v14 M46 88 v14 M56 102 v12" stroke="#10152a" stroke-width="3.5"/><path d="M34 56 q-2 10 2 20 q-4 10 0 22 q-3 10 1 20" stroke="#c9b28f" stroke-width="2.5" fill="none" opacity=".85"/><path d="M66 56 q2 10 -2 20 q4 10 0 22 q3 10 -1 20" stroke="#c9b28f" stroke-width="2.5" fill="none" opacity=".85"/><path d="M40 52 q10 6 20 0 M40 68 q10 6 20 0 M40 84 q10 6 20 0" stroke="#3a2c22" stroke-width="2.5" fill="none"/><circle cx="36" cy="64" r="4" fill="#7a1f1f" class="bdrip"/><circle cx="62" cy="80" r="4.5" fill="#8f2a2a" class="bdrip"/><path d="M44 94 q3 7 -1 12 M58 96 q3 7 -1 12" stroke="#5c1414" stroke-width="3" fill="none"/><path d="M48 108 q2 8 0 12" stroke="#7a1f1f" stroke-width="3" class="bdrip"/><path d="M38 34 l4 3 M66 34 l-4 3" stroke="#c9b28f" stroke-width="2"/>'},
@@ -218,7 +243,7 @@ var MONSTERS = [
 ];
 var MON_BY_ID={}; for(var _i=0;_i<MONSTERS.length;_i++)MON_BY_ID[MONSTERS[_i].id]=MONSTERS[_i];
 
-/* ---------- СПРАЙТЫ: зомби (срисовано с тетрадных рисунков) ---------- */
+/* ---------- ЗОМБИ (срисованы с тетрадных рисунков) ---------- */
 var ZTYPES={
  'зомби':{cls:'zwalk gore',svg:'<path d="M35 44 Q31 62 33 84 Q35 104 41 116 h19 Q67 104 68 84 Q70 62 65 44 Q50 38 35 44 Z" fill="#4a1c14"/><path d="M40 52 q10 -6 20 0 l-1 34 q-9 4 -18 0z" fill="#63261b" opacity=".85"/><circle cx="38" cy="70" r="4.5" fill="#7a2a1c"/><circle cx="60" cy="76" r="5" fill="#7a2a1c"/><circle cx="47" cy="92" r="3" fill="#3a120c"/><circle cx="58" cy="98" r="2.5" fill="#3a120c"/><circle cx="50" cy="33" r="13.5" fill="#71695a"/><path d="M39 24 q5 -6 11 -5 q6 -1 11 5 l2 8 q-13 -6 -26 0z" fill="#2e2620"/><path d="M40 22 l-3 -4 M45 20 l-1 -5 M52 19 l0 -5 M57 21 l2 -5" stroke="#2e2620" stroke-width="2" stroke-linecap="round"/><path d="M38 31 q6 -3 8 1" stroke="#3d332a" stroke-width="2" fill="none"/><ellipse cx="44" cy="33" rx="4" ry="3.4" fill="#140c08"/><circle cx="44" cy="33" r="1.7" fill="#ff1a1a" class="eyeflick"/><ellipse cx="57" cy="33" rx="4" ry="3.4" fill="#140c08"/><circle cx="57" cy="33" r="1.7" fill="#ff1a1a" class="eyeflick"/><path d="M44 40 q6 6 12 0 l-1 6 q-5 3 -10 0z" fill="#200a06" class="gasp"/><path d="M46 41 l1 4 M50 42 l1 4 M54 41 l1 3" stroke="#e8e0d0" stroke-width="1.4"/><path d="M42 47 q8 4 16 0 q-2 6 -8 6 q-6 -1 -8 -6z" fill="#33261c"/><path d="M36 48 Q22 68 24 96 q0 8 4 14" stroke="#4a1c14" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M64 48 Q78 70 76 98 q0 8 -4 14" stroke="#4a1c14" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M26 110 l-4 8 M29 112 l-2 8 M33 112 l0 8 M28 106 l-5 6" stroke="#6b5440" stroke-width="2.4" stroke-linecap="round"/><path d="M74 112 l4 8 M71 112 l2 8 M67 112 l0 8 M72 106 l5 6" stroke="#6b5440" stroke-width="2.4" stroke-linecap="round"/><path d="M44 112 l-2 12 M57 112 l2 12" stroke="#3a140e" stroke-width="6" stroke-linecap="round"/><path d="M46 60 q1 5 0 9" stroke="#8f2a2a" stroke-width="2.4" class="bdrip"/><path d="M54 74 q2 6 0 10" stroke="#8f2a2a" stroke-width="2.4" class="bdrip"/><path d="M40 84 q2 5 0 8" stroke="#5c1414" stroke-width="2.2" fill="none"/>'},
  'бегун':{cls:'zrun gore',svg:'<path d="M28 126 h44 M50 116 v12" stroke="#5a4c38" stroke-width="5" stroke-linecap="round"/><path d="M42 58 h16 l2 52 q-10 4 -20 0z" fill="#6b2420" transform="rotate(6 50 84)"/><path d="M44 64 q5 6 0 12 M55 68 q4 6 0 11 M47 84 q4 6 0 12" stroke="#a33526" stroke-width="2.6" fill="none" opacity=".85"/><path d="M44 70 l3 5 q3 2 6 0" stroke="#7a1f1f" stroke-width="2.2" fill="none" class="bdrip"/><path d="M55 78 l2 6" stroke="#7a1f1f" stroke-width="2.2" class="bdrip"/><path d="M44 20 q6 -7 12 0 q4 8 2 18 q-2 9 -8 9 q-6 0 -8 -9 q-2 -10 2 -18z" fill="#8a7a62"/><path d="M43 24 q-4 -2 -6 2 M61 24 q4 -2 6 2" stroke="#5a4c38" stroke-width="2" fill="none"/><ellipse cx="46" cy="31" rx="3.6" ry="3.2" fill="#140c08"/><circle cx="46" cy="31" r="1.5" fill="#ff1a1a" class="eyeflick"/><circle cx="58" cy="30" r="3.6" fill="#e8e2d4"/><circle cx="58" cy="30" r="1.2" fill="#9a9284"/><path d="M55 27 q2 -1 4 0" stroke="#9a9284" stroke-width="1.4" fill="none"/><path d="M46 39 q5 5 10 0 l-1 5 q-4 2 -8 0z" fill="#1c0a03" class="gasp"/><path d="M47 40 v4 M50 41 v4 M53 40 v4" stroke="#e8e0d0" stroke-width="1.2"/><path d="M44 52 q-6 2 -9 6 M60 52 q6 2 8 6" stroke="#7a2a1c" stroke-width="2.4" fill="none"/><path d="M43 62 Q24 78 26 108" stroke="#6b2420" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M58 62 Q80 74 78 102" stroke="#6b2420" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M24 108 l-3 8 M27 110 l-1 8 M80 102 l3 8 M77 104 l1 8" stroke="#c9b28f" stroke-width="2.2" stroke-linecap="round"/><path d="M46 110 l-3 14 M56 110 l3 14" stroke="#4a1814" stroke-width="4.5" stroke-linecap="round"/><path d="M50 88 v6 M48 92 v5" stroke="#5c1414" stroke-width="2.2" class="bdrip"/>'},
@@ -227,10 +252,10 @@ var ZTYPES={
  'солдат':{cls:'zsol gore',svg:'<rect x="35" y="60" width="30" height="48" fill="#363e2c"/><path d="M38 66 h24 v10 q-12 6 -24 0z" fill="#282e20"/><path d="M41 68 v8 M47 70 v9 M53 68 v9" stroke="#c9b28f" stroke-width="2.3"/><path d="M40 67 q4 6 9 3 q5 4 9 0" stroke="#7a1f1f" stroke-width="2.6" fill="none"/><circle cx="50" cy="44" r="14" fill="#5e6a4c"/><path d="M35 34 h30 v10 q-4 -3 -6 1 q-9 -5 -18 0 q-2 -4 -6 -1z" fill="#22281c"/><path d="M35 40 q-4 7 1 12 M65 40 q4 7 -1 12" stroke="#22281c" stroke-width="4.5" fill="none"/><path d="M40 30 q4 -3 6 0 M54 29 q4 -3 6 0" stroke="#3c4430" stroke-width="2.2" fill="none"/><path d="M44 36 l2 -6 M52 35 l2 -6" stroke="#11140c" stroke-width="2.5"/><circle cx="45" cy="46" r="3.5" fill="#ff1a1a" class="eyeflick"/><circle cx="55" cy="46" r="3.5" fill="#ff1a1a" class="eyeflick"/><path d="M41 54 Q50 68 59 54 Q57 64 50 66 Q43 64 41 54 Z" fill="#1c0a03" class="gasp"/><path d="M44 55 l2 5 l2 -4 l2 5 l2 -4 l2 4" stroke="#f0e8d8" stroke-width="1.4" fill="none"/><path d="M50 52 q4 5 7 7 M44 54 q-3 4 -6 6" stroke="#7a1f1f" stroke-width="2.2" fill="none"/><path d="M46 62 q2 5 1 9" stroke="#8f2a2a" stroke-width="2.4" class="bdrip"/><rect x="18" y="64" width="10" height="36" rx="5" fill="#2c3325"/><rect x="72" y="64" width="10" height="36" rx="5" fill="#2c3325"/><path d="M16 98 l-4 9 M26 102 l-2 9 M84 98 l4 9 M74 102 l2 9" stroke="#c9b28f" stroke-width="2.4" stroke-linecap="round"/><path d="M40 110 h11 M52 110 h11" stroke="#1e2218" stroke-width="7"/><path d="M38 70 q4 8 0 14 M62 74 q4 8 0 12" stroke="#5c1414" stroke-width="2.8" fill="none"/><path d="M44 88 l2 9 M56 92 l2 9" stroke="#7a1f1f" stroke-width="2.6" class="bdrip"/><circle cx="40" cy="98" r="3" fill="#8f2a2a" class="bdrip"/><path d="M46 30 l3 -4 M56 30 l-3 -4" stroke="#c9b28f" stroke-width="1.8"/>'}
 };
 
-/* ---------- Сцена запертой двери (по записке: дверь с руками) ---------- */
+/* ---------- Дверь с руками (сцена запертого входа) ---------- */
 var DOOR_SVG='<path d="M26 12 h48 v110 h-48z" fill="#3a2c1c"/><path d="M31 17 h38 v100 h-38z" fill="#4e3c28"/><path d="M33 20 v94 M67 20 v94 M35 24 h30 M35 96 h30" stroke="#2c2014" stroke-width="2"/><rect x="33" y="58" width="34" height="9" fill="#241a10"/><rect x="33" y="44" width="34" height="8" fill="#241a10"/><circle cx="50" cy="76" r="4.5" fill="#c9b28f"/><path d="M50 76 v5" stroke="#8a7a55" stroke-width="2.5"/><path d="M28 66 q-8 4 -6 12 q6 4 10 0" fill="#d9c6a5"/><path d="M20 70 l-2 -4 M22 74 l-3 -3 M24 78 l-3 -1" stroke="#c9b28f" stroke-width="2" stroke-linecap="round"/><path d="M72 62 q9 -3 11 -10 q-5 -4 -10 -1" fill="#d9c6a5"/><path d="M82 54 l2 -4 M84 58 l3 -3 M83 62 l3 -1" stroke="#c9b28f" stroke-width="2" stroke-linecap="round"/><path d="M36 82 q6 4 12 1 q5 4 10 0" stroke="#1f160c" stroke-width="2.5" fill="none" class="veinpulse"/><path d="M33 30 h34" stroke="#1f160c" stroke-width="1.5" class="veinpulse"/>';
 
-/* ---------- ДУРАК: РЕЖИМЫ И СЛОЖНОСТИ ---------- */
+/* ---------- ДУРАК ---------- */
 var dMode='bot', dDiff='normal';
 var DIFF_NAME={'easy':'Легко','normal':'Нормально','hard':'Сложно','expert':'Эксперт','hell':'ПИЗДА ТЕБЕ'};
 var DIFF_COL ={'easy':'#2ecc71','normal':'#f1c40f','hard':'#e74c3c','expert':'#8b0000','hell':'#8e44ad'};
@@ -483,9 +508,53 @@ function endDurak(winIdx){
   },500);
 }
 
-/* ================================================================
-   ШАХМАТЫ
-   ================================================================ */
+/* ---------- ЗВУК (Web Audio, без файлов) ---------- */
+var AC=null;
+function getAC(){
+ if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+ if(AC&&AC.state==='suspended')AC.resume();
+ return AC;
+}
+function playAlarm(){
+ var ac=getAC();if(!ac)return;
+ var t=ac.currentTime;
+ for(var i=0;i<3;i++){
+  var o=ac.createOscillator(),g=ac.createGain();
+  o.type='sawtooth';o.frequency.setValueAtTime(440,t+i*0.35);
+  o.frequency.linearRampToValueAtTime(520,t+i*0.35+0.3);
+  o.connect(g);g.connect(ac.destination);
+  g.gain.setValueAtTime(0.001,t+i*0.35);
+  g.gain.exponentialRampToValueAtTime(0.22,t+i*0.35+0.05);
+  g.gain.exponentialRampToValueAtTime(0.001,t+i*0.35+0.32);
+  o.start(t+i*0.35);o.stop(t+i*0.35+0.35);
+ }
+}
+function playMate(){
+ var ac=getAC();if(!ac)return;
+ var t=ac.currentTime;
+ var notes=[[392,0],[370,0.45],[349,0.9],[311,1.35],[262,1.8],[196,2.5]];
+ notes.forEach(function(n){
+  var o=ac.createOscillator(),g=ac.createGain();
+  o.type='triangle';o.frequency.value=n[0];
+  o.connect(g);g.connect(ac.destination);
+  g.gain.setValueAtTime(0.001,t+n[1]);
+  g.gain.exponentialRampToValueAtTime(0.3,t+n[1]+0.06);
+  g.gain.exponentialRampToValueAtTime(0.001,t+n[1]+0.55);
+  o.start(t+n[1]);o.stop(t+n[1]+0.6);
+ });
+}
+function playMove(){
+ var ac=getAC();if(!ac)return;
+ var t=ac.currentTime;
+ var o=ac.createOscillator(),g=ac.createGain();
+ o.type='square';o.frequency.value=660;
+ o.connect(g);g.connect(ac.destination);
+ g.gain.setValueAtTime(0.08,t);
+ g.gain.exponentialRampToValueAtTime(0.001,t+0.08);
+ o.start(t);o.stop(t+0.1);
+}
+
+/* ---------- ШАХМАТЫ ---------- */
 var cMode='bot', cDiff='normal';
 var CDIFF={'easy':{n:'Легко',depth:0,mult:1},'normal':{n:'Нормально',depth:1,mult:1.2},
  'hard':{n:'Сложно',depth:2,mult:1.6},'expert':{n:'Эксперт',depth:2,mult:2.2},
@@ -650,13 +719,19 @@ function cRender(){
       el.appendChild(d);
     }
   }
+  var inCheck=cOn&&cInCheck(cB,cTurn);
+  var kp=inCheck?cKingPos(cB,cTurn):null;
+  el.classList.remove('check','mate');
+  if(inCheck)el.classList.add('check');
   for(var r=0;r<8;r++)for(var c=0;c<8;c++){
     var cell=el.children[r*8+c];
     var p=cB[r][c];
     cell.className='ccell '+(((r+c)%2)?'dark':'light');
+    if(p)cell.classList.add('piece');
+    if(kp&&kp[0]===r&&kp[1]===c)cell.classList.add('checkking');
     cell.textContent=p?C_GLYPH[p[1]]:'';
-    cell.style.color=p&&p[0]==='w'?'#fff':'#151515';
-    cell.style.textShadow=p&&p[0]==='w'?'0 1px 2px #000':'0 1px 1px rgba(255,255,255,.4)';
+    cell.style.color=p&&p[0]==='w'?'#fdfdfd':'#1a120c';
+    cell.style.textShadow=p&&p[0]==='w'?'0 2px 3px rgba(0,0,0,.85)':'0 1px 1px rgba(255,240,200,.5)';
     cell.setAttribute('data-r',r);cell.setAttribute('data-c',c);
   }
   if(cSel)el.children[cSel[0]*8+cSel[1]].classList.add('sel');
@@ -666,7 +741,7 @@ function cRender(){
   }
   var who=cTurn==='w'?cPlayers[0]:cPlayers[1];
   document.getElementById('c-turn').textContent='Ход: '+who;
-  document.getElementById('c-status').textContent=cInCheck(cB,cTurn)?'⚡ ШАХ!':'';
+  document.getElementById('c-status').textContent=inCheck?'⚡ ШАХ!':'';
 }
 function cCellClick(){
   if(!cOn)return;
@@ -696,14 +771,25 @@ function cMakeMove(fr,fc,tr,tc){
   cLog((moved==='w'?cPlayers[0]:cPlayers[1])+': '+C_GLYPH[p[1]]+
     (cap?' берёт '+C_GLYPH[cap[1]]:'')+
     (p[1]==='P'&&(tr===0||tr===7)?' — ПРЕВРАЩЕНИЕ в ферзя!':'')+'.');
-  cTurn = moved==='w'?'b':'w';
+  playMove();
+  cTurn=moved==='w'?'b':'w';
   cRender();
-  var opp=cTurn, oppMoves=cLegal(cB,opp);
+  var opp=cTurn,oppMoves=cLegal(cB,opp),checked=cInCheck(cB,opp);
   if(!oppMoves.length){
-    if(cInCheck(cB,opp)){cLog('♛ МАТ! Победа: '+(moved==='w'?cPlayers[0]:cPlayers[1])+'!');cEndGame(moved);}
-    else{cLog('🤝 ПАТ — ничья!');cEndGame(null);}
+    var boardEl=document.getElementById('c-board');
+    boardEl.classList.remove('check');
+    if(checked){
+      boardEl.classList.add('mate');
+      cLog('♛ МАТ! Победа: '+(moved==='w'?cPlayers[0]:cPlayers[1])+'!');
+      playMate();
+      cEndGame(moved);
+    } else {
+      cLog('🤝 ПАТ — ничья!');
+      cEndGame(null);
+    }
     return;
   }
+  if(checked)playAlarm();
   if(cMode==='bot'&&cTurn==='b')cTimer=setTimeout(cBotMove,600);
 }
 function cBotMove(){
@@ -741,7 +827,7 @@ function cEndGame(winner){
   },500);
 }
 
-/* ---------- ОБЩИЕ БОЕВЫЕ ЭФФЕКТЫ ---------- */
+/* ---------- ОБЩИЕ ЭФФЕКТЫ ---------- */
 function floatDmg(txt,color,where){
   var f=document.createElement('div');f.className='dmg-float';f.style.color=color;f.textContent=txt;
   f.style.left='45%';f.style.top='20px';
@@ -754,7 +840,7 @@ function shakeEl(container){
   el.classList.remove('hit-shake');void el.offsetWidth;el.classList.add('hit-shake');
 }
 
-/* ---------- СЮЖЕТНАЯ КАМПАНИЯ ---------- */
+/* ---------- ОРУЖИЕ ---------- */
 var WP={
  fists:{n:'Кулаки',ic:'🤜',min:5,max:18,inf:1},
  knife:{n:'Нож',ic:'🔪',min:10,max:30,inf:1},
@@ -765,6 +851,8 @@ var WP={
  rifle:{n:'Автомат',ic:'🔫',min:25,max:38},
  flashlight:{n:'Фонарик',ic:'🔦',min:0,max:0,inf:1,light:1}
 };
+
+/* ---------- КАМПАНИЯ ---------- */
 var CHAPTER_NAMES=['Глава 1. Дом','Глава 2. Улица','Глава 3. Город','Глава 4. База'];
 var CHAPTER_ZCOUNT=[10,20,40,60];
 var ROOMNAMES=[
@@ -774,7 +862,7 @@ var ROOMNAMES=[
  ['КПП','Лаборатория','Реакторный зал','Коридор базы','Зал портала']
 ];
 var SPECIALS=[
- {'Подвал':{locked:1,starter:1},'Комната':{egg:'r1'},'Чердак':{egg:'jason1'}},
+ {'Подвал':{locked:1,starter:1},'Кухня':{egg:'r1'},'Чердак':{egg:'jason1'}},
  {'Квартира соседей':{egg:'skromnik'},'Подъезд':{item:'pistol',ammo:6}},
  {'Аптека':{med:40},'Морг':{egg:'jason2'},'Военная база':{item:'shotgun',ammo:8}},
  {'КПП':{item:'dbl',ammo:6},'Лаборатория':{egg:'wall4'},'Реакторный зал':{item:'rifle',ammo:20}}
@@ -787,11 +875,11 @@ var ROOM_TEXT={
  'Лаборатория':'Повсюду схемы портала и формулы.'
 };
 var BOSS={
- meltboss:{id:'melt',n:'ОПЛЫВШИЙ (БОСС)',hp:300,dmg:20,poison:1},
- hunter:{id:'hunter',n:'МНОГОРУКИЙ ОХОТНИК',hp:350,dmg:40,dodge:.3},
- brute:{id:'brute',n:'ГРОМИЛА',hp:600,dmg:50},
- wall:{id:'wall',n:'СТЕНА',hp:400,dmg:40,armor:5},
- keeper:{id:null,n:'ХРАНИТЕЛЬ ПОРТАЛА',hp:500,dmg:45,armor:3,
+ meltboss:{id:'melt',n:'ОПЛЫВШИЙ (БОСС)',hp:180,dmg:12,poison:1},
+ hunter:{id:'hunter',n:'МНОГОРУКИЙ ОХОТНИК',hp:200,dmg:22,dodge:.2},
+ brute:{id:'brute',n:'ГРОМИЛА',hp:320,dmg:28,armor:2},
+ wall:{id:'wall',n:'СТЕНА',hp:260,dmg:22,armor:3},
+ keeper:{id:null,n:'ХРАНИТЕЛЬ ПОРТАЛА',hp:280,dmg:26,armor:2,
    cls:'void',
    svg:'<path d="M50 22 Q18 32 20 74 Q20 116 32 120 h36 Q80 116 80 74 Q82 32 50 22 Z" fill="#0e0c1c"/><path d="M50 30 Q30 40 32 72 Q32 112 40 116 h20 Q68 112 68 72 Q70 40 50 30 Z" fill="#181629"/><path d="M36 46 Q50 38 64 46" stroke="#08070f" stroke-width="5" fill="none"/><path d="M38 60 Q44 54 50 58 Q56 54 62 60" stroke="#08070f" stroke-width="3" fill="none"/><circle cx="43" cy="52" r="5" fill="#7df9ff" class="eyeflick"/><circle cx="57" cy="52" r="5" fill="#7df9ff" class="eyeflick"/><circle cx="43" cy="52" r="2.2" fill="#fff"/><circle cx="57" cy="52" r="2.2" fill="#fff"/><circle cx="27" cy="70" r="3.5" fill="#7df9ff" class="eyeflick"/><circle cx="73" cy="70" r="3.5" fill="#7df9ff" class="eyeflick"/><circle cx="27" cy="70" r="1.4" fill="#fff"/><circle cx="73" cy="70" r="1.4" fill="#fff"/><path d="M41 64 Q50 78 59 64 Q57 74 50 76 Q43 74 41 64 Z" fill="#04040a" class="gasp"/><path d="M44 66 l2 4 l2 -3 l2 3 l2 -3 l2 3" stroke="#7df9ff" stroke-width="1.4" fill="none"/><path d="M47 74 q1 5 0 8" stroke="#3fd0d8" stroke-width="2" class="bdrip"/><path d="M36 62 Q2 42 10 8" stroke="#0e0c1c" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="10" cy="8" r="8" fill="#7df9ff" class="eyeflick"/><path d="M7 8 l3 3 M12 4 l3 4 M14 11 l-3 2" stroke="#0e0c1c" stroke-width="1.8" stroke-linecap="round"/><path d="M64 62 Q98 42 90 8" stroke="#0e0c1c" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="90" cy="8" r="8" fill="#7df9ff" class="eyeflick"/><path d="M87 8 l3 3 M92 4 l3 4 M94 11 l-3 2" stroke="#0e0c1c" stroke-width="1.8" stroke-linecap="round"/><path d="M40 116 h7 M53 116 h7" stroke="#04040a" stroke-width="8"/><path d="M44 84 q3 9 -1 16 M56 88 q3 9 -1 13" stroke="#04040a" stroke-width="3" fill="none" class="veinpulse"/><path d="M30 78 l-4 8 M70 80 l4 8" stroke="#0e0c1c" stroke-width="4" stroke-linecap="round" class="twitch"/>'}
 };
@@ -843,11 +931,13 @@ function qLog(t){document.getElementById('q-log').textContent=t;}
 function qRoom(){return CHAP[q.ch].rooms[q.ri];}
 function qStart(){
  q={ch:0,ri:0,kz:0,doorOpen:0,hp:100,max:100,heal:1,medkit:0,
-    wp:['fists'],cur:'fists',ammo:{},bl:0,kills:0,eggs:[],searched:{},e:null,done:false};
+    wp:['fists'],cur:'fists',ammo:{},bl:0,kills:0,eggs:[],searched:{},e:null,done:false,
+    hasLight:false,starterGot:0,shovelDone:0,mutated:0,kickCnt:0};
  qLog('Темнота. Ты не видишь ничего. В глазах гул, во рту — вкус ржавчины. Из угла подвала — шорох…');
  qSpawn();
 }
 function qUI(){
+ var r=qRoom();
  document.getElementById('q-chap').textContent=CHAP[q.ch].t+' • '+(q.ri+1)+'/'+CHAP[q.ch].rooms.length;
  document.getElementById('q-hp').textContent=Math.max(0,q.hp);
  document.getElementById('q-hpbar').style.width=(Math.max(0,q.hp)/q.max*100)+'%';
@@ -857,6 +947,8 @@ function qUI(){
  var hb=document.getElementById('btn-heal');
  hb.style.display=q.medkit>0?'inline-block':'none';
  hb.textContent='💊 Аптечка ('+q.medkit+')';
+ var hk=document.getElementById('btn-hack');
+ hk.textContent=r.hardlock&&!q.doorOpen?'🦶 Выбить дверь':'🔓 Взломать';
 }
 function qSpawn(){
  var r=qRoom();
@@ -864,7 +956,7 @@ function qSpawn(){
  var dark=!q.hasLight;
  var desc=r.s||'Тишина. Пока что.';
  if(dark&&r.n==='Подвал')desc='Чёрный мрак. Глаза ничего не различают — только звуки.';
- if(r.locked&&!q.doorOpen)desc+=' ВХОД ЗАПЕРТ! Сломай замок — «🔓 Взломать».';
+ if(r.locked&&!q.doorOpen)desc+=(r.hardlock?' Дверь заперта НАМЕРТВО! Выбей её ногой — «🦶 Выбить дверь».':' ВХОД ЗАПЕРТ! Сломай замок — «🔓 Взломать».');
  if(dark&&r.n==='Подвал')desc+=' Тут что-то лежит рядом. «Обыскать» на ощупь!';
  if(r.boss){
    var b=BOSS[r.boss];
@@ -875,7 +967,7 @@ function qSpawn(){
    var t=r.z[q.kz],z=ZTYPES[t[0]];
    q.e={n:t[0],hp:t[1],maxhp:t[1],dmg:t[2],armor:0,cls:z.cls,svg:z.svg};
    if(dark)desc+=' Из угла — рывок! Что-то бросается на тебя наугад!';
-   else desc+=' Из темноты выходит '+t[0]+'! ('+(q.kz+1)+'/'+r.z.length+')';
+   else desc+=(q.mutated?' МУТАНТ ':' Из темноты выходит ')+t[0]+'! ('+(q.kz+1)+'/'+r.z.length+')';
  } else {
    q.e=null;
    if(r.egg&&!q.eggs.includes(r.egg))desc+=' Здесь что-то спрятано. «Обыскать»!';
@@ -885,7 +977,8 @@ function qSpawn(){
    document.getElementById('q-ehp').textContent='';
    document.getElementById('q-ehpbar').style.width='0%';
  } else {
-   document.getElementById('q-enemy').innerHTML=q.e?'<svg viewBox="0 0 100 130" class="'+q.e.cls+'">'+q.e.svg+'</svg>':'';
+   var mcls=(q.e&&q.mutated&&!q.e.boss)?' mutated':'';
+   document.getElementById('q-enemy').innerHTML=q.e?'<svg viewBox="0 0 100 130" class="'+q.e.cls+mcls+'">'+q.e.svg+'</svg>':'';
    document.getElementById('q-ehp').textContent=q.e?q.e.n+': '+q.e.hp+' HP':'';
    document.getElementById('q-ehpbar').style.width=q.e?'100%':'0%';
  }
@@ -909,8 +1002,19 @@ function qHack(){
  if(q.done)return;
  var r=qRoom();
  if(!r.locked){qLog('Здесь нечего взламывать.');return;}
- if(q.doorOpen){qLog('Замок уже вскрыт — иди «Дальше».');return;}
- if(Math.random()<.4){q.doorOpen=1;qLog('🔓 Замок поддался! Дверь открыта, путь наверх свободен.');qSpawn();}
+ if(q.doorOpen){qLog('Дверь уже открыта — иди «Дальше».');return;}
+ if(r.hardlock){
+  q.kickCnt=(q.kickCnt||0)+1;
+  if(q.kickCnt>=4||Math.random()<.45){
+   q.doorOpen=1;
+   qLog('🦶 БАМ! Дверь с грохотом вылетает с петель. За ней — мутировавший мир.');
+  } else {
+   q.hp=Math.max(1,q.hp-3);
+   qLog('🦶 Удар ногой! Дверь трещит, но держит. Нога болит (-3 HP). Пробуй ещё!');
+  }
+  qUI();return;
+ }
+ if(Math.random()<.4){q.doorOpen=1;qLog('🔓 Замок поддался! Путь наверх свободен.');qSpawn();}
  else qLog('🔒 Засов держит. Дёргай сильнее — жми ещё раз!');
 }
 function qAtk(){
@@ -958,7 +1062,9 @@ function qTurn(){
    return qUI();
  }
  if(Math.random()<.15){qBusy=false;qLog(q.e.n+' замахнулся и промахнулся!');return qUI();}
- var d=q.e.dmg;if(q.bl)d=Math.round(d/2);q.bl=0;
+ var d=q.e.dmg;
+ if(!q.mutated)d=Math.round(d*.5);
+ if(q.bl)d=Math.round(d/2);q.bl=0;
  q.hp=Math.max(0,q.hp-d);
  floatDmg('-'+d,'#f39c12','q-scene');
  qLog(q.e.n+' бьёт тебя: -'+d+'.');
@@ -1010,7 +1116,7 @@ function qSearch(){
    q.starterGot=1;
    q.wp.push('flashlight');q.wp.push('knife');q.cur='knife';q.hasLight=true;
    q.medkit++;
-   qLog('🔦 На ощупь находишь: ФОНАРИК! Луч выхватывает бетон, грызенные доски… там же — НОЖ 🔪 и АПТЕЧКА 💊 (она в инвентаре: кнопка «Аптечка»).');
+   qLog('🔦 На ощупь находишь: ФОНАРИК! Луч выхватывает бетон, грызенные доски… там же — НОЖ 🔪 и АПТЕЧКА 💊 (кнопка «Аптечка»).');
    qUI();return;
  }
  if(Math.random()<.15){
@@ -1021,38 +1127,99 @@ function qSearch(){
  }
  if(q.heal>0&&Math.random()<.2){
    q.heal=0;q.medkit++;q.hp=q.max;
-   qLog('💉 ХИЛКА! Шприц с адреналином — здоровье полностью восстановлено. Он в инвентаре как аптечка.');
+   qLog('💉 ХИЛКА! Шприц с адреналином — здоровье полностью восстановлено.');
    qUI();return;
  }
  if(r.med){q.hp=Math.min(q.max,q.hp+r.med);qLog('💊 Аптечка! +'+r.med+' HP.');qUI();return;}
  if(r.item&&q.wp.indexOf(r.item)<0){
    q.wp.push(r.item);q.cur=r.item;q.ammo[r.item]=r.ammo||0;
-   qLog('🔑 Найдено оружие: '+WP[r.item].n+'!');qUI();return;
+   qLog('🔑 Найдено оружие: '+WP[r.item].n+'!');
+   qUI();
+   if(r.item==='pistol'&&!q.shovelDone)return qCutscene();
+   return;
  }
  if(r.ammo){qLog('🔋 Патроны найдены.');for(var k2 in q.ammo)q.ammo[k2]+=3;qUI();return;}
  if(r.egg&&q.eggs.indexOf(r.egg)<0){
    q.eggs.push(r.egg);
-   if(r.egg==='r1')qLog('🥚 Рисунок №1: громила с поднятой дланью.');
-   if(r.egg==='jason1')qLog('🥚 На чердаке — рисунок хоккейной маски. Кто-то хотел, чтобы ты её увидел.');
-   if(r.egg==='jason2'){
-     qLog('🥚 В темноте морга — фигура в маске. Она молча протягивает тебе МАЧЕТе и растворяется.');
-     q.wp.push('machete');q.cur='machete';
-   }
-   if(r.egg==='skromnik')qLog('🥚 Скромник молча протягивает патроны и кивает на крышу. Там кто-то огромный.');
-   if(r.egg==='wall4')qLog('🥚 Все пять рисунков собраны! Это твой почерк. Ты — ключ к порталу.');
+   showEgg(r.egg);
+   if(r.egg==='jason2'){q.wp.push('machete');q.cur='machete';}
    qUI();return;
  }
  qLog('Пусто. Только пыль и следы когтей.');
 }
+
+/* ---------- РИСУНКИ (уголь по бумаге) ---------- */
+var EGG_ART={
+ r1:{t:'Рисунок №1',cap:'Кухня. На стене — рама, внутри качок с поднятой дланью.',
+  svg:'<rect width="100" height="100" fill="#e3dcc8"/><path d="M6 12 l3 -4 M12 11 l3 -4 M18 12 l3 -4 M24 11 l3 -4 M30 12 l3 -4 M36 11 l3 -4 M42 12 l3 -4 M48 11 l3 -4 M54 12 l3 -4 M60 11 l3 -4 M66 12 l3 -4 M72 11 l3 -4 M78 12 l3 -4" stroke="#3a3a4a" stroke-width="1.6" fill="none"/><path d="M8 16 h74 v68 h-74z" fill="none" stroke="#3a3a4a" stroke-width="2.6"/><circle cx="47" cy="35" r="6" fill="none" stroke="#2b2b3a" stroke-width="2.2"/><path d="M44 33 q2 -1 3 0 M50 32 q2 1 1 3" stroke="#2b2b3a" stroke-width="1.4" fill="none"/><path d="M44 42 q4 -3 8 0" stroke="#2b2b3a" stroke-width="1.6" fill="none"/><path d="M47 45 q-11 -3 -15 -11 q-3 -6 -1 -11" stroke="#2b2b3a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M31 23 l-3 -5 M33 22 l-2 -5 M35 23 l0 -5" stroke="#2b2b3a" stroke-width="1.8" stroke-linecap="round"/><path d="M39 47 q7 -4 15 0 q6 9 4 23 q-11 6 -21 2 q1 -13 2 -25z" fill="none" stroke="#2b2b3a" stroke-width="2.4"/><path d="M50 54 q-4 1 -3 4 q3 2 0 4" stroke="#2b2b3a" stroke-width="1.6" fill="none"/><path d="M43 73 q-2 9 -4 13 M56 71 q2 8 2 13" stroke="#2b2b3a" stroke-width="2.4" fill="none"/><path d="M12 90 h68" stroke="#2b2b3a" stroke-width="2"/>'},
+ jason1:{t:'Рисунок №2',cap:'Чердак. Хоккейная маска. Кто-то хотел, чтобы ты её увидел.',
+  svg:'<rect width="100" height="100" fill="#e3dcc8"/><ellipse cx="50" cy="50" rx="20" ry="27" fill="none" stroke="#2b2b3a" stroke-width="2.8"/><circle cx="43" cy="41" r="2.6" fill="#2b2b3a"/><circle cx="57" cy="41" r="2.6" fill="#2b2b3a"/><path d="M42 52 h16 M44 58 h12 M47 64 h6" stroke="#2b2b3a" stroke-width="2.2"/><circle cx="46" cy="47" r="1.3" fill="#2b2b3a"/><circle cx="54" cy="47" r="1.3" fill="#2b2b3a"/><path d="M28 20 q22 -8 44 0 M24 26 q-4 4 -2 8 M76 26 q4 4 2 8" stroke="#3a3a4a" stroke-width="1.6" fill="none"/>'},
+ jason2:{t:'Рисунок №3',cap:'Морг. Фигура в маске протягивает мачете и растворяется.',
+  svg:'<rect width="100" height="100" fill="#e3dcc8"/><path d="M20 14 h60 v6 h-60z" stroke="#3a3a4a" stroke-width="1.4" fill="none"/><ellipse cx="42" cy="38" rx="9" ry="11" fill="#2b2b3a" opacity=".9"/><circle cx="39" cy="35" r="1.6" fill="#e3dcc8"/><circle cx="45" cy="35" r="1.6" fill="#e3dcc8"/><path d="M34 52 q8 -8 16 0 q4 16 0 30 q-10 4 -18 0 q-2 -16 2 -30z" fill="none" stroke="#2b2b3a" stroke-width="2.4"/><path d="M52 56 l18 12" stroke="#2b2b3a" stroke-width="3.4" stroke-linecap="round"/><path d="M70 68 l6 -10" stroke="#2b2b3a" stroke-width="5" stroke-linecap="round"/><path d="M70 68 l5 3 M69 74 l5 2" stroke="#2b2b3a" stroke-width="1.8" stroke-linecap="round"/><path d="M36 82 l-2 10 M48 82 l2 10" stroke="#2b2b3a" stroke-width="2.4"/>'},
+ skromnik:{t:'Рисунок №4',cap:'Квартира соседей. Скромник кивает на крышу: там кто-то огромный.',
+  svg:'<rect width="100" height="100" fill="#e3dcc8"/><path d="M14 30 h72 M14 66 h72" stroke="#3a3a4a" stroke-width="1.4" fill="none"/><circle cx="38" cy="40" r="6" fill="none" stroke="#2b2b3a" stroke-width="2.2"/><path d="M32 48 q6 -4 12 0 q4 14 0 30 q-7 4 -13 0 q-1 -16 1 -30z" fill="none" stroke="#2b2b3a" stroke-width="2.2"/><path d="M46 54 l12 6" stroke="#2b2b3a" stroke-width="2.6" stroke-linecap="round"/><rect x="58" y="56" width="12" height="8" fill="none" stroke="#2b2b3a" stroke-width="2"/><path d="M60 60 h8 M60 62 h8" stroke="#2b2b3a" stroke-width="1.2"/><path d="M34 78 l-1 10 M44 78 l1 10" stroke="#2b2b3a" stroke-width="2.2"/><path d="M64 22 l8 -8 M74 22 l-2 -10" stroke="#5c5c6a" stroke-width="2" fill="none"/>'},
+ wall4:{t:'Рисунок №5',cap:'Лаборатория. Все пять рисунков — твой почерк. Ты — ключ к порталу.',
+  svg:'<rect width="100" height="100" fill="#e3dcc8"/><path d="M10 50 h80" stroke="#3a3a4a" stroke-width="1.2" stroke-dasharray="3 3"/><path d="M18 30 q6 -14 14 0 q6 -14 14 0" stroke="#2b2b3a" stroke-width="2" fill="none"/><ellipse cx="62" cy="34" rx="8" ry="10" fill="none" stroke="#2b2b3a" stroke-width="2"/><path d="M56 78 l6 -14 l6 14 M74 70 v14 M78 74 l4 10" stroke="#2b2b3a" stroke-width="2" fill="none"/><circle cx="26" cy="70" r="7" fill="none" stroke="#2b2b3a" stroke-width="2"/><path d="M24 66 q3 4 5 0" stroke="#2b2b3a" stroke-width="1.4" fill="none"/><path d="M10 14 h20 v10 h-20z M36 14 h20 v10 h-20z M62 14 h20 v10 h-20z" fill="none" stroke="#2b2b3a" stroke-width="1.6"/>'}
+};
+function showEgg(id){
+ var a=EGG_ART[id];
+ if(!a)return;
+ document.getElementById('egg-paper').innerHTML='<svg viewBox="0 0 100 100">'+a.svg+'</svg>';
+ document.getElementById('egg-cap').textContent=a.t+' — '+a.cap;
+ document.getElementById('egg-ov').style.display='flex';
+}
+function closeEgg(){document.getElementById('egg-ov').style.display='none';}
+
+/* ---------- СЦЕНА С ЛОПАТОЙ И ПРОБУЖДЕНИЕ ---------- */
+var SHOVELMAN='<path d="M30 122 Q26 78 34 64 L66 64 Q76 80 70 122 Z" fill="#3d3128"/><circle cx="50" cy="50" r="15" fill="#a37d5c"/><path d="M37 40 q6 -8 13 -6 q7 -2 13 6" stroke="#4a3a28" stroke-width="3" fill="none"/><circle cx="44" cy="48" r="4.5" fill="#f5f0e0"/><circle cx="44" cy="48" r="1.6" fill="#000"/><circle cx="57" cy="48" r="4.5" fill="#f5f0e0"/><circle cx="57" cy="48" r="1.6" fill="#000"/><path d="M41 44 l6 1 M55 43 l6 -1" stroke="#4a3a28" stroke-width="2.5"/><path d="M42 57 Q50 70 58 57 Q57 65 50 66 Q43 65 42 57 Z" fill="#1c0505" class="gasp"/><path d="M45 58 l2 4 l2 -3 l2 4 l2 -3" stroke="#e8e0d0" stroke-width="1.5" fill="none"/><path d="M46 62 q2 4 1 7" stroke="#c9b28f" stroke-width="2" class="bdrip"/><path d="M66 66 Q82 44 74 26" stroke="#3d3128" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M74 26 l10 -22" stroke="#8a6a44" stroke-width="6" stroke-linecap="round"/><path d="M84 4 q8 4 4 12 q-6 4 -10 -2 q0 -8 6 -10z" fill="#9aa2a8"/><path d="M30 66 q-10 20 -6 50" stroke="#3d3128" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M70 122 l2 6 M58 122 l2 6 M44 122 l0 6 M34 122 l-1 6" stroke="#2b231a" stroke-width="4" stroke-linecap="round"/><path d="M40 74 q4 8 -1 14 M58 78 q3 8 -1 12" stroke="#5c1414" stroke-width="2.8" fill="none"/>';
+function qCutscene(){
+ qBusy=true;q.e=null;q.shovelDone=1;
+ document.getElementById('q-enemy').innerHTML='<svg viewBox="0 0 100 130" class="shovelman gore">'+SHOVELMAN+'</svg>';
+ document.getElementById('q-ehp').textContent='';
+ document.getElementById('q-ehpbar').style.width='0%';
+ qLog('🪓 Из-за угла выскакивает БЕШЕНЫЙ МУЖИК С ЛОПАТОЙ! Глаза белые, пена на губах…');
+ setTimeout(function(){
+  qLog('💥 Замах… Удар лопатой! В глазах темнеет…');
+  var ov=document.getElementById('cut-ov');
+  ov.classList.add('show');
+  setTimeout(function(){
+   document.getElementById('cut-txt').classList.add('show');
+   setTimeout(function(){
+    document.getElementById('cut-txt').classList.remove('show');
+    setTimeout(function(){ov.classList.remove('show');qWake5();},1200);
+   },2600);
+  },2200);
+ },2200);
+}
+function qWake5(){
+ q.mutated=1;q.doorOpen=0;q.kickCnt=0;q.kz=0;q.e=null;
+ var r=qRoom();
+ r.locked=1;r.hardlock=1;
+ for(var c=q.ch;c<4;c++){
+  var rs=CHAP[c].rooms;
+  for(var i=0;i<rs.length;i++){
+   if(rs[i].z)for(var j=0;j<rs[i].z.length;j++){
+    rs[i].z[j][1]*=5;
+    rs[i].z[j][2]=Math.round(rs[i].z[j][2]*2.5);
+   }
+  }
+ }
+ q.hp=Math.min(q.max,q.hp+40);
+ qLog('Свет бьёт по глазам. Голова раскалывается. Ты очнулся — но мир изменился: твари МУТИРОВАЛИ, стали в пять раз страшнее. Дверь заперта намертво — её теперь нужно выбивать НОГОЙ («🦶 Выбить дверь»).');
+ qUI();qSpawn();
+}
 function qGo(){
  if(q.done)return;
+ if(qBusy)return;
  if(q.e){qLog('Нельзя уйти — '+q.e.n+' на пути!');return;}
  var r=qRoom();
- if(r.locked&&!q.doorOpen){qLog('Вход заперт на засов! Сначала сломай замок — «🔓 Взломать».');return;}
+ if(r.locked&&!q.doorOpen){
+  qLog(r.hardlock?'Дверь заперта намертво! Жми «🦶 Выбить дверь».':'Вход заперт на засов! Сначала сломай замок — «🔓 Взломать».');return;
+ }
  if(r.z&&q.kz<r.z.length){qLog('Не все твари убиты ('+q.kz+'/'+r.z.length+')! Зачисти комнату.');return;}
  if(q.ri<CHAP[q.ch].rooms.length-1){q.ri++;q.kz=0;qSpawn();return;}
  if(q.ch<3){
-   q.ch++;q.ri=0;q.kz=0;q.doorOpen=0;
+   q.ch++;q.ri=0;q.kz=0;q.doorOpen=0;q.kickCnt=0;
    var nw=CHAP[q.ch].w||[];
    for(var i=0;i<nw.length;i++)if(q.wp.indexOf(nw[i])<0)q.wp.push(nw[i]);
    for(var k in q.ammo)q.ammo[k]+=2;
