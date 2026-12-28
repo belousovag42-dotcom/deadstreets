@@ -1,11 +1,12 @@
-# ================= DEAD STREETS BOT (полная сборка для Pydroid3) =================
-import sqlite3, random, time, json, threading, os
+# ================= DEAD STREETS — ЕДИНАЯ СБОРКА: БОТ + ИГРА (Pydroid 3 / ПК) =================
+import sqlite3, random, time, json, threading, os, queue
+import pygame, math, sys
 import telebot
 from telebot import types
 from telebot.types import LabeledPrice, MenuButtonWebApp, WebAppInfo, ReplyKeyboardMarkup
 
 # ---------- 1. НАСТРОЙКИ ----------
-TOKEN = "8602301760:AAGQSuBzqpkLchmZhtE5SKYX9rSZlO0Wya4"   # ← токен вида 1234567890:AAExxxx
+TOKEN = "8602301760:AAGF-9AU95RIVg5vnsInNvlDLOE7LkZbudw"   # ← выпусти новый в @BotFather (/revoke)
 DEV_ID = 7294623977
 MINIAPP_URL = "https://belousovag42-dotcom.github.io/deadstreets/"
 
@@ -257,7 +258,7 @@ RULES = """⛓ ЗАКОНЫ ТЕНИ — УСТАВ АДМИНИСТРАЦИИ D
 5.7. Программист входит в базу только с разрешения главы."""
 
 STAR_RATE = 100          # 1 звезда = 100 монет
-GAME_REWARD_MAX = 1100   # потолок награды за мини-игры (учитывает сложность «ПИЗДА ТЕБЕ»)
+GAME_REWARD_MAX = 1100   # потолок награды за мини-игры
 GAME_COOLDOWN = 120
 DUEL_SHOOT_TIMEOUT = 10
 
@@ -277,6 +278,7 @@ def main_menu(uid):
            types.InlineKeyboardButton("💎 Донаты", callback_data="m:donate"))
     kb.add(types.InlineKeyboardButton("🃏 Мини-игра Дурак", callback_data="m:play_durak"),
            types.InlineKeyboardButton("♟ Мини-игра Шахматы", callback_data="m:play_chess"))
+    kb.add(types.InlineKeyboardButton("🧟 Запустить игру", callback_data="m:launch"))
     kb.add(types.InlineKeyboardButton("📜 Устав", callback_data="m:rules"))
     if admin_lvl(uid) > 0 or uid == DEV_ID:
         kb.add(types.InlineKeyboardButton("🛠 Админ-панель", callback_data="m:panel"))
@@ -297,7 +299,7 @@ def start(m):
         "Ограбление: /rob • Банк: /bank • Магазин: /shop\n"
         "Кейсы: /caseopen • Уровень: /level • Донат: /donate • /star\n"
         "Генератор: /gen • Документ: /doc • Устав: /rules\n"
-        "Все команды: /help • Мини-приложение: /app\n"
+        "Игра: /game • Все команды: /help • Мини-приложение: /app\n"
         "Или жми кнопки ниже:",
         reply_markup=main_menu(m.from_user.id))
 
@@ -309,6 +311,11 @@ def rules_cmd(m):
 def cb_rules(call):
     bot.answer_callback_query(call.id)
     bot.send_message(call.message.chat.id, RULES)
+
+@bot.callback_query_handler(func=lambda c: c.data == "m:launch")
+def cb_launch(call):
+    bot.answer_callback_query(call.id)
+    game_cmd(call.message)
 
 @bot.message_handler(commands=["help"])
 def help_cmd(m):
@@ -325,6 +332,7 @@ def help_cmd(m):
         "🛒 /shop • /buy товар • 🎁 /caseopen\n"
         "💼 /gen [число] — приказ (50–100) • 📄 /doc [число] (100–200)\n"
         "⭐ /level — уровень • 💎 /donate • /star • /dpanel\n"
+        "🎮 /game — запустить выживание на экране устройства\n"
         "📜 /rules — устав • 🌆 /app — мини-приложение\n"
         "📝 /apply — заявка в админы\n"
         "🎓 /promote — экзамен на повышение (админы, до 9 ранга)\n\n"
@@ -1005,14 +1013,13 @@ def caseopen_cmd(m):
         bot.send_message(m.chat.id,
             "🎁 КЕЙС ДЖЕКПОТА! <b>+2000</b> монет! 💎 Город аплодирует.")
 
-# ---------- 10. НАГРАДЫ И ПОКУПКИ ИЗ МИНИ-ПРИЛОЖЕНИЯ ----------
+# ---------- 10. НАГРАДЫ ИЗ МИНИ-ПРИЛОЖЕНИЯ ----------
 @bot.message_handler(content_types=["web_app_data"])
 def handle_web_app_data(message):
     raw = message.web_app_data.data or ""
     user_id = message.from_user.id
     get_user(user_id, message.from_user)
 
-    # --- РАНГИ: открываем счёт на Stars ---
     if raw.startswith("buy:"):
         name = raw[4:].strip()
         if name not in TIERS:
@@ -1031,7 +1038,7 @@ def handle_web_app_data(message):
                 payload=f"tier:{name}:{days}:{kind}",
                 provider_token="",
                 currency="XTR",
-                prices=[LabeledPrice(label=name, amount=price)])  # XTR: сумма в звёздах, без ×100
+                prices=[LabeledPrice(label=name, amount=price)])
         except Exception as e:
             bot.send_message(message.chat.id, f"Не удалось открыть счёт: {e}")
         return
@@ -1044,7 +1051,7 @@ def handle_web_app_data(message):
     DIFF_LABEL = {"easy": "Легко", "normal": "Нормально", "hard": "Сложно",
                   "expert": "Эксперт", "hell": "ПИЗДА ТЕБЕ"}
 
-    if data.get("type") == "durak_win":
+    if data.get("type") in ("durak_win", "chess_win"):
         now = int(time.time())
         u = get_user(user_id)
         if u[16] and (now - u[16]) < GAME_COOLDOWN:
@@ -1058,28 +1065,9 @@ def handle_web_app_data(message):
         db.execute("UPDATE users SET last_game_win=? WHERE id=?", (now, user_id))
         db.commit()
         diff_txt = DIFF_LABEL.get(diff, diff)
+        name_game = "Дурака" if data["type"] == "durak_win" else "шахматы"
         bot.send_message(message.chat.id,
-            f"🃏 Партия в Дурака завершена ({diff_txt})!\n"
-            f"🏆 Награда: <b>+{reward:,}</b> монет • +10 опыта\n"
-            f"💰 Баланс: {get_user(user_id)[3]:,} монет")
-        return
-
-    if data.get("type") == "chess_win":
-        now = int(time.time())
-        u = get_user(user_id)
-        if u[16] and (now - u[16]) < GAME_COOLDOWN:
-            left = GAME_COOLDOWN - (now - u[16])
-            return bot.send_message(message.chat.id,
-                f"⏳ Награда за партию на перезарядке: {left} сек.")
-        reward = min(int(data.get("score", 0)), GAME_REWARD_MAX)
-        diff = data.get("diff", "normal")
-        add_balance(user_id, reward)
-        add_xp(user_id, 10)
-        db.execute("UPDATE users SET last_game_win=? WHERE id=?", (now, user_id))
-        db.commit()
-        diff_txt = DIFF_LABEL.get(diff, diff)
-        bot.send_message(message.chat.id,
-            f"♟ Партия в шахматы завершена ({diff_txt})!\n"
+            f"🎮 Партия ({name_game}, {diff_txt}) завершена!\n"
             f"🏆 Награда: <b>+{reward:,}</b> монет • +10 опыта\n"
             f"💰 Баланс: {get_user(user_id)[3]:,} монет")
         return
@@ -1150,7 +1138,7 @@ def star_cmd(m):
                         f"получи {stars * STAR_RATE} монет!",
             provider_token="",
             currency="XTR",
-            prices=[LabeledPrice(label=f"{stars} ⭐", amount=stars)],  # БЕЗ ×100!
+            prices=[LabeledPrice(label=f"{stars} ⭐", amount=stars)],
             start_parameter="ds_star_topup",
             payload=json.dumps({"kind": "topup", "stars": stars}))
     except Exception as e:
@@ -1217,7 +1205,7 @@ def paid(m):
         pd = json.loads(payload)
         stars = pd["stars"]
     except Exception:
-        stars = sp.total_amount   # для XTR сумма уже в звёздах
+        stars = sp.total_amount
     coins = stars * STAR_RATE
     add_balance(uid, coins)
     bot.send_message(m.chat.id,
@@ -1981,7 +1969,19 @@ def stats_cmd(m):
     bot.send_message(m.chat.id,
         f"📊 Игроков: {n}\n💰 Монет в экономике: {s:,}\n⚠️ Варнов выдано: {w}")
 
-# ---------- 17. ФОНОВЫЙ ОБРАБОТЧИК (всегда последним!) ----------
+# ---------- 16в. ЗАПУСК ИГРЫ С ТЕЛЕФОНА ----------
+GAME_QUEUE = queue.Queue()
+
+@bot.message_handler(commands=["game"])
+def game_cmd(m):
+    get_user(m.from_user.id, m.from_user)
+    bot.send_message(m.chat.id,
+        "🎮 Запускаю DEAD STREETS на экране!\n"
+        "Игра откроется сразу, бот продолжает работать в фоне. "
+        "Очки в конце забега превратятся в монеты.")
+    GAME_QUEUE.put((m.from_user.id, m.chat.id))
+
+# ---------- 17. ФОНОВЫЙ ОБРАБОТЧИК ----------
 @bot.message_handler(func=lambda m: True)
 def all_messages(m):
     row = db.execute("SELECT until FROM mutes WHERE user_id=?", (m.from_user.id,)).fetchone()
@@ -1998,12 +1998,690 @@ def all_messages(m):
     db.execute("UPDATE users SET xp=xp+2 WHERE id=?", (m.from_user.id,))
     db.commit()
 
-# ---------- 18. ЗАПУСК С ПЕРЕЗАПУСКОМ ПРИ ОБРЫВАХ СЕТИ ----------
-if __name__ == "__main__":
-    print("🚀 Запуск DEAD STREETS BOT...")
-    while True:
+# ================= 18. ИГРОВОЙ ДВИЖОК =================
+# ПК: WASD — ходьба, мышь — прицел, ЛКМ/ПРОБЕЛ — выстрел, F — фонарик, R — рестарт
+# Телефон: левая половина — джойстик, правая — тап/удержание (прицел + автоогонь),
+# кнопка фонарика в правом верхнем углу, на экране смерти — тап для рестарта
+pygame.init()
+
+try:
+    scr = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+except pygame.error:
+    scr = pygame.display.set_mode((1280, 720))
+W, H = scr.get_size()
+pygame.display.set_caption("DEAD STREETS")
+clock = pygame.time.Clock()
+FPS = 60
+
+fs = int(min(W, H) / 14)
+f_big = pygame.font.SysFont("arial", fs, bold=True)
+f_mid = pygame.font.SysFont("arial", max(16, fs // 2), bold=True)
+f_sm  = pygame.font.SysFont("arial", max(12, fs // 3))
+
+LEVELS = [
+ ("Тёмная кухня",            1, (30,25,20), (80,62,46),  (5,0,1,0), None),
+ ("Ночная улица",            1, (16,18,28), (48,50,62),  (6,2,1,0), None),
+ ("Больничный коридор",      2, (32,32,34), (72,72,78),  (5,2,2,1), "swoll"),
+ ("Супермаркет",             2, (36,31,26), (84,74,62),  (6,3,2,2), None),
+ ("Подземная парковка",      3, (24,24,27), (62,62,68),  (7,3,2,2), "hunter"),
+ ("Крыша многоэтажки",       3, (14,14,24), (52,52,64),  (6,4,2,2), None),
+ ("Затопленная канализация", 4, (18,26,22), (56,62,52),  (7,4,3,3), "chert"),
+ ("Заброшенный класс",       4, (30,27,21), (72,62,52),  (6,4,3,3), None),
+ ("Подземный бункер",        5, (22,22,24), (60,60,64),  (8,5,3,4), "giant"),
+]
+
+def dist(a, b):
+    return math.hypot(a.x - b.x, a.y - b.y)
+
+def collide_walls(e, walls):
+    for w in walls:
+        cx = min(max(e.x, w.left), w.right)
+        cy = min(max(e.y, w.top), w.bottom)
+        d = math.hypot(e.x - cx, e.y - cy)
+        if d < e.r:
+            if d < 1:
+                e.x += 2; e.y += 2
+            else:
+                e.x += (e.x - cx) / d * (e.r - d)
+                e.y += (e.y - cy) / d * (e.r - d)
+
+def draw_dude(surf, x, y, ang, r, col, limb, big_arm=False, many=False,
+              hunched=False, eyes=None, flash=False):
+    ca, sa = math.cos(ang), math.sin(ang)
+    def P(dx, dy):
+        return (x + dx * ca - dy * sa, y + dx * sa + dy * ca)
+    hx, hy = P(r * 0.9, 0)
+    sx, sy = P(r * 0.2, 0)
+    px, py = P(-r * (0.3 if hunched else 0.5), 0)
+    for side in (-1, 1):
+        kx, ky = P(-r * 0.5, side * r * 0.45)
+        fx, fy = P(-r * 1.4, side * r * 0.7)
+        pygame.draw.line(surf, limb, (sx if hunched else kx, sy if hunched else ky), (fx, fy), 4)
+        pygame.draw.circle(surf, limb, (int(fx), int(fy)), max(3, r // 5))
+    pygame.draw.line(surf, col, (sx, sy), (px, py), max(4, r // 2))
+    ex, ey = P(r * 0.2, -r * 0.6)
+    h2x, h2y = P(r * 1.1, -r * 0.5)
+    pygame.draw.line(surf, limb, (sx, sy), (ex, ey), 3)
+    pygame.draw.line(surf, limb, (ex, ey), (h2x, h2y), 3)
+    pygame.draw.circle(surf, limb, (int(ex), int(ey)), max(3, r // 6))
+    pygame.draw.circle(surf, col, (int(hx), int(hy)), max(4, int(r * 0.55)))
+    if eyes:
+        e1x, e1y = P(r * 1.35, -r * 0.18)
+        e2x, e2y = P(r * 1.35, r * 0.18)
+        pygame.draw.circle(surf, eyes, (int(e1x), int(e1y)), 3)
+        pygame.draw.circle(surf, eyes, (int(e2x), int(e2y)), 3)
+    if big_arm:
+        jx, jy = P(r * 0.3, r * 0.7)
+        ax, ay = P(r * 0.1, r * 1.7)
+        bx, by = P(r * 0.0, r * 2.7)
+        pygame.draw.line(surf, (70, 85, 45), (jx, jy), (ax, ay), int(r * 0.9))
+        pygame.draw.line(surf, (70, 85, 45), (ax, ay), (bx, by), int(r * 0.7))
+        pygame.draw.circle(surf, (70, 85, 45), (int(jx), int(jy)), int(r * 0.6))
+        pygame.draw.circle(surf, (78, 92, 48), (int(ax), int(ay)), int(r * 0.8))
+        pygame.draw.circle(surf, (60, 75, 40), (int(bx), int(by)), int(r * 0.75))
+    if many:
+        for i in range(3):
+            t = i * 0.8 - 0.8
+            exx, eyy = P(r * 0.2 + r * math.cos(t) * 0.8, r * 0.5 + r * math.sin(t) * 0.9)
+            pygame.draw.line(surf, limb, (sx, sy), (exx, eyy), 3)
+            pygame.draw.circle(surf, limb, (int(exx), int(eyy)), max(3, r // 6))
+    if flash:
+        fx, fy = P(r * 1.2, r * 0.4)
+        pygame.draw.circle(surf, (230, 220, 180), (int(fx), int(fy)), 4)
+
+class Player:
+    def __init__(self, x, y):
+        self.x, self.y = x, y
+        self.r = 14
+        self.ang = 0
+        self.hp = 100
+        self.ammo = 60
+        self.battery = 100
+        self.light = True
+        self.cool = 0
+        self.hurt = 0
+        self.kx = self.ky = 0.0
+        self.key = False
+
+    def update(self, keys, walls, mv):
+        dx = (keys[pygame.K_d] or keys[pygame.K_RIGHT]) - (keys[pygame.K_a] or keys[pygame.K_LEFT])
+        dy = (keys[pygame.K_s] or keys[pygame.K_DOWN]) - (keys[pygame.K_w] or keys[pygame.K_UP])
+        if mv is not None:
+            dx, dy = mv
+        sp = 3.0
+        if dx and dy:
+            sp *= 0.707
+        self.x += dx * sp + self.kx
+        self.y += dy * sp + self.ky
+        self.kx *= 0.85; self.ky *= 0.85
+        self.x = min(max(self.r, self.x), W - self.r)
+        self.y = min(max(self.r, self.y), H - self.r)
+        collide_walls(self, walls)
+        if self.light and self.battery > 0:
+            self.battery = max(0, self.battery - 0.05)
+            if self.battery == 0:
+                self.light = False
+        if self.cool > 0: self.cool -= 1
+        if self.hurt > 0: self.hurt -= 1
+
+    def draw(self, surf):
+        draw_dude(surf, self.x, self.y, self.ang, self.r,
+                  (90, 110, 95), (70, 88, 75), flash=self.light)
+
+class Bullet:
+    def __init__(self, x, y, ang):
+        self.x, self.y = x, y
+        self.vx, self.vy = math.cos(ang) * 13, math.sin(ang) * 13
+        self.life = 70
+    def update(self):
+        self.x += self.vx; self.y += self.vy; self.life -= 1
+    def draw(self, surf):
+        pygame.draw.circle(surf, (255, 230, 140), (int(self.x), int(self.y)), 4)
+
+class ArmProj:
+    def __init__(self, x, y, ang):
+        self.x, self.y = x, y
+        self.vx, self.vy = math.cos(ang) * 5, math.sin(ang) * 5
+        self.life = 160
+    def update(self):
+        self.x += self.vx; self.y += self.vy; self.life -= 1
+    def draw(self, surf):
+        a = math.atan2(self.vy, self.vx)
+        draw_dude(surf, self.x, self.y, a, 8, (110, 80, 90), (90, 62, 70))
+
+ENEMY = {
+ "zombie":  dict(hp=3,  sp=0.75, r=14, dmg=10, col=(90,120,80),  limb=(70,95,62)),
+ "runner":  dict(hp=2,  sp=2.3,  r=12, dmg=8,  col=(120,110,70), limb=(95,88,55)),
+ "skrom":   dict(hp=2,  sp=1.6,  r=12, dmg=8,  col=(150,140,130),limb=(120,112,105)),
+ "bloater": dict(hp=8,  sp=0.55, r=22, dmg=14, col=(110,120,70), limb=(85,95,55)),
+ "swoll":   dict(hp=60, sp=1.0,  r=26, dmg=18, col=(140,90,70),  limb=(110,70,55), boss=True),
+ "hunter":  dict(hp=60, sp=1.1,  r=24, dmg=15, col=(120,80,90),  limb=(95,62,70),  boss=True),
+ "chert":   dict(hp=70, sp=1.4,  r=22, dmg=16, col=(150,60,60),  limb=(120,45,45), boss=True),
+ "giant":   dict(hp=130,sp=0.7,  r=34, dmg=20, col=(120,110,80), limb=(95,88,62),  boss=True),
+}
+
+class Enemy:
+    def __init__(self, kind, x, y):
+        self.kind = kind
+        c = ENEMY[kind]
+        self.x, self.y = x, y
+        self.r = c["r"]
+        self.hp = self.maxhp = c["hp"]
+        self.sp = c["sp"]
+        self.ang = 0
+        self.hit = 0
+        self.atk = 0
+        self.t = 0
+        self.state = 0
+        self.dashx = self.dashy = 0.0
+
+    def lit_by(self, pl):
+        if not pl.light or pl.battery <= 0:
+            return False
+        if dist(self, pl) > 320:
+            return False
+        a = math.atan2(self.y - pl.y, self.x - pl.x)
+        diff = abs((a - pl.ang + math.pi) % (2 * math.pi) - math.pi)
+        return diff < math.radians(42)
+
+    def update(self, pl, walls, game):
+        self.t += 1
+        if self.hit > 0: self.hit -= 1
+        if self.atk > 0: self.atk -= 1
+        d = dist(self, pl)
+        self.ang = math.atan2(pl.y - self.y, pl.x - self.x)
+        sp = self.sp
+        if self.kind == "skrom":
+            if self.lit_by(pl):
+                sp = -self.sp * 1.2
+        elif self.kind == "swoll":
+            if self.state == 0:
+                if self.t > 150:
+                    self.state = 1; self.t = 0
+            elif self.state == 1:
+                sp = 0
+                if self.t > 50:
+                    self.state = 2; self.t = 0
+            else:
+                sp = 6
+                if self.t > 30:
+                    self.state = 0; self.t = 0
+        elif self.kind == "chert":
+            if self.state == 0:
+                if self.t > 130:
+                    self.state = 1; self.t = 0
+            elif self.state == 1:
+                sp = 0
+                if self.t > 45:
+                    self.state = 2; self.t = 0
+                    self.dashx, self.dashy = math.cos(self.ang) * 9, math.sin(self.ang) * 9
+            else:
+                self.x += self.dashx; self.y += self.dashy
+                if self.t > 25:
+                    self.state = 0; self.t = 0
+                collide_walls(self, walls)
+                self.touch(pl, game, 16)
+                return
+        elif self.kind == "hunter":
+            if self.t % 110 == 0 and d < 600:
+                game.arms.append(ArmProj(self.x, self.y, self.ang))
+        self.x += math.cos(self.ang) * sp
+        self.y += math.sin(self.ang) * sp
+        collide_walls(self, walls)
+        self.touch(pl, game, self.sp)
+
+    def touch(self, pl, game, speed):
+        if dist(self, pl) < self.r + pl.r and self.atk <= 0:
+            dmg = ENEMY[self.kind]["dmg"]
+            if self.kind == "giant":
+                a = math.atan2(pl.y - self.y, pl.x - self.x)
+                pl.kx, pl.ky = math.cos(a) * 16, math.sin(a) * 16
+                self.atk = 70
+            elif speed > 3:
+                self.atk = 45
+            else:
+                self.atk = 50
+            game.hurt_player(dmg)
+
+    def damage(self, dmg, game):
+        self.hp -= dmg
+        self.hit = 6
+        if self.hp <= 0:
+            game.score += 50 if ENEMY[self.kind].get("boss") else 10
+            if self.kind == "bloater":
+                for _ in range(2):
+                    game.enemies.append(Enemy("runner", self.x + random.uniform(-30, 30),
+                                                        self.y + random.uniform(-30, 30)))
+            return True
+        return False
+
+    def draw(self, surf):
+        c = ENEMY[self.kind]
+        col = (200, 200, 200) if self.hit > 0 else c["col"]
+        eyes = (255, 40, 40) if (self.kind == "chert" and self.state == 1) else None
+        draw_dude(surf, self.x, self.y, self.ang, self.r, col, c["limb"],
+                  big_arm=(self.kind == "giant"), many=(self.kind == "hunter"),
+                  hunched=(self.kind in ("zombie", "runner", "bloater", "giant")),
+                  eyes=eyes)
+
+class Item:
+    def __init__(self, kind, x, y):
+        self.kind = kind
+        self.x, self.y = x, y
+        self.t = random.uniform(0, 6)
+    def update(self): self.t += 0.05
+    def draw(self, surf):
+        bob = math.sin(self.t) * 3
+        x, y = int(self.x), int(self.y + bob)
+        if self.kind == "med":
+            pygame.draw.rect(surf, (200, 60, 60), (x - 10, y - 8, 20, 16), border_radius=3)
+            pygame.draw.rect(surf, (240, 240, 240), (x - 2, y - 5, 4, 10))
+            pygame.draw.rect(surf, (240, 240, 240), (x - 5, y - 2, 10, 4))
+        elif self.kind == "ammo":
+            pygame.draw.rect(surf, (120, 100, 60), (x - 9, y - 6, 18, 12), border_radius=2)
+            pygame.draw.rect(surf, (230, 200, 90), (x - 9, y - 6, 18, 4))
+        elif self.kind == "batt":
+            pygame.draw.rect(surf, (90, 90, 200), (x - 5, y - 9, 10, 18), border_radius=2)
+            pygame.draw.rect(surf, (220, 220, 120), (x - 3, y - 12, 6, 3))
+        else:
+            pygame.draw.circle(surf, (250, 210, 70), (x, y), 6, 3)
+            pygame.draw.rect(surf, (250, 210, 70), (x, y - 2, 14, 4))
+
+def make_walls(seed):
+    rnd = random.Random(100 + seed)
+    walls = []
+    for _ in range(7):
+        for attempt in range(50):
+            if rnd.random() < 0.5:
+                w, h = rnd.randint(80, 220), rnd.randint(26, 40)
+            else:
+                w, h = rnd.randint(26, 40), rnd.randint(80, 200)
+            x, y = rnd.randint(240, max(250, W - 280)), rnd.randint(100, max(110, H - 160))
+            r = pygame.Rect(x, y, w, h)
+            if r.right > W - 160:
+                continue
+            ok = True
+            for o in walls:
+                if r.inflate(60, 60).colliderect(o):
+                    ok = False; break
+            if ok:
+                walls.append(r); break
+    return walls
+
+def free_spot(rnd, walls, px, py, min_d):
+    for _ in range(60):
+        x, y = rnd.randint(200, max(210, W - 120)), rnd.randint(70, max(80, H - 70))
+        r = pygame.Rect(x - 20, y - 20, 40, 40)
+        if any(r.colliderect(w.inflate(30, 30)) for w in walls):
+            continue
+        if math.hypot(x - px, y - py) < min_d:
+            continue
+        return x, y
+    return rnd.randint(300, max(310, W - 150)), rnd.randint(100, max(110, H - 100))
+
+class Game:
+    def __init__(self):
+        self.li = 0
+        self.state = "intro"
+        self.intro_t = 0
+        self.score = 0
+        self.touch_move_id = None
+        self.touch_aim_id = None
+        self.move_origin = (0, 0)
+        self.move_vec = (0, 0)
+        self.aim_pos = None
+        self.fl_btn = pygame.Rect(W - 90, 70, 70, 60)
+        self.load_level(0)
+
+    def load_level(self, i):
+        self.li = i
+        name, ch, floor, wall, counts, boss = LEVELS[i]
+        self.name, self.chapter = name, ch
+        self.floor, self.wallc = floor, wall
+        rnd = random.Random(7 + i)
+        self.walls = make_walls(i)
+        self.player = Player(90, H // 2)
+        self.player.key = False
+        self.bullets, self.arms = [], []
+        self.enemies = []
+        for kind, n in zip(("zombie", "runner", "skrom", "bloater"), counts):
+            for _ in range(n):
+                x, y = free_spot(rnd, self.walls, 90, H // 2, 380)
+                self.enemies.append(Enemy(kind, x, y))
+        self.boss = Enemy(boss, W - 200, H // 2) if boss else None
+        self.boss_spawned = boss is None
+        self.items = []
+        for kind in ("med", "ammo", "batt"):
+            x, y = free_spot(rnd, self.walls, 90, H // 2, 250)
+            self.items.append(Item(kind, x, y))
+        self.key_item = None
+        self.blood = [(rnd.randint(150, max(160, W - 150)), rnd.randint(60, max(70, H - 60)),
+                       rnd.randint(8, 26)) for _ in range(14)]
+        self.door = pygame.Rect(W - 70, H // 2 - 45, 34, 90)
+        self.unlocked = False
+
+    def hurt_player(self, dmg):
+        p = self.player
+        p.hp -= dmg
+        p.hurt = 20
+        if p.hp <= 0:
+            p.hp = 0
+            self.state = "dead"
+
+    def spawn_key(self):
+        rnd = random.Random()
+        x, y = free_spot(rnd, self.walls, 90, H // 2, 200)
+        self.key_item = Item("key", x, y)
+
+    def handle_touch(self):
+        for e in self.events:
+            if e.type in (pygame.FINGERDOWN, pygame.FINGERMOTION, pygame.FINGERUP):
+                x, y = e.x * W, e.y * H
+                if e.type == pygame.FINGERDOWN:
+                    if self.fl_btn.collidepoint(x, y) and self.state == "play":
+                        p = self.player
+                        if p.battery > 0:
+                            p.light = not p.light
+                    elif x < W * 0.45 and self.touch_move_id is None:
+                        self.touch_move_id = e.touch_id
+                        self.move_origin = (x, y)
+                    elif self.touch_aim_id is None:
+                        self.touch_aim_id = e.touch_id
+                        self.aim_pos = (x, y)
+                elif e.type == pygame.FINGERMOTION:
+                    if e.touch_id == self.touch_move_id:
+                        ox, oy = self.move_origin
+                        vx, vy = x - ox, y - oy
+                        d = math.hypot(vx, vy)
+                        if d > 60:
+                            vx, vy = vx / d * 60, vy / d * 60
+                        self.move_vec = (vx / 60, vy / 60)
+                    elif e.touch_id == self.touch_aim_id:
+                        self.aim_pos = (x, y)
+                elif e.type == pygame.FINGERUP:
+                    if e.touch_id == self.touch_move_id:
+                        self.touch_move_id = None
+                        self.move_vec = (0, 0)
+                    elif e.touch_id == self.touch_aim_id:
+                        self.touch_aim_id = None
+                        self.aim_pos = None
+
+    def update(self):
+        p = self.player
+        if self.aim_pos:
+            p.ang = math.atan2(self.aim_pos[1] - p.y, self.aim_pos[0] - p.x)
+        elif pygame.mouse.get_focused() and not self.touch_aim_id:
+            mx, my = pygame.mouse.get_pos()
+            p.ang = math.atan2(my - p.y, mx - p.x)
+        p.update(self.keys_held, self.walls,
+                 self.move_vec if self.touch_move_id is not None else None)
+
+        mouse_shot = any(e.type == pygame.MOUSEBUTTONDOWN and e.button == 1
+                         for e in self.events)
+        shooting = (self.touch_aim_id is not None or self.keys_held[pygame.K_SPACE]
+                    or mouse_shot)
+        if shooting and p.cool <= 0 and p.ammo > 0:
+            p.cool = 11
+            p.ammo -= 1
+            self.bullets.append(Bullet(p.x + math.cos(p.ang) * 18,
+                                       p.y + math.sin(p.ang) * 18, p.ang))
+        if any(e.type == pygame.KEYDOWN and e.key == pygame.K_f for e in self.events):
+            if p.battery > 0:
+                p.light = not p.light
+
+        for b in self.bullets:
+            b.update()
+            for w in self.walls:
+                if w.collidepoint(b.x, b.y):
+                    b.life = 0
+            for e in self.enemies:
+                if b.life > 0 and dist(b, e) < e.r + 6 and e.damage(1, self):
+                    self.enemies.remove(e)
+                    b.life = 0
+            if self.boss and b.life > 0 and dist(b, self.boss) < self.boss.r + 6:
+                if self.boss.damage(1, self):
+                    self.boss = None
+                    self.spawn_key()
+                b.life = 0
+        self.bullets = [b for b in self.bullets if b.life > 0
+                        and 0 < b.x < W and 0 < b.y < H]
+
+        for a in self.arms:
+            a.update()
+            if dist(a, p) < p.r + 8:
+                self.hurt_player(12)
+                a.life = 0
+            for w in self.walls:
+                if w.collidepoint(a.x, a.y):
+                    a.life = 0
+        self.arms = [a for a in self.arms if a.life > 0]
+
+        for e in list(self.enemies):
+            e.update(p, self.walls, self)
+        if self.boss:
+            self.boss.update(p, self.walls, self)
+
+        if not self.enemies and not self.boss_spawned:
+            self.boss_spawned = True
+            self.boss = Enemy(LEVELS[self.li][5], W - 200, H // 2)
+
+        if self.key_item:
+            self.key_item.update()
+            if dist(self.key_item, p) < p.r + 14:
+                self.key_item = None
+                self.unlocked = True
+        for it in self.items:
+            it.update()
+            if dist(it, p) < p.r + 12:
+                if it.kind == "med":  p.hp = min(100, p.hp + 50)
+                if it.kind == "ammo": p.ammo += 20
+                if it.kind == "batt": p.battery = min(100, p.battery + 60)
+                self.items.remove(it)
+        if self.unlocked and self.door.collidepoint(p.x, p.y):
+            if self.li + 1 < len(LEVELS):
+                self.state = "intro"
+                self.intro_t = 0
+                self.load_level(self.li + 1)
+            else:
+                self.state = "win"
+
+    def draw_darkness(self):
+        p = self.player
+        ov = pygame.Surface((W, H), pygame.SRCALPHA)
+        ov.fill((6, 8, 14, 220))
+        if p.light and p.battery > 0:
+            pts = [(p.x, p.y)]
+            for i in range(10):
+                a = p.ang - 0.72 + 1.44 * i / 9
+                pts.append((p.x + math.cos(a) * 330, p.y + math.sin(a) * 330))
+            pygame.draw.polygon(ov, (0, 0, 0, 220), pts, special_flags=pygame.BLEND_RGBA_SUB)
+        pygame.draw.circle(ov, (0, 0, 0, 130), (int(p.x), int(p.y)), 75,
+                           special_flags=pygame.BLEND_RGBA_SUB)
+        scr.blit(ov, (0, 0))
+
+    def draw_hud(self):
+        p = self.player
+        pygame.draw.rect(scr, (30, 30, 30), (16, 14, 204, 22))
+        pygame.draw.rect(scr, (200, 50, 50), (18, 16, int(200 * p.hp / 100), 18))
+        pygame.draw.rect(scr, (30, 30, 30), (16, 40, 204, 14))
+        pygame.draw.rect(scr, (220, 210, 110), (18, 42, int(200 * p.battery / 100), 10))
+        scr.blit(f_sm.render(f"HP {p.hp}   Патроны {p.ammo}   Очки {self.score}",
+                             True, (230, 230, 230)), (16, 58))
+        name_w = f_sm.size(f"ГЛАВА {self.chapter}: {self.name}")[0]
+        scr.blit(f_sm.render(f"ГЛАВА {self.chapter}: {self.name}", True, (200, 200, 200)),
+                 (W // 2 - name_w // 2, 14))
+        col = (230, 220, 150) if (p.light and p.battery > 0) else (120, 120, 120)
+        pygame.draw.rect(scr, (40, 40, 40), self.fl_btn, border_radius=10)
+        pygame.draw.circle(scr, col, (self.fl_btn.centerx, self.fl_btn.centery - 8), 14, 3)
+        pygame.draw.line(scr, col, (self.fl_btn.centerx, self.fl_btn.centery + 2),
+                         (self.fl_btn.centerx, self.fl_btn.centery + 18), 4)
+        if self.touch_move_id is not None:
+            ox, oy = self.move_origin
+            pygame.draw.circle(scr, (255, 255, 255), (int(ox), int(oy)), 60, 2)
+            mx = int(ox + self.move_vec[0] * 60)
+            my = int(oy + self.move_vec[1] * 60)
+            pygame.draw.circle(scr, (255, 255, 255), (mx, my), 20, 3)
+        if self.unlocked:
+            t = "Дверь открыта — иди к зелёной двери!"
+            tw = f_sm.size(t)[0]
+            scr.blit(f_sm.render(t, True, (120, 230, 120)), (W // 2 - tw // 2, 36))
+        boss = self.boss
+        if boss:
+            pygame.draw.rect(scr, (40, 40, 40), (W // 2 - 200, H - 34, 400, 18))
+            pygame.draw.rect(scr, (190, 40, 40),
+                             (W // 2 - 198, H - 32, int(396 * boss.hp / boss.maxhp), 14))
+
+    def draw(self):
+        p = self.player
+        scr.fill(self.floor)
+        for x, y, r in self.blood:
+            pygame.draw.circle(scr, (70 + self.floor[0] // 2, 20, 20), (x, y), r)
+        for w in self.walls:
+            pygame.draw.rect(scr, self.wallc, w)
+            pygame.draw.rect(scr, tuple(min(255, c + 25) for c in self.wallc), w, 3)
+        dc = (80, 200, 80) if self.unlocked else (40, 90, 40)
+        pygame.draw.rect(scr, dc, self.door)
+        pygame.draw.rect(scr, (20, 40, 20), self.door, 4)
+        for it in self.items: it.draw(scr)
+        if self.key_item: self.key_item.draw(scr)
+        for e in self.enemies: e.draw(scr)
+        if self.boss: self.boss.draw(scr)
+        for b in self.bullets: b.draw(scr)
+        for a in self.arms: a.draw(scr)
+        p.draw(scr)
+        self.draw_darkness()
+        self.draw_hud()
+        if p.hurt > 0:
+            pygame.draw.rect(scr, (120, 0, 0),
+                             (0, 0, W, H), special_flags=pygame.BLEND_RGB_MULT)
+            scr.fill((60, 0, 0), special_flags=pygame.BLEND_RGB_ADD)
+
+    def overlay(self, alpha=(0, 0, 0, 160)):
+        s = pygame.Surface((W, H), pygame.SRCALPHA)
+        s.fill(alpha)
+        scr.blit(s, (0, 0))
+
+    def run(self, on_result=None):
+        while True:
+            self.events = pygame.event.get()
+            quit_req = any(e.type == pygame.QUIT or
+                           (e.type == pygame.KEYDOWN and e.key == pygame.K_ESCAPE)
+                           for e in self.events)
+            if quit_req:
+                if on_result:
+                    on_result(self.score, self.chapter)
+                return   # выходим в лаунчер, бот продолжает работать
+            self.handle_touch()
+            self.keys_held = pygame.key.get_pressed()
+            if self.state == "intro":
+                self.intro_t += 1
+                self.draw()
+                self.overlay()
+                t1 = f"ГЛАВА {self.chapter}"
+                scr.blit(f_big.render(t1, True, (220, 60, 50)),
+                         (W // 2 - f_big.size(t1)[0] // 2, H // 2 - 70))
+                scr.blit(f_mid.render(self.name, True, (230, 230, 230)),
+                         (W // 2 - f_mid.size(self.name)[0] // 2, H // 2 + 5))
+                if self.intro_t > 110:
+                    self.state = "play"
+            elif self.state == "play":
+                self.update()
+                self.draw()
+            elif self.state == "dead":
+                self.draw()
+                self.overlay((40, 0, 0, 150))
+                t1 = "ВЫ ПОГИБЛИ"
+                scr.blit(f_big.render(t1, True, (230, 60, 50)),
+                         (W // 2 - f_big.size(t1)[0] // 2, H // 2 - 60))
+                t2 = "Тапни или нажми R"
+                scr.blit(f_mid.render(t2, True, (230, 230, 230)),
+                         (W // 2 - f_mid.size(t2)[0] // 2, H // 2 + 10))
+                if any(e.type == pygame.KEYDOWN and e.key == pygame.K_r for e in self.events) \
+                   or any(e.type in (pygame.FINGERDOWN, pygame.MOUSEBUTTONDOWN) for e in self.events):
+                    self.touch_move_id = self.touch_aim_id = None
+                    self.move_vec = (0, 0); self.aim_pos = None
+                    self.load_level(self.li)
+                    self.state = "play"
+            elif self.state == "win":
+                scr.fill((10, 12, 10))
+                t1 = "ВЫ ВЫЖИЛИ!"
+                scr.blit(f_big.render(t1, True, (120, 230, 120)),
+                         (W // 2 - f_big.size(t1)[0] // 2, H // 2 - 60))
+                t2 = f"Очки: {self.score}"
+                scr.blit(f_mid.render(t2, True, (230, 230, 230)),
+                         (W // 2 - f_mid.size(t2)[0] // 2, H // 2 + 10))
+                if any(e.type in (pygame.FINGERDOWN, pygame.KEYDOWN, pygame.MOUSEBUTTONDOWN)
+                       for e in self.events):
+                    self.score = 0
+                    self.load_level(0)
+                    self.state = "intro"
+            pygame.display.flip()
+            clock.tick(FPS)
+
+# ================= 19. ЛАУНЧЕР И СТАРТ =================
+exit_btn = pygame.Rect(W - 220, H - 100, 200, 60)
+
+def award(uid, chat_id):
+    def on_result(score, chapter):
+        coins = min(score, 1500)
+        add_balance(uid, coins)
+        add_xp(uid, coins // 10)
         try:
-            bot.infinity_polling(timeout=90, long_polling_timeout=90)
-        except Exception as e:
-            print("🔁 Соединение потеряно, перезапуск через 5 сек:", e)
-            time.sleep(5)
+            bot.send_message(chat_id,
+                f"🎮 <b>DEAD STREETS</b> — забег завершён!\n"
+                f"🏙 Дошёл до главы {chapter}\n"
+                f"🏆 Награда: <b>+{coins:,}</b> монет • +{coins // 10} опыта\n"
+                f"💰 Баланс: {get_user(uid)[3]:,} монет")
+        except Exception:
+            pass
+    return on_result
+
+def draw_launcher():
+    scr.fill((12, 12, 16))
+    t = "DEAD STREETS"
+    scr.blit(f_big.render(t, True, (220, 60, 50)),
+             (W // 2 - f_big.size(t)[0] // 2, H // 2 - 130))
+    t2 = "Бот работает в фоне"
+    scr.blit(f_mid.render(t2, True, (230, 230, 230)),
+             (W // 2 - f_mid.size(t2)[0] // 2, H // 2 - 30))
+    t3 = "Напиши боту /game в Telegram"
+    scr.blit(f_sm.render(t3, True, (200, 200, 200)),
+             (W // 2 - f_sm.size(t3)[0] // 2, H // 2 + 20))
+    q = GAME_QUEUE.qsize()
+    if q:
+        t4 = f"В очереди на игру: {q}"
+        scr.blit(f_sm.render(t4, True, (120, 230, 120)),
+                 (W // 2 - f_sm.size(t4)[0] // 2, H // 2 + 60))
+    pygame.draw.rect(scr, (60, 40, 40), exit_btn, border_radius=10)
+    t5 = "Выйти"
+    scr.blit(f_sm.render(t5, True, (230, 230, 230)),
+             (exit_btn.centerx - f_sm.size(t5)[0] // 2,
+              exit_btn.centery - f_sm.size(t5)[1] // 2))
+
+def main_launcher():
+    running = True
+    while running:
+        for e in pygame.event.get():
+            if e.type == pygame.QUIT:
+                running = False
+            elif e.type == pygame.MOUSEBUTTONDOWN and exit_btn.collidepoint(e.pos):
+                running = False
+            elif e.type == pygame.FINGERDOWN and exit_btn.collidepoint(e.x * W, e.y * H):
+                running = False
+        draw_launcher()
+        pygame.display.flip()
+        clock.tick(30)
+        if not GAME_QUEUE.empty():
+            uid, chat_id = GAME_QUEUE.get()
+            g = Game()
+            g.run(on_result=award(uid, chat_id))
+    pygame.quit()
+
+# ---------- 20. ТОЧКА ВХОДА ----------
+if __name__ == "__main__":
+    print("🚀 Запуск DEAD STREETS: бот в фоне + игра на экране")
+    threading.Thread(
+        target=bot.infinity_polling,
+        kwargs={"timeout": 90, "long_polling_timeout": 90},
+        daemon=True).start()
+    main_launcher()
