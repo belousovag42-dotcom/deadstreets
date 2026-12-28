@@ -3,29 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>DEAD STREETS</title>
+<title>DEAD STREETS — Морозный город</title>
 <style>
-:root{--bg:#0d0f12;--panel:#161a20;--panel2:#1e242c;--accent:#c23b32;--accent2:#4fae5a;--text:#e8e6e0;--dim:#9aa0a8;--gold:#ffc94d;}
+:root{--bg:#0a0e16;--panel:#141b26;--panel2:#1d2634;--accent:#3f8fc4;--accent2:#3fae6a;--text:#e8f0f6;--dim:#8fa3b8;--gold:#ffc94d;--snow:#dff2ff;}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;}
 html,body{margin:0;padding:0;min-height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Roboto,Arial,sans-serif;}
-#app{max-width:540px;margin:0 auto;display:flex;flex-direction:column;min-height:100vh;}
-header{padding:14px 16px 6px;text-align:center;}
-header h1{margin:0;font-size:25px;letter-spacing:2px;color:var(--accent);text-shadow:0 0 12px rgba(194,59,50,.4);}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden;}
+#snow span{position:absolute;top:-5%;color:var(--snow);opacity:.7;animation:fall linear infinite;}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg);}}
+#app{max-width:540px;margin:0 auto;display:flex;flex-direction:column;min-height:100vh;position:relative;z-index:2;}
+header{padding:12px 16px 4px;text-align:center;}
+.garland{font-size:15px;letter-spacing:4px;}
+header h1{margin:2px 0 0;font-size:25px;letter-spacing:2px;color:#7ec8f0;text-shadow:0 0 14px rgba(126,200,240,.5);}
+header h1 .xmas{color:#e0554d;}
 header p{margin:2px 0 0;font-size:12px;color:var(--dim);}
 nav{display:flex;gap:5px;padding:8px;overflow-x:auto;flex-shrink:0;}
 nav button{flex:1 0 auto;padding:9px 11px;border:none;border-radius:10px;background:var(--panel2);color:var(--text);font-size:13px;font-weight:600;}
 nav button.active{background:var(--accent);color:#fff;}
 main{flex:1;padding:10px;overflow-y:auto;}
-.card{background:var(--panel);border:1px solid #2a313a;border-radius:14px;padding:13px;margin-bottom:12px;}
+.card{background:var(--panel);border:1px solid #26364a;border-radius:14px;padding:13px;margin-bottom:12px;}
 .card h2{margin:0 0 8px;font-size:17px;}
 .card p{margin:4px 0;font-size:14px;line-height:1.45;color:var(--dim);}
 .btn{display:block;width:100%;padding:12px;margin:7px 0;border:none;border-radius:10px;background:var(--accent2);color:#fff;font-size:15px;font-weight:700;}
-.btn.red{background:var(--accent);}.btn.gray{background:var(--panel2);color:var(--text);}.btn.gold{background:#a8842c;}
+.btn.red{background:#b0453c;}.btn.gray{background:var(--panel2);color:var(--text);}.btn.gold{background:#a8842c;}
 .btn:disabled{opacity:.4;}
 .row{display:flex;gap:7px;}.row>*{flex:1;}
 .stat{display:inline-block;background:var(--panel2);border-radius:8px;padding:4px 10px;margin:2px 4px 2px 0;font-size:13px;}
 .stat b{color:var(--gold);}
-.log{background:#0a0c0f;border:1px solid #2a313a;border-radius:10px;padding:9px;height:140px;overflow-y:auto;font-size:13px;margin:9px 0;}
+.log{background:#080c12;border:1px solid #26364a;border-radius:10px;padding:9px;height:140px;overflow-y:auto;font-size:13px;margin:9px 0;}
 .log div{padding:2px 0;color:var(--dim);}.log b{color:var(--text);}
 .tiers{display:flex;flex-direction:column;gap:6px;}
 .tiers button{padding:11px;border:none;border-radius:10px;background:var(--panel2);color:var(--text);font-size:14px;text-align:left;display:flex;justify-content:space-between;}
@@ -34,33 +39,59 @@ main{flex:1;padding:10px;overflow-y:auto;}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .15s;}
 #chessGrid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;max-width:380px;margin:8px auto;}
 #chessGrid div{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:24px;border-radius:4px;cursor:pointer;}
-.dark{background:#3a4148;}.light{background:#59636d;}
+.dark{background:#33404f;}.light{background:#4d5d70;}
 .sel{outline:3px solid var(--gold);}
 .hand{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;}
-.hand button,.tcard{padding:8px 9px;border-radius:8px;border:1px solid #3a4148;background:var(--panel2);color:#fff;font-size:15px;font-weight:700;min-width:44px;}
+.hand button,.tcard{padding:8px 9px;border-radius:8px;border:1px solid #3a4a5e;background:var(--panel2);color:#fff;font-size:15px;font-weight:700;min-width:44px;}
 .tcard.def{border-color:var(--accent2);}
+/* 2д-сцена */
+.scene{background:#06090f;border:1px solid #26364a;border-radius:12px;overflow:hidden;margin-bottom:10px;}
+.scene svg{display:block;width:100%;height:auto;}
+.storyTxt{font-size:15px;line-height:1.55;color:var(--text);margin:10px 0;}
+.storyTxt i{color:var(--dim);}
+.joint{fill:#0b0e14;stroke:#e8f0f6;stroke-width:2;}
 footer{padding:9px;text-align:center;font-size:11px;color:var(--dim);}
+footer .nk{color:#7ec8f0;}
 </style>
 </head>
 <body>
 <div id="flash"></div>
+<div id="snow"></div>
 <div id="app">
-<header><h1>DEAD STREETS</h1><p>Мини-приложение города мёртвых</p></header>
+<header>
+<div class="garland">🔵🟡🔴🟢🔵🟡🔴🟢🔵🟡🔴🟢</div>
+<h1>DEAD <span class="xmas">❄ STREETS</span></h1>
+<p>Морозный город мёртвых • Новогодняя ночь</p>
+</header>
 <nav id="tabs">
-<button data-t="menu" class="active">🏠 Меню</button><button data-t="fight">⚔️ Бой</button>
-<button data-t="quest">📖 Квест</button><button data-t="durak">🃏 Дурак</button>
-<button data-t="chess">♟ Шахматы</button><button data-t="shop">💎 Магазин</button>
+<button data-t="menu" class="active">🏠 Меню</button><button data-t="story">📜 Сюжет</button>
+<button data-t="fight">⚔️ Бой</button><button data-t="quest">🎄 Ёлка</button>
+<button data-t="durak">🃏 Дурак</button><button data-t="chess">♟ Шахматы</button>
+<button data-t="shop">💎 Магазин</button>
 </nav>
 <main>
 <section id="t-menu">
 <div class="card"><h2>🌆 Твоё дело</h2><p id="tgState">Подключение к Telegram…</p>
 <p id="heroStat"></p><div id="achBox"></div></div>
 <div class="card"><h2>⚡ Быстрый старт</h2>
+<button class="btn" onclick="go('story')">📜 Продолжить сюжет</button>
 <button class="btn" onclick="go('fight')">⚔️ Бой с тварью</button>
 <button class="btn" onclick="go('durak')">🃏 Дурак против бота</button>
 <button class="btn" onclick="go('chess')">♟ Шахматы против бота</button>
-<button class="btn" onclick="go('quest')">📖 Квест «Пасхалки»</button>
+<button class="btn" onclick="go('quest')">🎄 Квест «Ёлка на площади»</button>
 <button class="btn gray" onclick="go('shop')">💎 Ранги и донаты</button></div>
+<div class="card"><h2>🎁 Новогодняя ночь</h2>
+<p>Город замело перед Новым годом. До полуночи — время зажечь ёлку на площади.
+В эмблеме двора светится окно: там ждут разбитую гирлянду и тех, кто ещё дышит.</p></div>
+</section>
+
+<section id="t-story" class="hidden">
+<div class="card"><h2>📜 Сюжет: «Морозная ночь»</h2>
+<div class="scene" id="sceneBox"></div>
+<div id="storyTxt" class="storyTxt"></div>
+<button class="btn" id="storyNext">Дальше ▶</button>
+<button class="btn gray" id="storyReplay" onclick="S.story=0;save();startStory()">⟲ Смотреть с начала</button>
+</div>
 </section>
 
 <section id="t-fight" class="hidden">
@@ -72,15 +103,16 @@ footer{padding:9px;text-align:center;font-size:11px;color:var(--dim);}
 <button class="btn gray" onclick="setDiff(1)">Нормально</button>
 <button class="btn gray" onclick="setDiff(2)">Кошмар</button></div>
 <div id="fightStat" class="stat">Выбери тварь</div>
+<div class="scene"><svg viewBox="0 0 320 120" id="fightScene"></svg></div>
 <div class="log" id="fightLog"></div>
 <button class="btn red" id="fHit">🗡 Бить</button>
 <div class="row">
 <button class="btn" id="fHeal">🩹 Лечить (<span id="fPots">0</span>)</button>
 <button class="btn gray" id="fBlock">🛡 Блок</button></div>
 <div class="row">
-<button class="btn gray" onclick="startFight('Зомби')">Зомби</button>
-<button class="btn gray" onclick="startFight('Бегун')">Бегун</button>
-<button class="btn gray" onclick="startFight('Скромник')">Скромник</button></div>
+<button class="btn gray" onclick="startFight('Мёрзлый зомби')">Мёрзлый зомби</button>
+<button class="btn gray" onclick="startFight('Снежный бегун')">Снежный бегун</button>
+<button class="btn gray" onclick="startFight('Ледяной скромник')">Ледяной скромник</button></div>
 </div>
 <div class="card"><h2>🔧 Арсенал</h2>
 <p>Золото капает с побед в бою. Меч: ур. <b id="swLvl"></b> • Броня: ур. <b id="arLvl"></b> • Аптечки: <b id="poCnt"></b></p>
@@ -90,8 +122,10 @@ footer{padding:9px;text-align:center;font-size:11px;color:var(--dim);}
 </section>
 
 <section id="t-quest" class="hidden">
-<div class="card"><h2>📖 Портал мёртвых</h2>
-<p>Три стражи подряд. После каждого боя — загадка: верный ответ открывает пасхалку.</p>
+<div class="card"><h2>🎄 Ёлка на площади</h2>
+<p>Три стражи между тобой и погасшей ёлкой. После каждого боя — загадка: верный ответ
+зажигает игрушку. Собери 5 из 5 — и ёлка вспыхнет на весь город.</p>
+<div class="scene"><svg viewBox="0 0 320 130" id="treeScene"></svg></div>
 <div id="questStat" class="stat">Квест не начат</div>
 <div class="log" id="questLog"></div>
 <button class="btn" id="qNext">Начать квест</button></div>
@@ -135,7 +169,7 @@ footer{padding:9px;text-align:center;font-size:11px;color:var(--dim);}
 <button class="btn" onclick="sendToBot('buy:stars5')">⭐ Пополнить (5 звёзд)</button></div>
 </section>
 </main>
-<footer>DEAD STREETS © 2026 • Ты в городе мёртвых</footer>
+<footer>DEAD STREETS © 2026 • <span class="nk">С Новым годом, город мёртвых ❄</span></footer>
 </div>
 
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -152,18 +186,27 @@ function sendToBot(data){
 }
 const buyTier = n => sendToBot('buy:'+n);
 
+// ---------- СНЕГ ----------
+(function(){ const s=document.getElementById('snow');
+  for(let i=0;i<28;i++){ const f=document.createElement('span');
+    f.textContent='❄'; f.style.left=Math.random()*100+'%';
+    f.style.fontSize=(8+Math.random()*14)+'px';
+    f.style.animationDuration=(6+Math.random()*9)+'s';
+    f.style.animationDelay=(-Math.random()*10)+'s';
+    s.appendChild(f); } })();
+
 // ---------- СОХРАНЕНИЕ ----------
 const KEY='ds_save_v2';
 let S = JSON.parse(localStorage.getItem(KEY)||'null') ||
-  {gold:100, sword:0, armor:0, pots:2, wins:0, ach:[]};
+  {gold:100, sword:0, armor:0, pots:2, wins:0, ach:[], story:0, tree:0};
 function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
 function heroInfo(){
   document.getElementById('heroStat').innerHTML =
-    '💰 Золото: <b>'+S.gold+'</b> • 🗡 Меч: ур. '+S.sword+' • 🛡 Броня: ур. '+S.armor+' • 🩹 Аптечки: '+S.pots+' • Побед: '+S.wins;
+    '💰 Золото: <b>'+S.gold+'</b> • 🗡 Меч: ур. '+S.sword+' • 🛡 Броня: ур. '+S.armor+' • 🩹 Аптечки: '+S.pots+' • Побед: '+S.wins+' • 🎄 Игрушек: '+S.tree+'/5';
   document.getElementById('achBox').innerHTML = '🏅 Достижения: ' +
     (S.ach.length ? S.ach.join(' ') : 'пока пусто');
 }
-const ACH = {'first_blood':'🩸','slayer3':'⚔️','durak':'🃏','chess':'♟','quest':'🌌','rich':'💰'};
+const ACH = {'first_blood':'🩸','slayer3':'⚔️','durak':'🃏','chess':'♟','quest':'🎄','rich':'💰','ny':'🥂'};
 function giveAch(k){ if(!S.ach.includes(ACH[k])){ S.ach.push(ACH[k]); save(); heroInfo(); } }
 const TIERS={'Бета':7,'Дельта':13,'Усмиритель':20,'Альфа':26,'Глава Альфа':33,'Менеджер':40,'Прототип':46,'Спонсор бета':53,'Спонсор':60,'Альфа спонсор':66,'Омега':80};
 function renderTiers(){ const b=document.getElementById('tierList'); b.innerHTML='';
@@ -171,29 +214,168 @@ function renderTiers(){ const b=document.getElementById('tierList'); b.innerHTML
     e.innerHTML='<b>'+n+'</b><span>'+v+' ⭐</span>'; e.onclick=()=>buyTier(n); b.appendChild(e);} }
 function go(t){
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',b.dataset.t===t));
-  ['menu','fight','quest','durak','chess','shop'].forEach(s=>
+  ['menu','story','fight','quest','durak','chess','shop'].forEach(s=>
     document.getElementById('t-'+s).classList.toggle('hidden',s!==t));
   if(t==='shop') renderTiers();
+  if(t==='story' && !S.story) startStory();
   heroInfo();
 }
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.t));
 heroInfo();
 
+// ---------- 2Д-ПЕРСОНАЖИ (стиль «круглые суставы») ----------
+// Герой и твари рисуются линиями + кружки-суставы, как на твоих рисунках.
+function drawDude2D(svg, x, y, s, bodyCol, limbCol, hunched, scarf){
+  const NS='http://www.w3.org/2000/svg';
+  const J=(cx,cy,r,cls)=>{ const c=document.createElementNS(NS,'circle');
+    c.setAttribute('cx',cx); c.setAttribute('cy',cy); c.setAttribute('r',r);
+    c.setAttribute('class',cls||'joint'); svg.appendChild(c); return c; };
+  const L=(x1,y1,x2,y2,col,w)=>{ const l=document.createElementNS(NS,'line');
+    l.setAttribute('x1',x1); l.setAttribute('y1',y1); l.setAttribute('x2',x2); l.setAttribute('y2',y2);
+    l.setAttribute('stroke',col); l.setAttribute('stroke-width',w); l.setAttribute('stroke-linecap','round');
+    svg.appendChild(l); };
+  const hx=x, hy=y-s*1.9;              // голова выше корпуса
+  const shx=x, shy=y-s*1.1;            // шея-плечи
+  const px=x, py=y-s*0.15;             // таз
+  // наклон для горбатых тварей
+  const lean=hunched? s*0.45:0;
+  // ноги
+  L(shx? x - s*0.15 : x, py, x - s*0.55, y, limbCol, s*0.3);
+  L(x + s*0.15, py, x + s*0.55, y, limbCol, s*0.3);
+  J(x - s*0.55, y, s*0.22); J(x + s*0.55, y, s*0.22);
+  // корпус
+  L(shx, shy, px, py, bodyCol, s*0.5);
+  // руки
+  L(x - s*0.1, shy, x - s*0.9, shy + s*0.8, limbCol, s*0.28);
+  L(x + s*0.1, shy, x + s*0.9, shy + s*0.6, limbCol, s*0.28);
+  J(x - s*0.9, shy + s*0.8, s*0.2); J(x + s*0.9, shy + s*0.6, s*0.2);
+  // голова
+  const h=document.createElementNS(NS,'circle');
+  h.setAttribute('cx',hx+lean); h.setAttribute('cy',hy); h.setAttribute('r',s*0.55);
+  h.setAttribute('fill',bodyCol); svg.appendChild(h);
+  // глаза
+  const e1=document.createElementNS(NS,'circle');
+  e1.setAttribute('cx',hx+lean+s*0.2); e1.setAttribute('cy',hy-s*0.1); e1.setAttribute('r',s*0.09);
+  e1.setAttribute('fill','#ffd9a0'); svg.appendChild(e1);
+  const e2=e1.cloneNode(); e2.setAttribute('cx',hx+lean+s*0.45); svg.appendChild(e2);
+  // шарф / шапка
+  if(scarf){ const r=document.createElementNS(NS,'rect');
+    r.setAttribute('x',hx-s*0.5); r.setAttribute('y',hy+s*0.35); r.setAttribute('width',s*1.05);
+    r.setAttribute('height',s*0.28); r.setAttribute('rx',s*0.14); r.setAttribute('fill',scarf);
+    svg.appendChild(r); }
+}
+function drawTree2D(svg, cx, cy, s, lit, lights){
+  const NS='http://www.w3.org/2000/svg';
+  const tri=(y1,w1,y2)=>{ const p=document.createElementNS(NS,'polygon');
+    p.setAttribute('points',cx+','+y1+' '+(cx-w1)+','+y2+' '+(cx+w1)+','+y2);
+    p.setAttribute('fill','#1c3a26'); svg.appendChild(p); };
+  tri(cy-s*2.6, s*0.55, cy-s*1.4); tri(cy-s*2.0, s*0.9, cy-s*0.7); tri(cy-s*1.5, s*1.25, cy);
+  const tr=document.createElementNS(NS,'rect');
+  tr.setAttribute('x',cx-s*0.22); tr.setAttribute('y',cy); tr.setAttribute('width',s*0.44);
+  tr.setAttribute('height',s*0.6); tr.setAttribute('fill','#4a3320'); svg.appendChild(tr);
+  // звезда
+  const st=document.createElementNS(NS,'text');
+  st.setAttribute('x',cx-s*0.5); st.setAttribute('y',cy-s*2.7); st.setAttribute('font-size',s*1.0);
+  st.textContent=lit?'★':'☆'; st.setAttribute('fill',lit?'#ffe27a':'#3a4a5e'); svg.appendChild(st);
+  // игрушки: зажигаются по мере сбора
+  const spots=[[cx-s*0.7,cy-s*1.0],[cx+s*0.7,cy-s*1.1],[cx-s*0.35,cy-s*1.9],
+               [cx+s*0.4,cy-s*2.2],[cx,cy-s*1.5]];
+  spots.forEach((p,i)=>{ const c=document.createElementNS(NS,'circle');
+    c.setAttribute('cx',p[0]); c.setAttribute('cy',p[1]); c.setAttribute('r',s*0.18);
+    c.setAttribute('fill', i<lights? '#ff6b5e':'#28323e');
+    if(i<lights){ c.setAttribute('stroke','#ffe27a'); c.setAttribute('stroke-width',s*0.06);}
+    svg.appendChild(c); });
+}
+function sceneBG(svg, moon){
+  const NS='http://www.w3.org/2000/svg';
+  const r=document.createElementNS(NS,'rect');
+  r.setAttribute('width','320'); r.setAttribute('height','130'); r.setAttribute('fill','#0a1220');
+  svg.appendChild(r);
+  if(moon){ const m=document.createElementNS(NS,'circle');
+    m.setAttribute('cx',272); m.setAttribute('cy',26); m.setAttribute('r',12);
+    m.setAttribute('fill','#e8f0ff'); svg.appendChild(m);
+    const g=document.createElementNS(NS,'circle');
+    g.setAttribute('cx',266); g.setAttribute('cy',22); g.setAttribute('r',3); g.setAttribute('fill','#0a1220');
+    svg.appendChild(g); }
+  // земля со снегом
+  const gr=document.createElementNS(NS,'rect');
+  gr.setAttribute('y','104'); gr.setAttribute('width','320'); gr.setAttribute('height','26');
+  gr.setAttribute('fill','#c8dcf0'); svg.appendChild(gr);
+  const gr2=document.createElementNS(NS,'rect');
+  gr2.setAttribute('y','104'); gr2.setAttribute('width','320'); gr2.setAttribute('height','5');
+  gr2.setAttribute('fill','#eaf4ff'); svg.appendChild(gr2);
+}
+function clearScene(id){ const s=document.getElementById(id); s.innerHTML=''; return s; }
+
+// ---------- СЮЖЕТНЫЕ СЦЕНЫ ----------
+const SCENES=[
+ {art:()=>{ const s=clearScene('sceneBox'); sceneBG(s,true);
+   drawDude2D(s, 90, 100, 16, '#3f8fc4', '#2e6c94', false, '#e0554d');
+   // фонарь
+   const NS='http://www.w3.org/2000/svg';
+   const p=document.createElementNS(NS,'line'); p.setAttribute('x1',210);p.setAttribute('y1',104);
+   p.setAttribute('x2',210);p.setAttribute('y2',52);p.setAttribute('stroke','#3a4a5e');
+   p.setAttribute('stroke-width',4); s.appendChild(p);
+   const l=document.createElementNS(NS,'circle'); l.setAttribute('cx',210);l.setAttribute('cy',48);
+   l.setAttribute('r',7); l.setAttribute('fill','#ffe27a'); s.appendChild(l);
+   return 'Полночь 31 декабря. Город замело по колено. Ты — последний, кто ходит по этим улицам на своих двоих. <i>В кармане — фонарик, за спиной — тишина.</i>'; }},
+ {art:()=>{ const s=clearScene('sceneBox'); sceneBG(s,false);
+   drawTree2D(s, 160, 104, 26, false, 0);
+   return 'На площади стоит главная ёлка города. Раньше она собирала целый квартал. Теперь она погасла, и вместе с ней погасло всё, что держало тьму по углам. <i>Пока ёлка не горит — твари приходят на огонь цивилизации, как мотыльки.</i>'; }},
+ {art:()=>{ const s=clearScene('sceneBox'); sceneBG(s,true);
+   drawDude2D(s, 70, 102, 15, '#8fae7e', '#6c8a5e', true);
+   drawDude2D(s, 250, 102, 15, '#8fae7e', '#6c8a5e', true);
+   return 'В новогоднюю ночь они вышли к окнам. Мёрзлые зомби бродят у подъездов, снежные бегуны догоняют тех, кто бежит, а ледяные скромники пятятся от света — им не нравится твой фонарик. <i>У каждого из них когда-то был дом. Теперь у них — мороз.</i>'; }},
+ {art:()=>{ const s=clearScene('sceneBox'); sceneBG(s,false);
+   drawTree2D(s, 160, 104, 26, true, 2);
+   drawDude2D(s, 60, 100, 15, '#3f8fc4', '#2e6c94', false, '#e0554d');
+   return 'Старик из двора с горящим окном шепнул: «Зажги ёлку — верни людям Новый год». Пять игрушек на её ветвях погасли и рассыпались по городу вместе со стражами. Собери их — и полночь снова станет праздником. <i>Тьма не любит украшенных ёлок.</i>'; }}
+];
+let sceneI=0;
+function startStory(){
+  sceneI = S.story || 0;
+  if(sceneI>=SCENES.length) sceneI=0;
+  go('story'); renderScene();
+}
+function renderScene(){
+  const sc=SCENES[sceneI];
+  document.getElementById('storyTxt').innerHTML=sc.art();
+  document.getElementById('storyTxt').innerHTML+=
+    '<br><i>Сцена '+(sceneI+1)+' из '+SCENES.length+'</i>';
+  document.getElementById('storyNext').textContent =
+    sceneI===SCENES.length-1 ? '🎄 К ёлке на площади!' : 'Дальше ▶';
+}
+document.getElementById('storyNext').onclick=()=>{
+  sceneI++;
+  if(sceneI>=SCENES.length){ S.story=SCENES.length; save();
+    giveAch('ny'); go('quest'); return; }
+  S.story=sceneI; save(); renderScene();
+};
+
 // ---------- БОЙ ----------
-const MONSTERS={'Зомби':{hp:30,dmg:[5,10],reward:120},'Бегун':{hp:20,dmg:[4,12],reward:200},'Скромник':{hp:25,dmg:[6,14],reward:280}};
+const MONSTERS={'Мёрзлый зомби':{hp:30,dmg:[5,10],reward:120},'Снежный бегун':{hp:20,dmg:[4,12],reward:200},'Ледяной скромник':{hp:25,dmg:[6,14],reward:280}};
 const DIFFS=['Легко','Нормально','Кошмар'];
 let fDiff=1, F=null;
 function setDiff(i){ fDiff=i; document.getElementById('fDiff').textContent=DIFFS[i]; }
 function flog(m){ const l=document.getElementById('fightLog'); l.innerHTML+='<div>'+m+'</div>'; l.scrollTop=l.scrollHeight; }
-function fstat(){ const d=document.getElementById('fPots');
-  d.textContent=S.pots;
+function fstat(){ document.getElementById('fPots').textContent=S.pots;
   document.getElementById('fightStat').innerHTML = F ?
     '🩸 Ты: <b>'+F.php+'/'+F.maxhp+'</b> • '+F.name+': <b>'+F.ehp+'</b>' : 'Выбери тварь'; }
+function drawFightScene(name){
+  const s=clearScene('fightScene'); sceneBG(s,true);
+  const frozen = name.includes('Мёрзлый'), snow = name.includes('Снежный'), ice = name.includes('Ледяной');
+  drawDude2D(s, 90, 100, 15, frozen?'#7d9bb5':(snow?'#dfe8f0':'#bfe4f2'), frozen?'#5d7b95':'#a8c8dc', true, '#e0554d');
+  drawDude2D(s, 240, 100, 15, frozen?'#8fae7e':(snow?'#cfe0ee':'#9fd8ea'), '#6c8a5e', true, frozen?'#3a5a78':null);
+  if(ice){ const NS='http://www.w3.org/2000/svg';
+    const x=document.createElementNS(NS,'text'); x.setAttribute('x',120);x.setAttribute('y',34);
+    x.setAttribute('font-size',22); x.textContent='❄❄❄'; x.setAttribute('fill','#bfe4f2'); s.appendChild(x); }
+}
 function startFight(name){
   const m=MONSTERS[name], mult=[0.6,1,1.6][fDiff];
   F={name,ehp:m.hp,php:50,maxhp:50,block:false,over:false,m,reward:Math.round(m.reward*mult)};
   document.getElementById('fightLog').innerHTML='';
-  flog('<b>'+name+'</b> выползает из тени! HP '+m.hp+'. Сложность: '+DIFFS[fDiff]);
+  drawFightScene(name);
+  flog('<b>'+name+'</b> выползает из сугроба! ❄ HP '+m.hp+'. Сложность: '+DIFFS[fDiff]);
   fstat();
 }
 function buyUp(w){
@@ -217,9 +399,10 @@ function fightAct(a){
   else if(a==='heal'){ S.pots--; F.php=Math.min(F.maxhp,F.php+20); out='🩹 Лечение +20 HP.'; }
   else { F.block=true; out='🛡 Ты поднимаешь блок.'; }
   if(F.ehp<=0){ F.over=true;
-    flog(out+'<br>☠️ <b>'+F.name+' повержен!</b> Награда: '+F.reward+' монет через бота + '+F.reward/2+' золота.');
+    flog(out+'<br>☠️ <b>'+F.name+' рассыпался снегом!</b> Награда: '+F.reward+' монет через бота + '+Math.round(F.reward/2)+' золота.');
     S.gold+=Math.round(F.reward/2); S.wins++;
     if(S.wins>=3) giveAch('slayer3'); if(S.wins>=1) giveAch('first_blood');
+    if(F.name==='Ледяной скромник'&&!S.ach.includes('❄')){ S.ach.push('❄'); }
     save(); heroInfo(); fstat();
     sendToBot({type:'monster_kill',monster:F.name,reward:F.reward});
     F=null; return; }
@@ -227,278 +410,64 @@ function fightAct(a){
   if(F.block){ if(Math.random()<0.5){ dmg=Math.max(1,Math.ceil(dmg/3)); out+=' 🛡 Блок ослабил удар!'; } else out+=' 🛡 Блок пробит!'; F.block=false; }
   dmg=Math.max(1,dmg); F.php-=dmg;
   out+='<br>'+F.name+' бьёт тебя на <b>'+dmg+'</b>.';
-  if(F.php<=0){ F.over=true; flog(out+'<br>💀 <b>Ты падаешь…</b>');
+  if(F.php<=0){ F.over=true; flog(out+'<br>💀 <b>Ты падаешь в снег…</b>');
     sendToBot({type:'monster_lose',monster:F.name});
     document.getElementById('fightStat').textContent='Ты погиб. Попробуй снова.'; F=null; return; }
   flog(out); fstat();
 }
 
-// ---------- КВЕСТ ----------
-const BOSS_CHAIN=['Оплывший','Джейсон','Громила'];
+// ---------- КВЕСТ «ЁЛКА НА ПЛОЩАДИ» ----------
+const GUARDS=['Мороз-оплывший','Ледяной Джейсон','Гирляндный громила'];
 const RIDDLES=[
- {q:'Не дышит, но живёт по ночам. Что это?',a:['город','тень']},
- {q:'Чем больше берёшь, тем больше остаётся. Что это?',a:['шаги','шаг']},
- {q:'Свет его убивает, тьма его растит. Кто он?',a:['зомби','мертвец']}];
+ {q:'Висит на ёлке, светит, но не лампа. Что это?',a:['игрушк','шар']},
+ {q:'Приходит раз в год, а уходит навсегда. Что это?',a:['год','новый год']},
+ {q:'Её вешают, чтобы встретить утро, которого может не быть. Что это?',a:['гирлянд','ёлк','елк']}];
 let Q=null;
 function qlog(m){ const l=document.getElementById('questLog'); l.innerHTML+='<div>'+m+'</div>'; l.scrollTop=l.scrollHeight; }
-function qstat(){ document.getElementById('questStat').innerHTML = Q ?
-  'Стража: <b>'+Q.bosses+'/3</b> • Пасхалки: <b>'+Q.eggs+'/5</b>' : 'Квест не начат'; }
+function drawTree(){
+  drawTree2D(clearScene('treeScene'), 160, 106, 26, S.tree>=5, S.tree);
+}
+function qstat(){
+  document.getElementById('questStat').innerHTML = Q ?
+    'Стража: <b>'+Q.bosses+'/3</b> • Игрушек: <b>'+S.tree+'/5</b>' : 'Квест не начат';
+  drawTree();
+}
 document.getElementById('qNext').onclick=()=>{
   if(Q&&!Q.over){ qlog('Квест уже идёт.'); return; }
-  Q={bosses:0,eggs:0,over:false};
+  Q={bosses:0,over:false};
   document.getElementById('questLog').innerHTML='';
-  qlog('📖 Ты спускаешься к порталу. Три стражи между тобой и закрытой дверью.');
-  qstat(); nextBoss();
+  qlog('🎄 Ты выходишь на заснеженную площадь. Погасшая ёлка ждёт.');
+  qstat(); nextGuard();
 };
-function nextBoss(){
-  if(Q.bosses>=3){ Q.over=true; const bonus=300+Q.eggs*100;
-    qlog('🌌 <b>Портал закрыт!</b> Награда: '+bonus+' монет.'); giveAch('quest');
-    sendToBot({type:'quest_win',bosses:Q.bosses,eggs:Q.eggs,bonus});
-    document.getElementById('questStat').textContent='Квест пройден! +'+bonus+' монет'; return; }
-  const name=BOSS_CHAIN[Q.bosses];
-  qlog('⚔️ Стража '+(Q.bosses+1)+': <b>'+name+'</b>. Три удара, потом — загадка.');
+function nextGuard(){
+  if(Q.bosses>=3){
+    Q.over=true;
+    const bonus=300+S.tree*100;
+    qlog(S.tree>=5
+      ? '🎆 <b>ЁЛКА ЗАГОРЕЛАСЬ!</b> Все 5 игрушек на ветвях. Полночь 31 декабря впервые за год стала праздником.'
+      : '🌌 Ёлка ожила частично: зажглось '+S.tree+' из 5 игрушек. Город запомнит эту ночь.');
+    giveAch('quest');
+    sendToBot({type:'quest_win',bosses:Q.bosses,eggs:S.tree,bonus});
+    document.getElementById('questStat').textContent='Квест пройден! +'+bonus+' монет';
+    return;
+  }
+  const name=GUARDS[Q.bosses];
+  qlog('⚔️ Стража '+(Q.bosses+1)+': <b>'+name+'</b>. Три удара, потом — загадка об игрушке.');
   let hits=0;
   const btn=document.createElement('button'); btn.className='btn red'; btn.textContent='🗡 Бить '+name;
   document.getElementById('t-quest').querySelector('.card').appendChild(btn);
   btn.onclick=()=>{ hits++;
-    qlog('💥 Удар '+hits+'/3 — '+name+' шатается.');
+    qlog('💥 Удар '+hits+'/3 — '+name+' трещит на морозе.');
     if(hits>=3){ btn.remove();
       const r=RIDDLES[Q.bosses], ans=prompt(r.q);
-      if(ans && r.a.some(a=>ans.toLowerCase().includes(a))){ Q.eggs++; qlog('🥚 Пасхалка найдена!'); }
-      else qlog('❌ Мимо. Пасхалка осталась в тени.');
-      Q.bosses++; qstat(); nextBoss(); } };
+      if(ans && r.a.some(a=>ans.toLowerCase().includes(a))){
+        S.tree++; save(); qlog('🎄 Игрушка найдена и зажжена! На ёлке светится новая точка.');
+      } else qlog('❄ Мимо. Игрушка осталась в сугробе.');
+      Q.bosses++; qstat(); nextGuard(); } };
 }
 
-// ---------- ДУРАК ----------
-const RANKS=['6','7','8','9','10','В','Д','К','Т'];
-function rVal(r){ return RANKS.indexOf(r); }
-const SUITS=['♠','♥','♦','♣'];
-let D=null;
-function dlog(m){ const l=document.getElementById('dLog'); l.innerHTML+='<div>'+m+'</div>'; l.scrollTop=l.scrollHeight; }
-function newDurak(diff){
-  const deck=[];
-  for(const s of SUITS) for(const r of RANKS) deck.push({r,s});
-  for(let i=deck.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [deck[i],deck[j]]=[deck[j],deck[i]]; }
-  D={deck, trump:deck[deck.length-1].s, diff,
-     ph:deck.splice(0,6), bh:deck.splice(0,6), table:[], phase:'attack', over:false};
-  dlog('🃏 Новая партия ('+DIFFS[diff]+'). Козырь: '+D.trump);
-  dRender();
-}
-function trumpK(c){ return c.s===D.trump; }
-function beats(a,b){ if(a.s===b.s) return rVal(b.r)>rVal(a.r); return trumpK(b)&&!trumpK(a); }
-function dRender(){
-  if(!D) return;
-  document.getElementById('dTrump').textContent=D.trump;
-  document.getElementById('dBot').textContent=D.bh.length+' карт';
-  document.getElementById('dDeck').textContent=D.deck.length;
-  const tb=document.getElementById('dTable'); tb.innerHTML='';
-  for(const p of D.table){
-    const a=document.createElement('button'); a.className='tcard'; a.textContent=p.atk.r+p.atk.s; tb.appendChild(a);
-    if(p.def){ const d=document.createElement('button'); d.className='tcard def'; d.textContent=p.def.r+p.def.s; tb.appendChild(d); } }
-  const hb=document.getElementById('dHand'); hb.innerHTML='';
-  if(D.over) return;
-  D.ph.forEach((c,i)=>{ const b=document.createElement('button');
-    b.textContent=c.r+c.s;
-    b.onclick=()=>{ if(D.phase==='attack') playerAtk(i); else if(D.phase==='defend') playerDef(i); };
-    if(D.phase==='defend'&&!beats(D.table[D.table.length-1].atk,c)) b.style.opacity=.4;
-    hb.appendChild(b); });
-  document.getElementById('dTake').disabled = D.phase!=='defend';
-  document.getElementById('dPass').disabled = !(D.phase==='add');
-}
-function refill(){ while(D.ph.length<6&&D.deck.length)D.ph.push(D.deck.pop());
-  while(D.bh.length<6&&D.deck.length)D.bh.push(D.deck.pop()); }
-function playerAtk(i){
-  const c=D.ph.splice(i,1)[0]; D.table.push({atk:c,def:null});
-  dlog('Ты атакуешь: '+c.r+c.s);
-  D.phase='defend'; setTimeout(botDefend,600); dRender();
-}
-function playerDef(i){
-  const c=D.ph[i], t=D.table[D.table.length-1];
-  if(!beats(t.atk,c)){ dlog('Этой картой не отбиться.'); return; }
-  t.def=D.ph.splice(i,1)[0];
-  dlog('Ты отбился: '+t.def.r+t.def.s);
-  D.phase='add'; dlog('Можешь подкинуть карту того же ранга или сказать «Бито».');
-  dRender();
-}
-document.getElementById('dTake').onclick=()=>{
-  if(D.phase!=='defend') return;
-  for(const p of D.table){ D.ph.push(p.atk); if(p.def)D.ph.push(p.def); }
-  dlog('Ты забрал карты. Ход переходит боту.');
-  D.table=[]; D.phase='botAttack'; refill(); endCheck(); if(!D.over)setTimeout(botAtk,700); dRender();
-};
-document.getElementById('dPass').onclick=()=>{
-  if(D.phase!=='add') return;
-  dlog('Бито!');
-  D.table=[]; D.phase='botAttack'; refill(); endCheck(); if(!D.over)setTimeout(botAtk,700); dRender();
-};
-function botValid(c){ return beats(D.table[D.table.length-1].atk,c); }
-function botDefend(){
-  if(!D||D.over) return;
-  const t=D.table[D.table.length-1];
-  let cands=D.bh.filter(botValid);
-  if(!cands.length){ for(const p of D.table){ D.bh.push(p.atk); if(p.def)D.bh.push(p.def); }
-    dlog('Бот забрал карты. Твой ход — атакуй.');
-    D.table=[]; D.phase='attack'; refill(); endCheck(); dRender(); return; }
-  let pick;
-  if(D.diff===0){ pick=cands[Math.floor(Math.random()*cands.length)]; }
-  else { cands.sort((a,b)=>(trumpK(a)-trumpK(b))||(rVal(a.r)-rVal(b.r))); pick=cands[0];
-    if(D.diff===1&&Math.random()<0.25)pick=cands[Math.floor(Math.random()*cands.length)]; }
-  D.bh.splice(D.bh.indexOf(pick),1); t.def=pick;
-  dlog('Бот отбился: '+pick.r+pick.s);
-  D.phase='botAdd'; setTimeout(botAdd,700); dRender();
-}
-function botAdd(){
-  if(!D||D.over) return;
-  if(D.table.length>=6){ dlog('Стол полон — бито.'); D.table=[]; D.phase='botAttack'; refill(); endCheck(); if(!D.over)setTimeout(botAtk,700); dRender(); return; }
-  const ranks=D.table.map(p=>p.atk.r).concat(D.table.map(p=>p.def&&p.def.r).filter(Boolean));
-  let cands=D.bh.filter(c=>ranks.includes(c.r)&&!trumpK(c));
-  if(D.diff===2&&cands.length===0) cands=D.bh.filter(c=>ranks.includes(c.r));
-  if(!cands.length||D.diff===0&&Math.random()<0.4){
-    dlog('Бот пасует. Твой ход — атакуй.');
-    D.table=[]; D.phase='attack'; refill(); endCheck(); dRender(); return; }
-  const c=cands[0]; D.bh.splice(D.bh.indexOf(c),1);
-  D.table.push({atk:c,def:null});
-  dlog('Бот подкинул: '+c.r+c.s+'. Отбивайся!');
-  D.phase='defend'; dRender();
-}
-function botAtk(){
-  if(!D||D.over) return;
-  let cands=[...D.bh];
-  if(D.diff===2){ cands.sort((a,b)=>(trumpK(a)-trumpK(b))||(rVal(a.r)-rVal(b.r))); }
-  else { cands.sort((a,b)=>rVal(a.r)-rVal(b.r)); }
-  if(D.diff===0&&Math.random()<0.3&&cands.length>1) cands.reverse();
-  const c=cands[0]; D.bh.splice(D.bh.indexOf(c),1);
-  D.table.push({atk:c,def:null});
-  dlog('Бот атакует: '+c.r+c.s+'. Отбивайся!');
-  D.phase='defend'; dRender();
-}
-function endCheck(){
-  if(D.over) return;
-  if(!D.deck.length){
-    if(!D.bh.length&&!D.ph.length){ dlog('🤝 Ничья!'); D.over=true; return; }
-    if(!D.bh.length){ dlog('🏆 <b>Ты победил в Дураке!</b>'); D.over=true; giveAch('durak');
-      const sc=[300,600,1050][D.diff]; sendToBot({type:'durak_win',score:sc,diff:['easy','normal','hell'][D.diff]});
-      return; }
-    if(!D.ph.length){ dlog('💀 Ты остался дураком. Бот победил.'); D.over=true; return; } }
-}
-
-// ---------- ШАХМАТЫ ----------
-const GL={'wK':'♔','wQ':'♕','wR':'♖','wB':'♗','wN':'♘','wP':'♙','bK':'♚','bQ':'♛','bR':'♜','bB':'♝','bN':'♞','bP':'♟'};
-const VAL={P:1,N:3,B:3,R:5,Q:9,K:100};
-let C=null, cDiff=1;
-function newChess(diff){
-  cDiff=diff;
-  const b=new Array(64).fill(null);
-  const back=['R','N','B','Q','K','B','N','R'];
-  for(let i=0;i<8;i++){ b[i]={c:'b',t:back[i]}; b[8+i]={c:'b',t:'P'};
-    b[48+i]={c:'w',t:'P'}; b[56+i]={c:'w',t:back[i]}; }
-  C={b,turn:'w',sel:-1,over:false};
-  document.getElementById('chStat').textContent='Твой ход (белые) • '+DIFFS[diff];
-  chRender();
-}
-function chRender(){
-  const g=document.getElementById('chessGrid'); g.innerHTML='';
-  for(let i=0;i<64;i++){
-    const d=document.createElement('div');
-    d.className=((i+((i/8)|0))%2)?'light':'dark';
-    if(i===C.sel) d.classList.add('sel');
-    d.textContent=C.b[i]?GL[C.b[i].c+C.b[i].t]:'';
-    d.onclick=()=>clickSq(i); g.appendChild(d); }
-}
-function pseudo(b,i,forAttack){
-  const p=b[i]; if(!p) return []; const x=i%8,y=(i/8)|0,out=[];
-  const push=(nx,ny)=>{ if(nx>=0&&nx<8&&ny>=0&&ny<8){ const t=b[ny*8+nx];
-    if(!t||t.c!==p.c) out.push(ny*8+nx); } };
-  const ray=(dx,dy)=>{ let nx=x+dx,ny=y+dy;
-    while(nx>=0&&nx<8&&ny>=0&&ny<8){ const t=b[ny*8+nx];
-      if(!t){ if(!forAttack||p.t!=='P') out.push(ny*8+nx); }
-      else { if(t.c!==p.c) out.push(ny*8+nx); break; }
-      nx+=dx; ny+=dy; } };
-  if(p.t==='P'){ const r=p.c==='w'?-1:1, f=y+r;
-    if(f>=0&&f<8){ if(!forAttack&&!b[f*8+x]) out.push(f*8+x);
-      for(const dx of[-1,1]){ const nx=x+dx; if(nx>=0&&nx<8){ const t=b[f*8+nx];
-        if((forAttack&&true)||t&&t.c!==p.c) out.push(f*8+nx); } } } }
-  else if(p.t==='N'){ for(const[dx,dy]of[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]]) push(x+dx,y+dy); }
-  else if(p.t==='B'){ ray(1,1); ray(-1,1); ray(1,-1); ray(-1,-1); }
-  else if(p.t==='R'){ ray(1,0); ray(-1,0); ray(0,1); ray(0,-1); }
-  else if(p.t==='Q'){ ray(1,1); ray(-1,1); ray(1,-1); ray(-1,-1); ray(1,0); ray(-1,0); ray(0,1); ray(0,-1); }
-  else if(p.t==='K'){ for(const[dx,dy]of[[1,1],[-1,1],[1,-1],[-1,-1],[1,0],[-1,0],[0,1],[0,-1]]) push(x+dx,y+dy); }
-  return out;
-}
-function attacked(b,sq,by){
-  for(let i=0;i<64;i++){ const p=b[i];
-    if(p&&p.c===by){ if(p.t==='P'){ const x=i%8,y=(i/8)|0,r=by==='w'?-1:1;
-        for(const dx of[-1,1]){ const nx=x+dx,ny=y+r; if(nx>=0&&nx<8&&ny>=0&&ny<8&&ny*8+nx===sq)return true; } }
-      else if(pseudo(b,i,true).includes(sq)) return true; } }
-  return false;
-}
-function inCheck(b,c){ let k=-1; for(let i=0;i<64;i++) if(b[i]&&b[i].c===c&&b[i].t==='K')k=i;
-  return attacked(b,k,c==='w'?'b':'w'); }
-function legalAll(b,c){ const out=[];
-  for(let i=0;i<64;i++){ const p=b[i]; if(!p||p.c!==c) continue;
-    for(const to of pseudo(b,i,false)){ const nb=[...b]; let piece={...p};
-      if(piece.t==='P'&&(to<8||to>=56)) piece.t='Q';
-      nb[to]=piece; nb[i]=null;
-      if(!inCheck(nb,c)) out.push({from:i,to}); } }
-  return out;
-}
-function clickSq(i){
-  if(!C||C.over||C.turn!=='w') return;
-  const p=C.b[i];
-  if(C.sel>=0){ const mv=C.sel*0; }
-  if(C.sel>=0){
-    const moves=legalAll(C.b,'w').filter(m=>m.from===C.sel);
-    if(moves.some(m=>m.to===i)){ applyMove(C.sel,i); return; }
-    C.sel = (p&&p.c==='w')?i:-1;
-  } else if(p&&p.c==='w') C.sel=i;
-  chRender();
-}
-function applyMove(from,to){
-  let piece={...C.b[from]};
-  if(piece.t==='P'&&(to<8||to>=56)) piece.t='Q';
-  C.b[to]=piece; C.b[from]=null; C.sel=-1;
-  const opp=C.turn==='w'?'b':'w';
-  C.turn=opp; chRender();
-  let moves=legalAll(C.b,opp);
-  if(!moves.length){ C.over=true;
-    const ck=inCheck(C.b,opp);
-    document.getElementById('chStat').textContent=ck?'МАТ! Ты победил!':'Пат — ничья.';
-    if(ck){ giveAch('chess');
-      const sc=[300,600,1050][cDiff];
-      sendToBot({type:'chess_win',score:sc,diff:['easy','normal','hell'][cDiff]}); }
-    return; }
-  document.getElementById('chStat').textContent='Ходит бот…';
-  setTimeout(()=>botMove(moves),400);
-}
-function botMove(moves){
-  let pick;
-  if(cDiff===0){ pick=moves[Math.floor(Math.random()*moves.length)]; }
-  else {
-    const score=(m,depth)=>{
-      const nb=[...C.b]; nb[m.to]=nb[m.from]; nb[m.from]=null;
-      let s=C.b[m.to]?VAL[C.b[m.to].t]:0;
-      if(depth>0){ const rep=legalAll(nb,'w');
-        let worst=0;
-        for(const r of rep){ const nb2=[...nb]; nb2[r.to]=nb2[r.from]; nb2[r.from]=null;
-          worst=Math.max(worst,(nb[r.to]?VAL[nb[r.to].t]:0)); }
-        s-=worst; }
-      return s; };
-    if(cDiff===1){ let best=-1;
-      for(const m of moves){ const s=score(m,0)+Math.random()*0.4; if(s>best){best=s;pick=m;} } }
-    else { let best=-1;
-      for(const m of moves){ const s=score(m,1); if(s>best){best=s;pick=m;} } } }
-  const from=pick.from, to=pick.to;
-  let piece={...C.b[from]};
-  if(piece.t==='P'&&(to>=56)) piece.t='Q';
-  C.b[to]=piece; C.b[from]=null; C.turn='w';
-  chRender();
-  const moves2=legalAll(C.b,'w');
-  if(!moves2.length){ C.over=true;
-    document.getElementById('chStat').textContent=inCheck(C.b,'w')?'Мат. Бот победил.':'Пат — ничья.';
-    return; }
-  if(inCheck(C.b,'w')) document.getElementById('chStat').textContent='ШАХ! Твой ход';
-  else document.getElementById('chStat').textContent='Твой ход';
-}
+// ===== ЧАСТЬ 2: ДУРАК И ШАХМАТЫ (вставить сюда) =====
+/* DURAK_CHESS_CODE */
 </script>
 </body>
 </html>
