@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>DEAD STREETS — Морозный город</title>
+<style>
+:root{--bg:#0a0e16;--panel:#141b26;--panel2:#1d2634;--accent:#3f8fc4;--accent2:#3fae6a;--text:#e8f0f6;--dim:#8fa3b8;--gold:#ffc94d;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;}
+html,body{margin:0;padding:0;min-height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Roboto,Arial,sans-serif;}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden;}
+#snow span{position:absolute;top:-5%;color:#dff2ff;opacity:.7;animation:fall linear infinite;}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg);}}
+#app{max-width:540px;margin:0 auto;display:flex;flex-direction:column;min-height:100vh;position:relative;z-index:2;}
+header{padding:12px 16px 4px;text-align:center;position:relative;}
+.garland{font-size:15px;letter-spacing:4px;}
+header h1{margin:2px 0 0;font-size:25px;letter-spacing:2px;color:#7ec8f0;text-shadow:0 0 14px rgba(126,200,240,.5);}
+header h1 .xmas{color:#e0554d;}
+header p{margin:2px 0 0;font-size:12px;color:var(--dim);}
+#musicBtn{position:absolute;right:10px;top:10px;background:none;border:1px solid #26364a;border-radius:8px;color:#7ec8f0;font-size:15px;padding:3px 8px;}
+nav{display:flex;gap:5px;padding:8px;overflow-x:auto;flex-shrink:0;}
+nav button{flex:1 0 auto;padding:9px 11px;border:none;border-radius:10px;background:var(--panel2);color:var(--text);font-size:13px;font-weight:600;}
+nav button.active{background:var(--accent);color:#fff;}
+main{flex:1;padding:10px;overflow-y:auto;}
+.card{background:var(--panel);border:1px solid #26364a;border-radius:14px;padding:13px;margin-bottom:12px;}
+.card h2{margin:0 0 8px;font-size:17px;}
+.card p{margin:4px 0;font-size:14px;line-height:1.45;color:var(--dim);}
+.btn{display:block;width:100%;padding:12px;margin:7px 0;border:none;border-radius:10px;background:var(--accent2);color:#fff;font-size:15px;font-weight:700;}
+.btn.red{background:#b0453c;}.btn.gray{background:var(--panel2);color:var(--text);}.btn.gold{background:#a8842c;}
+.btn:disabled{opacity:.4;}
+.row{display:flex;gap:7px;}.row>*{flex:1;}
+.stat{display:inline-block;background:var(--panel2);border-radius:8px;padding:4px 10px;margin:2px 4px 2px 0;font-size:13px;}
+.stat b{color:var(--gold);}
+.log{background:#080c12;border:1px solid #26364a;border-radius:10px;padding:9px;height:140px;overflow-y:auto;font-size:13px;margin:9px 0;}
+.log div{padding:2px 0;color:var(--dim);}.log b{color:var(--text);}
+.tiers{display:flex;flex-direction:column;gap:6px;}
+.tiers button{padding:11px;border:none;border-radius:10px;background:var(--panel2);color:var(--text);font-size:14px;text-align:left;display:flex;justify-content:space-between;}
+.tiers button span{color:var(--gold);font-weight:700;}
+.hidden{display:none!important;}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .15s;}
+#chessGrid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;max-width:380px;margin:8px auto;}
+#chessGrid div{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:24px;border-radius:4px;cursor:pointer;}
+.dark{background:#33404f;}.light{background:#4d5d70;}.sel{outline:3px solid var(--gold);}
+.hand{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;}
+.hand button,.tcard{padding:8px 9px;border-radius:8px;border:1px solid #3a4a5e;background:var(--panel2);color:#fff;font-size:15px;font-weight:700;min-width:44px;}
+.tcard.def{border-color:var(--accent2);}
+.storyTxt{font-size:15px;line-height:1.55;margin:10px 0;}
+.storyTxt i{color:var(--dim);}
+.dlg{background:#10161f;border:1px solid #26364a;border-left:3px solid var(--accent);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.55;margin:8px 0;}
+.dlg .who{color:#7ec8f0;font-weight:700;display:block;margin-bottom:3px;}
+.badge{display:inline-block;background:#1d2634;border:1px solid #3a4a5e;border-radius:8px;padding:3px 8px;margin:2px;font-size:12px;color:var(--dim);}
+.fadeIn{animation:fadeIn .6s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+.scene{background:#06090f;border:1px solid #26364a;border-radius:12px;overflow:hidden;margin-bottom:10px;}
+.scene svg{display:block;width:100%;height:auto;}
+canvas{display:block;touch-action:none;background:#06090f;border-radius:10px;max-width:100%;}
+footer{padding:9px;text-align:center;font-size:11px;color:var(--dim);}
+footer .nk{color:#7ec8f0;}
+</style>
+</head>
+<body>
+<div id="flash"></div>
+<div id="snow"></div>
+<div id="app">
+<header>
+<div class="garland">🔵🟡🔴🟢🔵🟡🔴🟢🔵🟡🔴🟢</div>
+<h1>DEAD <span class="xmas">❄ STREETS</span></h1>
+<p>Морозный город мёртвых • Новогодняя ночь</p>
+<button id="musicBtn">🎵</button>
+</header>
+<nav id="tabs">
+<button data-t="menu" class="active">🏠 Меню</button><button data-t="story">📜 Сюжет</button>
+<button data-t="durak">🃏 Дурак</button>
+<button data-t="chess">♟ Шахматы</button><button data-t="shop">💎 Магазин</button>
+</nav>
+<main>
+<section id="t-menu">
+<div class="card"><h2>🌆 Твоё дело</h2><p id="tgState">Подключение к Telegram…</p>
+<p id="heroStat"></p><div id="achBox"></div></div>
+<div class="card"><h2>⚡ Быстрый старт</h2>
+<button class="btn" onclick="go('story')">📜 Сюжет: «Морозная ночь»</button>
+<button class="btn" onclick="go('durak')">🃏 Дурак</button>
+<button class="btn" onclick="go('chess')">♟ Шахматы</button>
+<button class="btn gray" onclick="go('shop')">💎 Ранги и донаты</button></div>
+<div class="card"><h2>🎄 Квест: Семь игрушек</h2>
+<p>Кто-то стащил ёлочные игрушки и разбросал по морозному городу. Найди всех семерых в сценах сюжета: Джейсон Вурхиз и Скромник спрятались в квартире, Грамила — в подъезде, Стена — на улице. Дед Мороз, Снегурочка и Снеговик зажгутся после побед над стражами площади.</p>
+<div id="questBox"></div></div>
+<div class="card"><h2>🎅 Письмо от Деда Мороза</h2>
+<div class="dlg"><span class="who">Дед Мороз:</span>«Слушай сюда, villages-perepoloh. Семь игрушек с моей ёлки разбежались по городу — вся нечисть их растащила. Джейсон Вурхиз валяется в квартире, Скромник там же под столом, Грамила застрял в подъезде, Стена прислонилась на улице. Три стражи площади держат Деда Мороза, Снегурочку и Снеговика — за каждую отгаданную загадку они отдадут по игрушке. Собери всех семерых — и ёлка загорится, и Новый год вернётся.»</div></div>
+<div class="card"><h2>🕹 Управление</h2>
+<p><b>Левая половина экрана</b> — джойстик (тяни палец), <b>правая</b> — прицел (тап — выстрел). Кнопки на экране: 🔆 фонарик, 🧪 зелье, ⏸ пауза. На ПК: WASD — ход, мышь — прицел, пробел — выстрел.</p></div>
+</section>
+
+<section id="t-story" class="hidden">
+<div class="card"><h2>📜 Сюжет: «Морозная ночь»</h2>
+<div class="scene" id="sceneBox"></div>
+<div id="playBox"></div>
+<div id="storyTxt" class="storyTxt"></div>
+<button class="btn hidden" id="storyNext">Дальше ▶</button>
+<button class="btn gray" onclick="endPlay();S.story=0;save();openChapter(0)">⟲ Сначала</button></div>
+</section>
+
+<section id="t-durak" class="hidden">
+<div class="card"><h2>🃏 Дурак</h2>
+<p id="durakState">Меню…</p>
+<div id="durakArea"></div>
+</div>
+</section>
+
+<section id="t-chess" class="hidden">
+<div class="card"><h2>♟ Шахматы</h2>
+<p id="chessState">Меню…</p>
+<div id="chessArea"></div>
+</div>
+</section>
+
+<section id="t-shop" class="hidden">
+<div class="card"><h2>💎 Ранги DEAD STREETS</h2>
+<p>Оплата через Telegram Stars: нажми ранг — бот откроет счёт.</p>
+<div class="tiers" id="tierList"></div></div>
+<div class="card"><h2>⭐ Пополнение баланса</h2>
+<p>1 звезда = 100 монет.</p>
+<button class="btn" onclick="sendToBot('buy:stars5')">⭐ Пополнить (5 звёзд)</button></div>
+</section>
+</main>
+<footer>DEAD STREETS © 2026 • <span class="nk">С Новым годом, город мёртвых ❄</span></footer>
+</div>
+
+<audio id="bgMusic" src="music.mp3" loop preload="auto"></audio>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+// ================= ЯДРО: Telegram, звуки, снег, музыка =================
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand();
+  document.getElementById('tgState').textContent='Подключено: '+((tg.initDataUnsafe.user||{}).first_name||'игрок');
+} else document.getElementById('tgState').textContent='Открой через бота: /app — иначе награды не дойдут.';
+
+function sendToBot(data){
+  const f=document.getElementById('flash'); f.style.opacity=.7; setTimeout(()=>f.style.opacity=0,150);
+  if (tg && tg.sendData) { tg.sendData(typeof data==='string'?data:JSON.stringify(data)); return true; }
+  alert('Открой приложение через бота: /app'); return false; }
+const buyTier = n => sendToBot('buy:'+n);
+
+let actx=null;
+function snd(freq,dur,type,vol){
+  try{ if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)();
+    const o=actx.createOscillator(), g=actx.createGain();
+    o.type=type||'sine'; o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||0.15,actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+dur);
+    o.connect(g); g.connect(actx.destination);
+    o.start(); o.stop(actx.currentTime+dur);
+  }catch(e){} }
+const sndWin=()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>snd(f,0.35,'triangle',0.2),i*150));
+const sndLose=()=>[392,330,262].forEach((f,i)=>setTimeout(()=>snd(f,0.4,'sawtooth',0.08),i*200));
+const sndClick=()=>snd(880,0.07,'square',0.05);
+const sndShot=()=>snd(180,0.1,'square',0.1);
+const sndPick=()=>{snd(1046,0.15,'triangle',0.15);setTimeout(()=>snd(1318,0.2,'triangle',0.15),120);};
+const sndHurt=()=>snd(140,0.2,'sawtooth',0.12);
+const sndBoss=()=>{snd(98,0.5,'sawtooth',0.2);setTimeout(()=>snd(110,0.5,'sawtooth',0.2),450);};
+
+(function(){ const s=document.getElementById('snow');
+  for(let i=0;i<28;i++){ const f=document.createElement('span');
+    f.textContent='❄'; f.style.left=Math.random()*100+'%';
+    f.style.fontSize=(8+Math.random()*14)+'px';
+    f.style.animationDuration=(6+Math.random()*9)+'s';
+    f.style.animationDelay=(-Math.random()*10)+'s';
+    s.appendChild(f); } })();
+
+const bgMusic=document.getElementById('bgMusic'), musicBtn=document.getElementById('musicBtn');
+const MUSIC_SRC=['music.mp3','muzyka-na-novyy-god-dlya-fona-bez-slov-bez-ap.mp3'];
+let musicOn=false, synthLoop=null, actxMusic=null, mi=0;
+const JINGLE=[[659,.25],[659,.25],[784,.5],[659,.25],[784,.25],[880,.5],
+  [1046,.5],[880,.25],[784,.25],[659,.5],
+  [587,.25],[659,.25],[587,.25],[523,.25],[587,.5],[0,.5]];
+function synthStart(){ try{
+    if(!actxMusic) actxMusic=new (window.AudioContext||window.webkitAudioContext)();
+    let i=0;
+    const tick=()=>{ const [f,d]=JINGLE[i]; i=(i+1)%JINGLE.length;
+      if(f){ const o=actxMusic.createOscillator(), g=actxMusic.createGain();
+        o.type='triangle'; o.frequency.value=f;
+        g.gain.setValueAtTime(0.12,actxMusic.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001,actxMusic.currentTime+d);
+        o.connect(g); g.connect(actxMusic.destination);
+        o.start(); o.stop(actxMusic.currentTime+d); }
+      synthLoop=setTimeout(tick,d*1000); };
+    tick(); }catch(e){} }
+function synthStop(){ if(synthLoop){ clearTimeout(synthLoop); synthLoop=null; } }
+function tryNextMusic(){ mi++;
+  if(mi<MUSIC_SRC.length) toggleMusic(); else synthFallback(); }
+function synthFallback(){ synthStart(); musicOn=true; musicBtn.textContent='🔊'; }
+function toggleMusic(){
+  if(musicOn){ bgMusic.pause(); synthStop(); musicOn=false; musicBtn.textContent='🎵'; return; }
+  bgMusic.src=MUSIC_SRC[mi]; bgMusic.volume=0.35;
+  bgMusic.play().then(()=>{ musicOn=true; musicBtn.textContent='🔊'; }).catch(tryNextMusic); }
+musicBtn.onclick=toggleMusic;
+document.body.addEventListener('pointerdown',function once(){
+  if(!musicOn) toggleMusic();
+  document.body.removeEventListener('pointerdown',once); });
+
+// ================= СОХРАНЕНИЕ И ДОСТИЖЕНИЯ =================
+const KEY='ds_save_v3';
+function loadSave(){ try{ return JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){ return null; } }
+let S=loadSave()||{gold:100,wins:0,ach:[],story:0,eggs:0,toyGot:[],questSent:false,questToyClaimed:false};
+S.gold=S.gold||0; S.wins=S.wins||0; S.ach=S.ach||[]; S.eggs=S.eggs||0;
+S.toyGot=S.toyGot||[]; S.story=Math.min(S.story|0,10); S.questSent=!!S.questSent; S.questToyClaimed=!!S.questToyClaimed;
+const TOYS=['Джейсон Вурхиз','Скромник','Грамила','Стена','Дед Мороз','Снегурочка','Снеговик'];
+const TOYEMO=['🪓','🧟','🐗','🧱','🎅','❄️','⛄'];
+const EGGS_TOTAL=7;
+const ACH={'first_blood':'🩸','slayer3':'⚔️','durak':'🃏','chess':'♟','quest':'🎄','ny':'🥂','eggsAll':'🥚','toys7':'🎁'};
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+function heroInfo(){
+  document.getElementById('heroStat').innerHTML=
+    '💰 Золото: <b>'+S.gold+'</b> • 🎄 Игрушек: '+S.toyGot.length+'/7 • 🥚 Пасхалок: '+S.eggs+'/'+EGGS_TOTAL;
+  document.getElementById('achBox').innerHTML='🏅 Достижения: '+
+    (S.ach.length?S.ach.join(' '):'пока пусто — впереди вся кампания'); }
+function giveAch(k){ if(!S.ach.includes(ACH[k])){ S.ach.push(ACH[k]); save(); heroInfo(); } }
+function questCard(){
+  const b=document.getElementById('questBox'); if(!b) return;
+  b.innerHTML=TOYS.map((n,i)=>
+    '<span class="stat" style="opacity:'+(S.toyGot.includes(i)?1:0.35)+'">'+
+    TOYEMO[i]+' '+n+(S.toyGot.includes(i)?' ✓':'')+'</span>').join('')+
+    '<p style="margin-top:6px">Прогресс: <b>'+S.toyGot.length+'/7</b></p>'+
+    (S.toyGot.length>=7&&!S.questToyClaimed
+      ?'<button class="btn gold" onclick="claimToy()">🎁 Забрать награду: 700 💰</button>'
+      :(S.questToyClaimed?'<p>🏅 Квест закрыт, награда получена.</p>':'')); }
+const TIERS={'Бета':7,'Дельта':13,'Усмиритель':20,'Альфа':26,'Глава Альфа':33,'Менеджер':40,'Прототип':46,'Спонсор бета':53,'Спонсор':60,'Альфа спонсор':66,'Омега':80};
+function renderTiers(){ const b=document.getElementById('tierList'); b.innerHTML='';
+  for(const [n,v] of Object.entries(TIERS)){ const e=document.createElement('button');
+    e.innerHTML='<b>'+n+'</b><span>'+v+' ⭐</span>'; e.onclick=()=>buyTier(n); b.appendChild(e);} }
+function go(t){
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',b.dataset.t===t));
+  ['menu','story','durak','chess','shop'].forEach(s=>
+    document.getElementById('t-'+s).classList.toggle('hidden',s!==t));
+  if(t==='shop') renderTiers();
+  if(t==='menu') questCard();
+  if(t==='story'&&!document.getElementById('sceneBox').dataset.built) openChapter(S.story);
+  if(t!=='story') endPlay();
+  heroInfo(); }
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.t));
+heroInfo();
+
+// ================= SVG-ЗАСТАВКИ =================
+const NS='http://www.w3.org/2000/svg';
+function SV(p,t,a){ const e=document.createElementNS(NS,t);
+  for(const k in a) e.setAttribute(k,a[k]); p.appendChild(e); return e; }
+function svgDude(svg,x,y,s,col,limb,hunched,scarf){
+  const hy=y-s*1.9, shy=y-s*1.1, py=y-s*0.15, lean=hunched?s*0.4:0;
+  SV(svg,'line',{x1:x-s*0.15,y1:py,x2:x-s*0.55,y2:y,stroke:limb,'stroke-width':s*0.3,'stroke-linecap':'round'});
+  SV(svg,'line',{x1:x+s*0.15,y1:py,x2:x+s*0.55,y2:y,stroke:limb,'stroke-width':s*0.3,'stroke-linecap':'round'});
+  SV(svg,'line',{x1:x,y1:shy,x2:x+lean*0.3,y2:py,stroke:col,'stroke-width':s*0.5,'stroke-linecap':'round'});
+  SV(svg,'line',{x1:x-s*0.1,y1:shy,x2:x-s*0.9,y2:shy+s*0.8,stroke:limb,'stroke-width':s*0.28,'stroke-linecap':'round'});
+  SV(svg,'line',{x1:x+s*0.1,y1:shy,x2:x+s*0.9,y2:shy+s*0.6,stroke:limb,'stroke-width':s*0.28,'stroke-linecap':'round'});
+  SV(svg,'circle',{cx:x+lean,cy:hy,r:s*0.55,fill:col});
+  SV(svg,'circle',{cx:x+lean+s*0.2,cy:hy-s*0.1,r:s*0.09,fill:'#ffd9a0'});
+  SV(svg,'circle',{cx:x+lean+s*0.42,cy:hy-s*0.08,r:s*0.09,fill:'#ffd9a0'});
+  if(scarf) SV(svg,'rect',{x:x-s*0.5,y:hy+s*0.32,width:s*1.05,height:s*0.26,rx:s*0.13,fill:scarf}); }
+function svgTreeSimple(svg,cx,cy,s,lit){
+  const tri=(y1,w1,y2)=>SV(svg,'polygon',{points:cx+','+y1+' '+(cx-w1)+','+y2+' '+(cx+w1)+','+y2,fill:'#1c3a26'});
+  tri(cy-s*2.6,s*0.55,cy-s*1.4); tri(cy-s*2.0,s*0.9,cy-s*0.7); tri(cy-s*1.5,s*1.25,cy);
+  SV(svg,'rect',{x:cx-s*0.22,y:cy,width:s*0.44,height:s*0.6,fill:'#4a3320'});
+  const st=SV(svg,'text',{x:cx-s*0.5,y:cy-s*2.7,'font-size':s*1.0,fill:lit?'#ffe27a':'#3a4a5e'});
+  st.textContent=lit?'★':'☆';
+  const spots=[[cx-s*1.7,cy-s*1.1],[cx+s*1.7,cy-s*1.2],[cx-s*1.3,cy-s*2.0],
+    [cx+s*1.4,cy-s*2.3],[cx-s*0.5,cy-s*3.0],[cx+s*0.8,cy-s*0.5],[cx-s*2.1,cy-s*0.4]];
+  spots.forEach((p,i)=>{ const t=SV(svg,'text',{x:p[0]-s*0.5,y:p[1],'font-size':s*0.9,
+    opacity:S.toyGot.includes(i)?1:0.3}); t.textContent=TOYEMO[i]; }); }
+function clearScene(id){ const s=document.getElementById(id); s.innerHTML=''; return s; }
+function sceneBG(svg,moon,room){
+  SV(svg,'rect',{width:320,height:130,fill:room?'#141018':'#0a1220'});
+  if(moon) SV(svg,'circle',{cx:272,cy:26,r:12,fill:'#e8f0ff'});
+  if(room){
+    SV(svg,'rect',{y:96,width:320,height:34,fill:'#2a2028'});
+    SV(svg,'rect',{x:30,y:34,width:44,height:44,fill:'#0e1a2c',stroke:'#3a4a5e','stroke-width':3});
+    SV(svg,'rect',{x:200,y:70,width:70,height:8,fill:'#4a3a30'});
+    SV(svg,'rect',{x:206,y:78,width:6,height:26,fill:'#3a2e26'});
+    SV(svg,'rect',{x:258,y:78,width:6,height:26,fill:'#3a2e26'});
+  } else { SV(svg,'rect',{y:104,width:320,height:26,fill:'#c8dcf0'}); } }
+
+function askRiddle(q,cb){
+  const ov=document.createElement('div');
+  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:99;display:flex;align-items:center;justify-content:center;padding:16px;';
+  const c=document.createElement('div');
+  c.style.cssText='background:#141b26;border:1px solid #26364a;border-radius:14px;padding:16px;max-width:340px;width:100%;';
+  c.innerHTML='<p style="font-size:14px;color:#e8f0f6">🧩 '+q+'</p>';
+  const inp=document.createElement('input');
+  inp.style.cssText='width:100%;padding:10px;border-radius:8px;border:1px solid #26364a;background:#1d2634;color:#e8f0f6;font-size:14px;margin:8px 0;';
+  const ok=document.createElement('button');
+  ok.className='btn'; ok.textContent='Ответить';
+  c.appendChild(inp); c.appendChild(ok); ov.appendChild(c); document.body.appendChild(ov);
+  ok.onclick=()=>{ const v=inp.value; ov.remove(); cb(v); };
+}
+</script>
+<script>
+// ================= СЮЖЕТ: КАНВАС-ДВИЖОК =================
+const GC={W:480,H:270,raf:null};
+const cvs=document.createElement('canvas');
+let pc=null;
+function stopPlay(){ if(GC.raf){ cancelAnimationFrame(GC.raf); GC.raf=null; } }
+function endPlay(){ if(pc){ try{window.removeEventListener('keydown',pc.kd);window.removeEventListener('keyup',pc.ku);}catch(e){} }
+  stopPlay(); pc=null; }
+
+function drawStickC(ctx,e,moving){
+  const s=e.s||14, ph=e.ph||0;
+  const leg=Math.sin(moving?ph:0)*s*0.5, arm=Math.sin((moving?ph:0)+Math.PI)*s*0.4;
+  const ca=Math.cos(e.ang||0), sa=Math.sin(e.ang||0);
+  const P=(dx,dy)=>[e.x+dx*ca-dy*sa, e.y+dx*sa+dy*ca];
+  ctx.strokeStyle=e.limb; ctx.lineWidth=Math.max(3,s*0.28); ctx.lineCap='round';
+  const f1=P(-s*0.15,-s*0.15-leg*0.5), f2=P(s*0.15,-s*0.15+leg*0.5);
+  const k1=P(-s*0.15,s*0.15), k2=P(s*0.15,s*0.15);
+  ctx.beginPath();ctx.moveTo(k1[0],k1[1]);ctx.lineTo(f1[0],f1[1]);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(k2[0],k2[1]);ctx.lineTo(f2[0],f2[1]);ctx.stroke();
+  ctx.fillStyle=e.limb;
+  ctx.beginPath();ctx.arc(f1[0],f1[1],s*0.18,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(f2[0],f2[1],s*0.18,0,7);ctx.fill();
+  ctx.strokeStyle=e.col; ctx.lineWidth=Math.max(4,s*0.5);
+  const sh=P(0,-s*1.1), pel=P(0,-s*0.15);
+  ctx.beginPath();ctx.moveTo(sh[0],sh[1]);ctx.lineTo(pel[0],pel[1]);ctx.stroke();
+  let h1,h2;
+  if(e.zombie){ h1=P(s*0.9,-s*0.6+arm*0.3); h2=P(s*1.1,-s*0.2-arm*0.3); }
+  else { h1=P(-s*0.9,-s*0.6+arm*0.5); h2=P(s*0.9,-s*0.6-arm*0.5); }
+  const e1=P(s*0.2,-s*1.1), e2=P(s*0.2,-s*0.5);
+  ctx.strokeStyle=e.limb; ctx.lineWidth=Math.max(3,s*0.26);
+  ctx.beginPath();ctx.moveTo(sh[0],sh[1]);ctx.lineTo(e1[0],e1[1]);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(e1[0],e1[1]);ctx.lineTo(h1[0],h1[1]);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(sh[0],sh[1]);ctx.lineTo(e2[0],e2[1]);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(e2[0],e2[1]);ctx.lineTo(h2[0],h2[1]);ctx.stroke();
+  ctx.fillStyle=e.limb;
+  ctx.beginPath();ctx.arc(h1[0],h1[1],s*0.18,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(h2[0],h2[1],s*0.18,0,7);ctx.fill();
+  const hd=P(s*0.9+(e.zombie?s*0.3:0),-s*1.9);
+  ctx.fillStyle=e.hit>0?'#ffffff':e.col;
+  ctx.beginPath();ctx.arc(hd[0],hd[1],s*0.55,0,7);ctx.fill();
+  const gd=P(s*1.35,-s*1.75), gd2=P(s*1.35,-s*1.55);
+  ctx.fillStyle=e.zombie?'#ff5b4d':'#ffd9a0';
+  ctx.beginPath();ctx.arc(gd[0],gd[1],s*0.1,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(gd2[0],gd2[1],s*0.1,0,7);ctx.fill();
+  if(e.scarf){ const sc1=P(-s*0.5,-s*1.55), sc2=P(s*0.55,-s*1.55);
+    ctx.strokeStyle=e.scarf; ctx.lineWidth=s*0.26;
+    ctx.beginPath();ctx.moveTo(sc1[0],sc1[1]);ctx.lineTo(sc2[0],sc2[1]);ctx.stroke(); } }
+
+function drawTreeC(ctx,cx,cy,s,lit){
+  ctx.fillStyle='#1c3a26';
+  for(const [y1,w1,y2] of [[cy-s*2.6,s*0.55,cy-s*1.4],[cy-s*2.0,s*0.9,cy-s*0.7],[cy-s*1.5,s*1.25,cy]]){
+    ctx.beginPath();ctx.moveTo(cx,y1);ctx.lineTo(cx-w1,y2);ctx.lineTo(cx+w1,y2);ctx.closePath();ctx.fill(); }
+  ctx.fillStyle='#4a3320'; ctx.fillRect(cx-s*0.22,cy,s*0.44,s*0.6);
+  ctx.fillStyle=lit?'#ffe27a':'#3a4a5e'; ctx.font=(s*1.1)+'px serif';
+  ctx.fillText(lit?'★':'☆',cx-s*0.5,cy-s*2.6);
+  const spots=[[cx-s*1.7,cy-s*1.1],[cx+s*1.7,cy-s*1.2],[cx-s*1.3,cy-s*2.0],
+    [cx+s*1.4,cy-s*2.3],[cx-s*0.5,cy-s*3.0],[cx+s*0.8,cy-s*0.5],[cx-s*2.1,cy-s*0.4]];
+  ctx.font=(s*0.9)+'px serif';
+  spots.forEach((p,i)=>{ ctx.globalAlpha=S.toyGot.includes(i)?1:0.3;
+    ctx.fillText(TOYEMO[i],p[0]-s*0.45,p[1]+s*0.3); ctx.globalAlpha=1; }); }
+
+function darknessCut(ctx,px,py,ang){
+  ctx.save(); ctx.globalCompositeOperation='destination-out';
+  const g=ctx.createRadialGradient(px,py,10,px,py,70);
+  g.addColorStop(0,'rgba(0,0,0,1)'); g.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=g; ctx.beginPath();ctx.arc(px,py,70,0,7);ctx.fill();
+  ctx.beginPath();ctx.moveTo(px,py);
+  for(let i=0;i<=10;i++){ const a=ang-0.65+1.3*i/10;
+    ctx.lineTo(px+Math.cos(a)*230,py+Math.sin(a)*230); }
+  ctx.closePath(); ctx.globalAlpha=0.85; ctx.fill(); ctx.restore(); }
+
+// ---------- Главы ----------
+const CHAPTERS=[
+ {type:'text',
+  title:'Глава 1. Полночь',
+  art(){ const s=clearScene('sceneBox'); sceneBG(s,false,true);
+    svgDude(s,90,92,15,'#3f8fc4','#2e6c94',false,'#e0554d');
+    SV(s,'circle',{cx:52,cy:56,r:5,fill:'#ffe27a',opacity:0.7});
+    return '<span class="dlg fadeIn"><span class="who">Глава 1. Полночь</span>Полночь 31 декабря. Твоя комната: за окном метель, на столе остывший чай. Город замело по колено, и только твоё окно ещё светит. Батарейки в фонарике на пределе — но идти всё равно надо.</span><span class="dlg"><span class="who">Голос из радио:</span>«Внимание, жители… ёлка на площади погасла. Игрушки пропали. Повторяем: ёлка погасла. Новый год отменя—» — помехи обрывают голос, и в тишине слышно только, как скребётся что-то за дверью.</span><i>Возьми фонарик — пора.</i>'; }},
+ {type:'play',kind:'room',
+  intro:'Квартира: собери две игрушки (Джейсон Вурхиз и Скромник), две пасхалки и зелье, восстановись у звёздочки ★ и дойди до двери справа. За дверью уже скребётся тварь — не дай ей подойти.',
+  done:'Ты вышел в подъезд. Дверь за спиной захлопнулась.'},
+ {type:'play',kind:'corridor',
+  intro:'Подъезд: узкие пролёты, три твари на лестнице. Найди Грамилу и пасхалку и добеги до выхода наверху.',
+  done:'Лестница кончилась. Ты толкнул дверь подъезда — и мороз хлестнул в лицо.'},
+ {type:'text',
+  title:'Глава 2. Морозные улицы',
+  art(){ const s=clearScene('sceneBox'); sceneBG(s,true,false);
+    svgDude(s,70,100,15,'#3f8fc4','#2e6c94',false,'#e0554d');
+    svgDude(s,250,100,14,'#8fae7e','#6c8a5e',true);
+    svgDude(s,300,98,13,'#9a6a8e','#7a4f70',false);
+    return '<span class="dlg fadeIn"><span class="who">Глава 2. Морозные улицы</span>Улица встречает морозом и тенями. Мёрзлые зомби бродят у подъездов, снежные бегуны несутся нехорошо быстро, а по переулку скользят заражённые. Фонарь у входа мигает, будто боится.</span><i>Прицел тебе в руку. Стена, кстати, кажется, прислонилась к той стене впереди — как всегда.</i>'; }},
+ {type:'play',kind:'street',
+  intro:'Улица: перебей 6 тварей, найди Стену и пасхалку. Твари бродят сами, но завидят тебя — пойдут в атаку. Подбираешь 🧪 — зелье в карман (максимум три).',
+  done:'Улица затихла. Впереди — старый двор.'},
+ {type:'text',
+  title:'Глава 3. Старик у окна',
+  art(){ const s=clearScene('sceneBox'); sceneBG(s,false,false);
+    SV(s,'rect',{x:20,y:60,width:34,height:40,fill:'#1a2a44',stroke:'#3a4a5e','stroke-width':2});
+    SV(s,'rect',{x:26,y:66,width:8,height:10,fill:'#ffe27a',opacity:0.9});
+    svgDude(s,140,100,15,'#8fae7e','#6c8a5e',false,'#7d9bb5');
+    return '<span class="dlg fadeIn"><span class="who">Старик у горящего окна:</span>«Зажги ёлку на площади — верни людям Новый год. Семь игрушек рассыпаны по тьме: две были в твоей квартире, одну ты уже нашёл в подъезде, Стену ты снял со стены — эх, жаль её. Остались три: их держат стражи площади. За каждую победную загадку страж отдаст игрушку.»</span><span class="dlg"><span class="who">Старик:</span>«Дорога лежит через переулок — там снежные бегуны и йети. Потом старый мост — держись настила, под ним река, а в реке не только рыба. И только потом — площадь.»</span>'; }},
+ {type:'play',kind:'alley',
+  intro:'Переулок: пять тварей, среди них йети — медленный, но страшный. Подбери пасхалку и зелье. Коли всех пятерых — и путь открыт.',
+  done:'Переулок стих. Впереди темнеет старый мост.'},
+ {type:'play',kind:'bridge',
+  intro:'Мост: узкий настил над рекой. Четыре твари — не свались вниз. Найди последнюю пасхалку на дальней опоре.',
+  done:'Мост пройден. Впереди — площадь с ёлкой.'},
+ {type:'text',
+  title:'Глава 4. Площадь',
+  art(){ const s=clearScene('sceneBox'); sceneBG(s,false,false);
+    SV(s,'rect',{x:20,y:60,width:34,height:40,fill:'#1a2a44',stroke:'#3a4a5e','stroke-width':2});
+    SV(s,'rect',{x:26,y:66,width:8,height:10,fill:'#ffe27a',opacity:0.9});
+    svgDude(s,140,100,15,'#8fae7e','#6c8a5e',false,'#7d9bb5');
+    svgTreeSimple(s,260,104,20,false);
+    return '<span class="dlg fadeIn"><span class="who">Старик (по радио):</span>«Ты почти на месте. На площади — три стражи. Каждая падёт от выстрела, но отдаст игрушку только за отгаданную загадку. Ответы простые — они про Новый год. Не спеши, подумай.»</span><i>Три стражи. Три загадки. Три игрушки: Дед Мороз, Снегурочка и Снеговик.</i>'; }},
+ {type:'play',kind:'square',
+  intro:'Площадь: застрели 3 стражей — после каждого загадка зажжёт игрушку. Найди последнюю пасхалку. Ёлка ждёт справа.',
+  done:'Площадь свободна.'},
+ {type:'text',final:true,
+  title:'Финал. Ёлка',
+  art(){ const s=clearScene('sceneBox'); sceneBG(s,true,false);
+    svgTreeSimple(s,160,104,26,S.toyGot.length>=7);
+    const t=S.toyGot.length;
+    return '<span class="dlg fadeIn"><span class="who">Финал. Ёлка</span>'+
+      (t>=7
+        ?'🎆 <b>ЁЛКА ЗАГОРЕЛАСЬ!</b> Все семь игрушек на месте: '+TOYS.join(', ')+'. Джейсон, Скромник, Грамила, Стена, Дед Мороз, Снегурочка и Снеговик — вся компания на ёлке, и полночь снова праздник. Далеко-далеко, над мёртвым городом, расцветает первый салют.'
+        :'🌌 Ёлка ожила частично: зажглось '+t+' из 7 игрушек ('+(t?S.toyGot.map(i=>TOYS[i]).join(', '):'пока никого')+'). Остальные ждут в городе — можно перепройти сцены кнопкой «Сначала» и дособрать их.')+
+      '</span><i>Сюжет пройден. Квест ёлки — внутри этих сцен.</i>'; }}
+];
+
+function openChapter(i){
+  document.getElementById('sceneBox').dataset.built='1';
+  endPlay(); S.story=i; save();
+  const ch=CHAPTERS[i]; if(!ch) return;
+  const nxt=document.getElementById('storyNext');
+  if(ch.type==='text'){
+    document.getElementById('playBox').innerHTML='';
+    document.getElementById('storyTxt').innerHTML=ch.art();
+    nxt.classList.remove('hidden');
+    nxt.textContent=ch.final?'🎉 Финал':'Дальше ▶';
+    nxt.onclick=()=>{
+      if(ch.final){
+        if(!S.questSent){ S.questSent=true; save();
+          sendToBot({type:'quest_win',bosses:3,eggs:S.eggs,bonus:300+S.eggs*100}); }
+        if(S.eggs>=EGGS_TOTAL) giveAch('eggsAll');
+        giveAch('ny'); sndWin(); go('menu'); return; }
+      openChapter(i+1); };
+  } else startPlayScene(ch,i);
+}
+
+// ---------- Бестиарий ----------
+const BEST={zomb:{hp:2,sp:0.45,dmg:8,col:'#8fae7e',limb:'#6c8a5e',r:12,zombie:true},
+            run:{hp:1,sp:1.3,dmg:6,col:'#dfe8f0',limb:'#a8c0d8',r:10},
+            inf:{hp:2,sp:1.0,dmg:10,col:'#9a6a8e',limb:'#7a4f70',r:12,zombie:true},
+            yeti:{hp:4,sp:0.35,dmg:14,col:'#cfe4f5',limb:'#9fc4de',r:16},
+            guard:{hp:6,sp:0.5,dmg:12,col:'#5d7b95',limb:'#3a5a78',r:16}};
+function mkEnemy(kind,x,y){
+  const st=BEST[kind];
+  return {kind,x,y,ang:0,hp:st.hp,sp:st.sp,dmg:st.dmg,col:st.col,limb:st.limb,
+          r:st.r,zombie:st.zombie,s:kind==='guard'||kind==='yeti'?17:14,
+          ph:Math.random()*6,atk:0,hit:0,wT:Math.random()*90}; }
+const R=(x,y,w,h)=>({x,y,w,h});
+
+const RIDDLES=[
+ {q:'Висит на ёлке, светит, но не лампа. Что это?',a:['игрушк','шар']},
+ {q:'Приходит раз в год, а уходит навсегда. Что это?',a:['год','новый']},
+ {q:'Её вешают, чтобы встретить утро праздника. Что это?',a:['гирлянд','ёлк','елк']},
+ {q:'Тает быстрее мороженого, но никто по ней не плачет. Что это?',a:['снежинк','снег']},
+ {q:'Стоит во дворе ледяной страж — не боец, но с морковкой вместо носа. Кто это?',a:['снеговик','снег']},
+ {q:'Без окон, без дверей, полна подарков в полночь. Что это?',a:['сапог','носок','мешок']},
+ {q:'Крутится, вертится, под ногами шуршит, а конфетой так и не стал. Что это?',a:['дождик','дождь']},
+ {q:'Красный нос у него не от мороза. Кто это?',a:['олень','оленя']},
+ {q:'Стучит в дверь зимой, но открывать не просит. Кто это?',a:['дед','мороз']},
+ {q:'Летит — не птица, звенит — не колокол, тает в ладони. Что это?',a:['снежинк','снег']}
+];
+
+// ---------- Запуск сцены ----------
+function startPlayScene(ch,idx){
+  document.getElementById('storyTxt').innerHTML='<i>'+ch.intro+'</i>';
+  document.getElementById('storyNext').classList.add('hidden');
+  const box=document.getElementById('playBox'); box.innerHTML='';
+  cvs.width=GC.W; cvs.height=GC.H; box.appendChild(cvs);
+  pc={kind:ch.kind,ch,idx,frame:0,over:false,
+      px:40,py:200,ang:0,ph:0,hp:100,maxhp:100,ammo:40,pots:1,
+      mvx:0,mvy:0,aim:null,aimHeld:false,light:true,camX:0,
+      bullets:[],enemies:[],eggs:[],potions:[],killed:0,needK:0,
+      flashBtn:{x:GC.W-52,y:8,w:44,h:34},
+      potBtn:{x:GC.W-104,y:8,w:44,h:34},
+      pauseBtn:{x:GC.W-156,y:8,w:44,h:34},
+      joyOrigin:null,msgT:0,msg:'',joyOn:false,kx:0,ky:0,paused:false};
+  if(ch.kind==='room'){
+    pc.MW=GC.W; pc.MH=GC.H;
+    pc.walls=[R(0,0,GC.W,10),R(0,0,10,GC.H),R(0,GC.H-10,GC.W,10),
+      R(150,40,120,26),R(150,40,26,70),R(320,100,110,22)];
+    pc.enemies=[mkEnemy('zomb',380,200)];
+    pc.eggs=[{x:180,y:180,got:false},{x:420,y:60,got:false}];
+    pc.potions=[{x:260,y:150,got:false}];
+    pc.toys=[{i:0,x:110,y:60,got:false},{i:1,x:250,y:220,got:false}];
+    pc.door=R(GC.W-24,120,20,60); pc.star={x:60,y:150};
+  } else if(ch.kind==='corridor'){
+    pc.MW=720; pc.MH=GC.H;
+    pc.walls=[R(0,0,720,10),R(0,0,10,GC.H),R(0,GC.H-10,720,10),
+      R(240,10,22,90),R(240,170,22,90),
+      R(480,10,22,90),R(480,170,22,90)];
+    pc.enemies=[mkEnemy('zomb',300,220),mkEnemy('inf',420,60),mkEnemy('zomb',560,200)];
+    pc.eggs=[{x:640,y:230,got:false}];
+    pc.potions=[{x:120,y:60,got:false}];
+    pc.toys=[{i:2,x:200,y:120,got:false}];
+    pc.door=R(696,110,24,60);
+    pc.star={x:40,y:230};
+  } else if(ch.kind==='street'){
+    pc.MW=960; pc.MH=GC.H;
+    pc.walls=[R(120,40,80,20),R(300,150,90,20),R(60,200,100,20),
+      R(480,60,70,20),R(700,180,120,20),R(430,230,90,20)];
+    pc.needK=6; pc.spawnT=120;
+    pc.eggs=[{x:900,y:230,got:false}];
+    pc.potions=[{x:520,y:210,got:false}];
+    pc.toys=[{i:3,x:60,y:50,got:false}];
+    pc.enemies=[mkEnemy('zomb',380,120),mkEnemy('inf',500,60),
+                mkEnemy('run',640,200),mkEnemy('zomb',820,90)];
+  } else if(ch.kind==='alley'){
+    pc.MW=720; pc.MH=GC.H;
+    pc.walls=[R(160,20,30,70),R(160,120,30,70),R(380,20,30,70),R(380,120,30,70),
+      R(580,120,30,70)];
+    pc.needK=5; pc.spawnT=150;
+    pc.eggs=[{x:660,y:40,got:false}];
+    pc.potions=[{x:80,y:220,got:false}];
+    pc.toys=[];
+    pc.enemies=[mkEnemy('run',300,60),mkEnemy('run',460,180),mkEnemy('inf',560,240),
+                mkEnemy('inf',240,180),mkEnemy('yeti',640,130)];
+  } else if(ch.kind==='bridge'){
+    pc.MW=960; pc.MH=GC.H;
+    pc.walls=[R(0,0,960,64),R(0,206,960,64),
+      R(180,64,22,60),R(180,146,22,60),R(460,64,22,60),R(460,146,22,60),
+      R(760,64,22,60),R(760,146,22,60)];
+    pc.needK=4; pc.spawnT=150;
+    pc.eggs=[{x:900,y:90,got:false}];
+    pc.potions=[{x:340,y:135,got:false}];
+    pc.toys=[];
+    pc.enemies=[mkEnemy('zomb',260,135),mkEnemy('run',520,110),
+                mkEnemy('run',700,180),mkEnemy('yeti',880,150)];
+  } else {
+    pc.MW=960; pc.MH=GC.H;
+    pc.walls=[R(150,80,60,20),R(600,40,80,20)];
+    pc.enemies=[mkEnemy('guard',420,120),mkEnemy('guard',660,200),mkEnemy('guard',880,150)];
+    pc.eggs=[{x:240,y:200,got:false}];
+    pc.potions=[{x:60,y:60,got:false}];
+    pc.toys=[]; pc.treeX=860;
+    pc.riddles=0;
+    pc.riddleOrder=RIDDLES.map((r,i)=>i).sort(()=>Math.random()-0.5); }
+  bindPlayInput();
+  GC.raf=requestAnimationFrame(loopPlay); }
+
+function bindPlayInput(){
+  let moveId=null, aimId=null;
+  const JOY={x:70,y:GC.H-70,r:50}; pc.JOY=JOY;
+  const toXY=e=>{ const r=cvs.getBoundingClientRect();
+    return [(e.clientX-r.left)/r.width*GC.W,(e.clientY-r.top)/r.height*GC.H]; };
+  const inRect=(x,y,rc)=>x>=rc.x&&x<=rc.x+rc.w&&y>=rc.y&&y<=rc.y+rc.h;
+  cvs.onpointerdown=e=>{ e.preventDefault(); const [x,y]=toXY(e);
+    if(!pc||pc.over) return;
+    if(pc.paused){
+      if(y>GC.H/2-40&&y<GC.H/2-10){ pc.paused=false; return; }
+      if(y>GC.H/2+6&&y<GC.H/2+36){ endPlay(); go('menu'); return; }
+      return; }
+    if(inRect(x,y,pc.flashBtn)){ pc.light=!pc.light; return; }
+    if(inRect(x,y,pc.potBtn)){ usePotion(); return; }
+    if(inRect(x,y,pc.pauseBtn)){ pc.paused=true; return; }
+    if(x<GC.W*0.45&&moveId===null){ moveId=e.pointerId;
+      let vx=x-JOY.x, vy=y-JOY.y; const d=Math.hypot(vx,vy);
+      if(d>JOY.r){ vx=vx/d*JOY.r; vy=vy/d*JOY.r; }
+      pc.mvx=vx/JOY.r; pc.mvy=vy/JOY.r; pc.joyOn=true; pc.kx=x; pc.ky=y; }
+    else if(aimId===null){ aimId=e.pointerId; pc.aim=[x+pc.camX,y]; pc.aimHeld=true; shoot(); } };
+  cvs.onpointermove=e=>{ if(!pc||pc.over) return;
+    if(e.pointerId===moveId){ const [x,y]=toXY(e);
+      let vx=x-JOY.x, vy=y-JOY.y; const d=Math.hypot(vx,vy);
+      if(d>JOY.r){ vx=vx/d*JOY.r; vy=vy/d*JOY.r; }
+      pc.mvx=vx/JOY.r; pc.mvy=vy/JOY.r; pc.kx=x; pc.ky=y; }
+    else if(e.pointerId===aimId){ const [x,y]=toXY(e); pc.aim=[x+pc.camX,y]; } };
+  const up=e=>{ if(e.pointerId===moveId){moveId=null;pc.mvx=0;pc.mvy=0;pc.joyOn=false;}
+    else if(e.pointerId===aimId){aimId=null;pc.aimHeld=false;} };
+  cvs.onpointerup=up; cvs.onpointercancel=up;
+  pc.keys={};
+  pc.kd=e=>{ if(!pc||pc.over) return; if(e.key==='Escape') pc.paused=!pc.paused;
+    pc.keys[e.key.toLowerCase()]=true;
+    if(e.key===' ') shoot(); };
+  pc.ku=e=>{ if(pc) pc.keys[e.key.toLowerCase()]=false; };
+  window.addEventListener('keydown',pc.kd); window.addEventListener('keyup',pc.ku);
+  cvs.onmousemove=e=>{ if(pc&&!pc.over&&!pc.aim){ const [x,y]=toXY(e); pc.aim=[x+pc.camX,y]; } };
+  cvs.onmousedown=e=>{ if(pc&&!pc.over&&!pc.paused) shoot(); }; }
+
+function usePotion(){
+  if(!pc||pc.over||pc.paused) return;
+  if(pc.pots<=0){ pc.msg='🧪 Зелий нет — их надо искать в сценах.'; pc.msgT=90; return; }
+  if(pc.hp>=pc.maxhp){ pc.msg='🧪 Здоровье и так полное.'; pc.msgT=90; return; }
+  pc.pots--; pc.hp=Math.min(pc.maxhp,pc.hp+40); sndPick();
+  pc.msg='🧪 Зелье выпито: +40 HP'; pc.msgT=90; }
+
+function shoot(){
+  if(!pc||pc.over||pc.paused||pc.ammo<=0) return;
+  pc.ammo--; sndShot();
+  const tx=(pc.aim?pc.aim[0]:pc.px+50), ty=(pc.aim?pc.aim[1]:pc.py);
+  const dx=tx-pc.px, dy=ty-pc.py, d=Math.hypot(dx,dy)||1;
+  pc.bullets.push({x:pc.px+dx/d*16,y:pc.py+dy/d*16,vx:dx/d*7,vy:dy/d*7,life:90}); }
+
+function askGuardRiddle(ti){
+  const r=RIDDLES[ti];
+  askRiddle(r.q,ans=>{
+    if(ans&&r.a.some(a=>ans.toLowerCase().includes(a))){
+      if(!S.toyGot.includes(ti)){ S.toyGot.push(ti); save(); heroInfo(); questCard(); sndPick();
+        if(S.toyGot.length>=7) giveAch('toys7'); }
+      if(pc){ pc.msg='🎄 Зажжена игрушка: '+TOYS[ti]+'!'; pc.msgT=170; }
+      if(pc&&!pc.enemies.length) finishPlay(true);
+    } else {
+      if(pc){ pc.msg='Мимо! Страж ждёт другой ответ…'; pc.msgT=130; sndLose(); }
+      setTimeout(()=>{ if(pc) askGuardRiddle(ti); },800);
+    }});
+}
+
+function loopPlay(){
+  if(!pc) return;
+  GC.raf=requestAnimationFrame(loopPlay);
+  const ctx=cvs.getContext('2d'); pc.frame++;
+  if(pc.paused){ drawScene(ctx); drawPause(ctx); return; }
+  let dx=pc.mvx, dy=pc.mvy;
+  if(pc.keys){ dx=(pc.keys['d']?1:0)-(pc.keys['a']?1:0);
+    dy=(pc.keys['s']?1:0)-(pc.keys['w']?1:0); }
+  const moving=(dx||dy);
+  if(moving) pc.ph+=0.25;
+  pc.px=Math.max(14,Math.min(pc.MW-14,pc.px+dx*1.8));
+  pc.py=Math.max(26,Math.min(pc.MH-14,pc.py+dy*1.8));
+  for(const w of pc.walls){
+    const cx=Math.max(w.x,Math.min(pc.px,w.x+w.w)), cy=Math.max(w.y,Math.min(pc.py,w.y+w.h));
+    const d=Math.hypot(pc.px-cx,pc.py-cy);
+    if(d<12){ if(d<1){pc.px+=2;pc.py+=2;}
+      else { pc.px+=(pc.px-cx)/d*(12-d); pc.py+=(pc.py-cy)/d*(12-d); } } }
+  pc.camX=Math.max(0,Math.min(pc.MW-GC.W,pc.px-GC.W/2));
+  if(pc.aim) pc.ang=Math.atan2(pc.aim[1]-pc.py,pc.aim[0]-pc.px);
+  else if(moving) pc.ang=Math.atan2(dy,dx);
+  if(pc.aimHeld&&pc.frame%8===0) shoot();
+  if(pc.star&&!pc.star.used&&Math.hypot(pc.px-pc.star.x,pc.py-pc.star.y)<18){
+    pc.star.used=true; pc.hp=pc.maxhp; pc.ammo=40; sndPick();
+    pc.msg='★ СОХРАНЕНИЕ. HP и патроны восстановлены.'; pc.msgT=120; }
+  // спавн тварей на открытых сценах
+  if(pc.needK&&pc.killed+pc.enemies.length<pc.needK){
+    pc.spawnT=(pc.spawnT||0)-1;
+    if(pc.spawnT<=0){ pc.spawnT=170+Math.random()*130;
+      const kinds=['zomb','run','inf'];
+      const k=kinds[(Math.random()*kinds.length)|0];
+      let sx,sy;
+      do{ sx=20+Math.random()*(pc.MW-40); sy=30+Math.random()*(pc.MH-46); }
+      while(Math.hypot(sx-pc.px,sy-pc.py)<200);
+      pc.enemies.push(mkEnemy(k,sx,sy)); } }
+  for(const en of pc.enemies){
+    en.ph+=0.1; if(en.hit>0)en.hit--; if(en.atk>0)en.atk--;
+    const d=Math.hypot(pc.px-en.x,pc.py-en.y);
+    if(d<140){ en.ang=Math.atan2(pc.py-en.y,pc.px-en.x); en.sees=true; }
+    else { en.sees=false; en.wT--;
+      if(en.wT<=0){ en.wT=60+Math.random()*90; en.ang=Math.random()*Math.PI*2; }
+      en.x+=Math.cos(en.ang)*en.sp*0.4; en.y+=Math.sin(en.ang)*en.sp*0.4; }
+    if(en.sees&&d>en.r+12){ en.x+=Math.cos(en.ang)*en.sp; en.y+=Math.sin(en.ang)*en.sp; }
+    en.x=Math.max(14,Math.min(pc.MW-14,en.x));
+    en.y=Math.max(26,Math.min(pc.MH-14,en.y));
+    if(d<en.r+12&&en.atk<=0){ en.atk=40; pc.hp-=en.dmg; sndHurt();
+      if(navigator.vibrate) try{navigator.vibrate(30);}catch(e){}
+      pc.msg=pc.hp<=0?'💀 Тварь добралась до тебя…':('🩸 -'+en.dmg+' HP'); pc.msgT=60;
+      if(pc.hp<=0){ pc.hp=0; finishPlay(false); return; } } }
+  for(const b of pc.bullets){
+    b.x+=b.vx; b.y+=b.vy; b.life--;
+    for(const w of pc.walls) if(b.x>w.x&&b.x<w.x+w.w&&b.y>w.y&&b.y<w.y+w.h) b.life=0;
+    for(const en of pc.enemies){
+      if(b.life>0&&Math.hypot(b.x-en.x,b.y-en.y)<en.r+4){
+        en.hp--; en.hit=5; b.life=0;
+        if(en.hp<=0){
+          pc.enemies.splice(pc.enemies.indexOf(en),1); pc.killed++;
+          if(pc.killed===1) giveAch('first_blood');
+          if(pc.killed>=3) giveAch('slayer3');
+          if(en.kind==='yeti'||en.kind==='guard') sndBoss();
+          if(pc.kind==='square'){
+            const ti=4+pc.riddles; pc.riddles++;
+            setTimeout(()=>{ if(pc) askGuardRiddle(ti); },50); } } } } }
+  pc.bullets=pc.bullets.filter(b=>b.life>0&&b.x>0&&b.x<pc.MW&&b.y>0&&b.y<pc.MH);
+  for(const eg of pc.eggs){ if(!eg.got&&Math.hypot(pc.px-eg.x,pc.py-eg.y)<22){
+    eg.got=true; S.eggs++; save(); heroInfo(); sndPick();
+    if(S.eggs>=EGGS_TOTAL) giveAch('eggsAll');
+    pc.msg='🥚 Пасхалка найдена ('+S.eggs+'/'+EGGS_TOTAL+')!'; pc.msgT=110; } }
+  for(const pt of pc.potions){ if(!pt.got&&Math.hypot(pc.px-pt.x,pc.py-pt.y)<20){
+    pt.got=true; sndPick();
+    if(pc.pots<3){ pc.pots++; pc.msg='🧪 Зелье в карман ('+pc.pots+'/3)'; }
+    else { pc.hp=Math.min(pc.maxhp,pc.hp+30); pc.msg='🧪 Карманы полны — зелье выпито: +30 HP'; }
+    pc.msgT=100; } }
+  for(const t of pc.toys){
+    if(t.got||S.toyGot.includes(t.i)){ t.got=true; continue; }
+    if(Math.hypot(pc.px-t.x,pc.py-t.y)<22){
+      t.got=true; S.toyGot.push(t.i); save(); heroInfo(); questCard(); sndPick();
+      if(S.toyGot.length>=7) giveAch('toys7');
+      pc.msg='🎄 Игрушка найдена: '+TOYS[t.i]+' ('+S.toyGot.length+'/7)'; pc.msgT=140; } }
+  if(pc.kind==='room'&&pc.eggs.every(e=>e.got)&&
+     pc.px>pc.door.x-8&&pc.py>pc.door.y&&pc.py<pc.door.y+pc.door.h) return finishPlay(true);
+  if(pc.kind==='corridor'&&pc.px>pc.door.x-8&&pc.py>pc.door.y&&pc.py<pc.door.y+pc.door.h)
+    return finishPlay(true);
+  if((pc.kind==='street'||pc.kind==='alley'||pc.kind==='bridge')&&
+     pc.killed>=pc.needK&&!pc.enemies.length) return finishPlay(true);
+  drawScene(ctx); }
+
+function drawScene(ctx){
+  const K=pc.kind;
+  ctx.fillStyle=K==='room'?'#141018':(K==='corridor'?'#1a1520':'#0a1220');
+  ctx.fillRect(0,0,GC.W,GC.H);
+  ctx.save(); ctx.translate(-pc.camX,0);
+  if(K==='room'){
+    ctx.fillStyle='#0e1a2c'; ctx.fillRect(30,34,44,44);
+    ctx.strokeStyle='#3a4a5e'; ctx.lineWidth=3; ctx.strokeRect(30,34,44,44);
+    ctx.globalAlpha=0.5+0.3*Math.sin(pc.frame*0.05);
+    ctx.fillStyle='#ffe27a'; ctx.fillRect(46,50,8,10); ctx.globalAlpha=1;
+    ctx.fillStyle='#4a3a30'; ctx.fillRect(330,190,90,10);
+  } else if(K==='corridor'){
+    for(let i=0;i<pc.MW;i+=120){
+      ctx.globalAlpha=0.35+0.25*Math.sin(pc.frame*0.05+i*0.7);
+      ctx.fillStyle='#ffe27a'; ctx.beginPath();ctx.arc(i+60,24,7,0,7);ctx.fill(); }
+    ctx.globalAlpha=1;
+    ctx.fillStyle='#2a2028'; for(let i=0;i<pc.MW;i+=48) ctx.fillRect(i,GC.H-14,44,4);
+  } else if(K==='street'){
+    for(let i=0;i<pc.MW;i+=160){
+      ctx.fillStyle='#131b28'; ctx.fillRect(i,20,90,84);
+      ctx.strokeStyle='#26364a'; ctx.lineWidth=2; ctx.strokeRect(i,20,90,84);
+      if((i/160)%2===0){ ctx.globalAlpha=0.4+0.3*Math.sin(pc.frame*0.04+i);
+        ctx.fillStyle='#ffe27a'; ctx.fillRect(i+18,44,10,12);
+        ctx.fillRect(i+58,44,10,12); ctx.globalAlpha=1; } }
+    ctx.fillStyle='#c8dcf0'; ctx.fillRect(0,GC.H-30,pc.MW,30);
+    ctx.fillStyle='#eaf4ff'; ctx.fillRect(0,GC.H-30,pc.MW,6);
+  } else if(K==='alley'){
+    ctx.fillStyle='#11151f';
+    for(let i=0;i<pc.MW;i+=120){ ctx.fillRect(i,10,80,110); }
+    ctx.strokeStyle='#26364a'; ctx.lineWidth=2;
+    for(let i=0;i<pc.MW;i+=120){ ctx.strokeRect(i,10,80,110);
+      ctx.globalAlpha=0.3+0.2*Math.sin(pc.frame*0.06+i);
+      ctx.fillStyle='#7ec8f0'; ctx.fillRect(i+12,26,9,11); ctx.globalAlpha=1; }
+    ctx.fillStyle='#39424f'; ctx.fillRect(0,GC.H-24,pc.MW,24);
+    ctx.fillStyle='#2c333d'; ctx.fillRect(0,GC.H-24,pc.MW,5);
+  } else if(K==='bridge'){
+    ctx.fillStyle='#1a2230'; ctx.fillRect(pc.camX,0,GC.W,64);
+    ctx.fillStyle='#0d1b2a'; ctx.fillRect(pc.camX,GC.H-64,GC.W,64);
+    ctx.strokeStyle='#2b4a63'; ctx.lineWidth=2;
+    for(let i=0;i<pc.MW;i+=26){
+      ctx.beginPath();ctx.moveTo(i+((pc.frame*0.3)%26),GC.H-58);
+      ctx.quadraticCurveTo(i+13+((pc.frame*0.3)%26),GC.H-52,i+26+((pc.frame*0.3)%26),GC.H-58);ctx.stroke(); }
+    ctx.fillStyle='#4a3a2c'; ctx.fillRect(0,64,pc.MW,GC.H-128);
+    ctx.strokeStyle='#3a2e22'; ctx.lineWidth=1;
+    for(let x=0;x<pc.MW;x+=34){ ctx.beginPath();ctx.moveTo(x,66);ctx.lineTo(x,GC.H-66);ctx.stroke(); }
+  } else {
+    for(let i=0;i<pc.MW;i+=160){
+      ctx.fillStyle='#131b28'; ctx.fillRect(i,20,90,84);
+      ctx.strokeStyle='#26364a'; ctx.lineWidth=2; ctx.strokeRect(i,20,90,84);
+      ctx.globalAlpha=0.4+0.3*Math.sin(pc.frame*0.04+i);
+      ctx.fillStyle='#ffe27a'; ctx.fillRect(i+18,44,10,12); ctx.globalAlpha=1; }
+    ctx.fillStyle='#c8dcf0'; ctx.fillRect(0,GC.H-30,pc.MW,30);
+    ctx.fillStyle='#eaf4ff'; ctx.fillRect(0,GC.H-30,pc.MW,6);
+    drawTreeC(ctx,pc.treeX,GC.H-40,30,S.toyGot.length>=7); }
+  ctx.fillStyle=K==='corridor'?'#3a3444':(K==='bridge'?'#5a4a36':'#26364a');
+  for(const w of pc.walls){
+    if(K==='bridge'&&w.h>50) continue;
+    ctx.fillRect(w.x,w.y,w.w,w.h); }
+  if(pc.star&&!pc.star.used){ ctx.fillStyle='#ffe27a'; ctx.font='20px serif';
+    ctx.save(); ctx.translate(pc.star.x,pc.star.y);
+    ctx.rotate(Math.sin(pc.frame*0.05)*0.15); ctx.fillText('★',-7,6); ctx.restore(); }
+  for(const pt of pc.potions){ if(pt.got) continue;
+    ctx.fillStyle='#ff6b5e'; ctx.font='15px serif';
+    ctx.fillText('🧪',pt.x-7,pt.y+5); }
+  for(const eg of pc.eggs){ if(eg.got) continue;
+    const tw=3+Math.sin(pc.frame*0.1)*2;
+    ctx.fillStyle='#ffe27a'; ctx.beginPath();ctx.arc(eg.x,eg.y,tw,0,7);ctx.fill(); }
+  ctx.font='14px serif';
+  for(const t of pc.toys){ if(t.got) continue;
+    ctx.globalAlpha=0.5+0.3*Math.sin(pc.frame*0.1);
+    ctx.strokeStyle='#ffe27a'; ctx.beginPath();ctx.arc(t.x,t.y,12,0,7);ctx.stroke();
+    ctx.globalAlpha=1; ctx.fillText(TOYEMO[t.i],t.x-7,t.y+5); }
+  for(const en of pc.enemies) drawStickC(ctx,en,true);
+  ctx.fillStyle='#ffd9a0';
+  for(const b of pc.bullets){ ctx.beginPath();ctx.arc(b.x,b.y,3,0,7);ctx.fill(); }
+  drawStickC(ctx,{x:pc.px,y:pc.py,s:14,col:'#3f8fc4',limb:'#2e6c94',
+    ang:pc.ang,ph:pc.ph,scarf:'#e0554d',hit:0},(pc.mvx||pc.mvy));
+  if(pc.kind==='room'){ ctx.fillStyle='#4a3320';
+    ctx.fillRect(pc.door.x,pc.door.y,pc.door.w,pc.door.h); }
+  if(pc.kind==='corridor'){ ctx.fillStyle='#4a3320';
+    ctx.fillRect(pc.door.x,pc.door.y,pc.door.w,pc.door.h);
+    ctx.fillStyle='#ffe27a'; ctx.font='11px sans-serif';
+    ctx.fillText('ВЫХОД',pc.door.x-4,pc.door.y-4); }
+  if(pc.light&&pc.kind!=='room'&&pc.kind!=='corridor'){
+    ctx.save(); ctx.fillStyle='rgba(4,8,18,0.88)'; ctx.fillRect(pc.camX,0,GC.W,GC.H);
+    darknessCut(ctx,pc.px,pc.py,pc.ang); ctx.restore(); }
+  ctx.restore();
+  if(pc.aim&&!pc.paused){ const sx=pc.aim[0]-pc.camX;
+    ctx.strokeStyle='#ff6b5e'; ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.arc(sx,pc.aim[1],8,0,7);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(sx-12,pc.aim[1]);ctx.lineTo(sx+12,pc.aim[1]);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(sx,pc.aim[1]-12);ctx.lineTo(sx,pc.aim[1]+12);ctx.stroke(); }
+  const J=pc.JOY;
+  ctx.strokeStyle='rgba(255,255,255,0.35)'; ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(J.x,J.y,J.r,0,7);ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,0.15)';
+  ctx.beginPath();ctx.arc(J.x,J.y,J.r,0,7);ctx.fill();
+  if(pc.joyOn){ ctx.fillStyle='rgba(255,255,255,0.6)';
+    ctx.beginPath();ctx.arc(pc.kx,pc.ky,16,0,7);ctx.fill(); }
+  else { ctx.fillStyle='rgba(255,255,255,0.4)';
+    ctx.beginPath();ctx.arc(J.x,J.y,16,0,7);ctx.fill(); }
+  const fb=pc.flashBtn;
+  ctx.fillStyle=pc.light?'#ffe27a':'#3a4a5e'; ctx.fillRect(fb.x,fb.y,fb.w,fb.h);
+  ctx.fillStyle='#0a0e16'; ctx.font='13px sans-serif'; ctx.fillText('🔆',fb.x+15,fb.y+22);
+  const pb=pc.potBtn;
+  ctx.fillStyle=pc.pots>0?'#ff8f7d':'#3a4a5e'; ctx.fillRect(pb.x,pb.y,pb.w,pb.h);
+  ctx.fillStyle='#0a0e16'; ctx.fillText('🧪'+pc.pots,pb.x+6,pb.y+22);
+  const qb=pc.pauseBtn;
+  ctx.fillStyle='#3a4a5e'; ctx.fillRect(qb.x,qb.y,qb.w,qb.h);
+  ctx.fillStyle='#e8f0f6'; ctx.fillText('⏸',qb.x+15,qb.y+22);
+  ctx.fillStyle='rgba(0,0,0,0.5)'; ctx.fillRect(6,6,238,20);
+  ctx.fillStyle='#ff6b5e'; ctx.fillRect(8,10,216*pc.hp/pc.maxhp,12);
+  ctx.fillStyle='#e8f0f6'; ctx.font='11px sans-serif';
+  ctx.fillText('HP '+pc.hp+' • Патроны '+pc.ammo+
+    (pc.needK?' • Убито '+pc.killed+'/'+pc.needK:''),10,20);
+  if(pc.msgT>0){ pc.msgT--;
+    ctx.fillStyle='rgba(0,0,0,0.85)'; ctx.fillRect(0,GC.H-24,GC.W,24);
+    ctx.fillStyle='#fff'; ctx.font='12px monospace'; ctx.fillText(pc.msg,10,GC.H-8); } }
+
+function drawPause(ctx){
+  ctx.fillStyle='rgba(0,0,0,0.72)'; ctx.fillRect(0,0,GC.W,GC.H);
+  ctx.fillStyle='#e8f0f6'; ctx.font='bold 18px sans-serif'; ctx.textAlign='center';
+  ctx.fillText('ПАУЗА',GC.W/2,GC.H/2-56);
+  ctx.fillStyle='#3fae6a'; ctx.fillRect(GC.W/2-90,GC.H/2-40,180,30);
+  ctx.fillStyle='#fff'; ctx.font='14px sans-serif'; ctx.fillText('▶ Продолжить',GC.W/2,GC.H/2-20);
+  ctx.fillStyle='#b0453c'; ctx.fillRect(GC.W/2-90,GC.H/2+6,180,30);
+  ctx.fillStyle='#fff'; ctx.fillText('⌂ Выйти в меню',GC.W/2,GC.H/2+26);
+  ctx.textAlign='left'; }
+
+function finishPlay(win){
+  if(!pc) return;
+  pc.over=true; endPlay();
+  const ch=CHAPTERS[pc.idx], idx=pc.idx;
+  if(win){
+    if((pc.kind==='street'||pc.kind==='alley'||pc.kind==='bridge')&&pc.killed>0)
+      sendToBot({type:'monster_kill',monster:'Твари',reward:Math.min(pc.killed*60,400)});
+    document.getElementById('storyTxt').innerHTML='<i>'+(ch.done||'Сцена пройдена!')+'</i>';
+    const nxt=document.getElementById('storyNext');
+    nxt.classList.remove('hidden'); nxt.textContent='Дальше ▶';
+    nxt.onclick=()=>openChapter(idx+1);
+    sndWin();
+  } else {
+    document.getElementById('storyTxt').innerHTML='<i>💀 Твари добрались до тебя. Попробуй сцену заново.</i>';
+    const nxt=document.getElementById('storyNext');
+    nxt.classList.remove('hidden'); nxt.textContent='⟲ Заново';
+    nxt.onclick=()=>openChapter(idx);
+    sndLose(); }
+  pc=null; }
+
+function claimToy(){
+  if(S.questToyClaimed||S.toyGot.length<7) return;
+  S.questToyClaimed=true; S.gold+=700; save(); heroInfo(); questCard(); sndWin();
+  giveAch('quest');
+  sendToBot({type:'quest_toy',toys:7,bonus:700}); }
+</script>
+<script>
+// ================= ДУРАК: подкидной / переводной / на двоих =================
+const DIFFS=['Легко','Нормально','Кошмар'];
+const RANKS=['6','7','8','9','10','В','Д','К','Т'];
+const SUITS=['♠','♥','♦','♣'];
+const rVal=r=>RANKS.indexOf(r);
+let D=null;
+function durakMenu(){
+  document.getElementById('durakState').textContent='Выбери режим и сложность';
+  document.getElementById('durakArea').innerHTML=
+    '<div class="row"><button class="btn gray" onclick="newDurak(0)">🃏 Подкидной (бот)</button>'+
+    '<button class="btn gray" onclick="newDurak(1)">🔄 Переводной (бот)</button></div>'+
+    '<div class="row"><button class="btn gray" onclick="newDurak(2)">👥 На двоих</button></div>'+
+    '<p style="font-size:12px;color:#8fa3b8">На двоих: два игрока по очереди на одном устройстве, карты соперника скрыты до передачи хода.</p>'+
+    '<div class="row"><button class="btn gray" onclick="newDurak(4)">🤖 Легко</button>'+
+    '<button class="btn gray" onclick="newDurak(5)">🤖 Нормально</button>'+
+    '<button class="btn gray" onclick="newDurak(6)">🤖 Кошмар</button></div>'; }
+function newDurak(v){
+  const bots={0:0,3:0,4:0,5:1,6:2};
+  const twoP=v===2, transl=v===1;
+  const diff=bots[v]!==undefined?bots[v]:1;
+  const deck=[];
+  for(const s of SUITS) for(const r of RANKS) deck.push({r,s});
+  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));
+    [deck[i],deck[j]]=[deck[j],deck[i]];}
+  D={deck,trump:deck[deck.length-1].s,diff,twoP,transl,
+     hands:[deck.splice(0,6),deck.splice(0,6)],table:[],
+     attack:0,phase:'attack',over:false,cur:0,hidden:false,takenByBot:0};
+  dlog('🃏 Партия началась. Режим: '+(twoP?'на двоих':transl?'переводной':'подкидной')+
+       ', сложность: '+DIFFS[diff]+'. Козырь: '+D.trump);
+  dShow(); }
+function beats(a,b){ if(a.s===b.s) return rVal(b.r)>rVal(a.r);
+  return b.s===D.trump&&a.s!==D.trump; }
+function dlog(m){ const a=document.getElementById('durakArea');
+  let lg=a.querySelector('.dlog');
+  if(!lg){ lg=document.createElement('div'); lg.className='log dlog';
+    lg.style.height='110px'; a.insertBefore(lg,a.firstChild); }
+  lg.innerHTML+='<div>'+m+'</div>'; lg.scrollTop=lg.scrollHeight; }
+function dShow(){
+  const a=document.getElementById('durakArea'); a.innerHTML='';
+  const lg=document.createElement('div'); lg.className='log dlog';
+  lg.style.height='110px'; a.appendChild(lg);
+  for(const row of D.dlogRows||[]) lg.innerHTML+='<div>'+row+'</div>';
+  const tb=document.createElement('div'); tb.className='hand'; a.appendChild(tb);
+  for(const p of D.table){
+    const at=document.createElement('button'); at.className='tcard';
+    at.textContent=p.atk.r+p.atk.s; tb.appendChild(at);
+    if(p.def){ const df=document.createElement('button'); df.className='tcard def';
+      df.textContent=p.def.r+p.def.s; tb.appendChild(df); } }
+  if(!D.twoP&&D.cur===1&&!D.over){
+    const st=document.createElement('p'); st.style.fontSize='13px';
+    st.textContent='🤖 Ходит бот…'; a.appendChild(st); return; }
+  if(D.hidden){ const ov=document.createElement('button'); ov.className='btn';
+    ov.textContent='👁 Мой ход (игрок '+(D.cur+1)+')';
+    ov.onclick=()=>{ D.hidden=false; dShow(); }; a.appendChild(ov);
+    const hb=document.createElement('div'); hb.className='hand'; a.appendChild(hb);
+    D.hands[D.cur].forEach(()=>{ const b=document.createElement('button');
+      b.textContent='🂠'; b.disabled=true; hb.appendChild(b); });
+    return; }
+  const cur=D.cur;
+  const st=document.createElement('p'); st.style.fontSize='13px';
+  st.innerHTML='Карты игрока '+(cur+1)+': колода '+D.deck.length+
+    ' • у соперника '+D.hands[1-cur].length+' • козырь '+D.trump;
+  a.appendChild(st);
+  const hb=document.createElement('div'); hb.className='hand'; a.appendChild(hb);
+  D.hands[cur].forEach((c,i)=>{ const b=document.createElement('button');
+    b.textContent=c.r+c.s; b.onclick=()=>dPlay(cur,i); hb.appendChild(b); });
+  const br=document.createElement('div'); br.className='row'; a.appendChild(br);
+  const take=document.createElement('button'); take.className='btn red';
+  take.textContent='Взять карты'; take.onclick=()=>dTake(cur); br.appendChild(take);
+  const pass=document.createElement('button'); pass.className='btn gray';
+  pass.textContent='Бито / Пас'; pass.onclick=()=>dPass(cur); br.appendChild(pass);
+  if(D.transl&&D.phase==='defend'){
+    const canTr=D.hands[cur].some(c=>c.r===D.table[0].atk.r);
+    const tr=document.createElement('button'); tr.className='btn';
+    tr.textContent='🔄 Перевести атаку'; tr.disabled=!canTr;
+    tr.onclick=()=>dTransfer(cur); a.appendChild(tr); }
+  dButtons(cur); }
+function dButtons(cur){
+  const a=document.getElementById('durakArea');
+  const isDef=D.phase==='defend', isAtk=(D.phase==='attack'||D.phase==='add');
+  const isTurn=(D.attack===cur&&isAtk)||(D.attack!==cur&&isDef);
+  a.querySelectorAll('.row .btn').forEach(b=>{
+    if(b.textContent.includes('Взять')) b.disabled=!(isDef&&isTurn);
+    if(b.textContent.includes('Бито')) b.disabled=!(isAtk&&isTurn&&D.table.length>0); }); }
+function dPlay(cur,i){
+  if(D.over||D.hidden) return;
+  const isDef=D.phase==='defend', isAtk=(D.phase==='attack'||D.phase==='add');
+  const isTurn=(D.attack===cur&&isAtk)||(D.attack!==cur&&isDef);
+  if(!isTurn){ dlog('Сейчас не твой ход.'); return; }
+  const c=D.hands[cur][i];
+  if(isAtk){
+    if(D.table.length&&D.table[0].atk.r!==c.r){ dlog('Подкидывать можно только ранг '+D.table[0].atk.r+'.'); return; }
+    if(D.table.length>=6){ dlog('Стол полон — нажми Бито.'); return; }
+    D.hands[cur].splice(i,1); D.table.push({atk:c,def:null});
+    dlog('Игрок '+(cur+1)+': '+c.r+c.s); sndClick();
+    D.cur=1-cur; D.phase='defend';
+  } else {
+    const t=D.table[D.table.length-1];
+    if(t.def){ dlog('Эта атака уже отбита.'); return; }
+    if(!beats(t.atk,c)){ dlog('Этой картой не отбиться.'); return; }
+    D.hands[cur].splice(i,1); t.def=c;
+    dlog('Игрок '+(cur+1)+' отбился: '+c.r+c.s); sndClick();
+    D.phase='add'; }
+  refill(); dShow();
+  if(!D.twoP&&D.cur===1) setTimeout(botTurn,700); }
+function dTransfer(cur){
+  if(D.over||D.hidden||D.phase!=='defend') return;
+  const cands=D.hands[cur].filter(c=>c.r===D.table[0].atk.r);
+  if(!cands.length) return;
+  const c=cands[0];
+  D.hands[cur].splice(D.hands[cur].indexOf(c),1);
+  D.table=[{atk:c,def:null}];
+  dlog('🔄 Игрок '+(cur+1)+' перевёл атаку картой '+c.r+c.s+'!'); sndClick();
+  D.attack=cur; D.cur=1-cur; D.phase='defend';
+  refill(); dShow();
+  if(!D.twoP&&D.cur===1) setTimeout(botTurn,700); }
+function dTake(cur){
+  if(D.over||D.hidden||D.phase!=='defend') return;
+  if(D.attack===cur) return;
+  for(const p of D.table){ D.hands[cur].push(p.atk); if(p.def)D.hands[cur].push(p.def); }
+  D.table=[]; dlog('Игрок '+(cur+1)+' забрал карты.'); sndLose();
+  if(cur===1&&!D.twoP) D.takenByBot++;
+  D.cur=D.attack; D.phase='attack';
+  refill(); dEndCheck(); dShow();
+  if(!D.twoP&&!D.over&&D.cur===1) setTimeout(botTurn,700); }
+function dPass(cur){
+  if(D.over||D.hidden) return;
+  const isAtk=(D.phase==='attack'||D.phase==='add');
+  if(!isAtk||D.attack!==cur||!D.table.length) return;
+  D.table=[]; dlog('Бито!'); sndPick();
+  D.attack=1-D.attack; D.cur=D.attack; D.phase='attack';
+  refill(); dEndCheck(); dShow();
+  if(!D.twoP&&!D.over&&D.cur===1) setTimeout(botTurn,700); }
+function refill(){
+  while(D.hands[0].length<6&&D.deck.length)D.hands[0].push(D.deck.pop());
+  while(D.hands[1].length<6&&D.deck.length)D.hands[1].push(D.deck.pop()); }
+function dEndCheck(){
+  if(D.over||D.deck.length) return;
+  if(!D.hands[0].length&&!D.hands[1].length){ dlog('🤝 Ничья!'); D.over=true; return; }
+  if(!D.hands[0].length){ dlog('🏆 Игрок 1 победил — игрок 2 дурак!'); D.over=true; sndWin();
+    if(!D.twoP){ const sc=[300,600,1050][D.diff];
+      giveAch('durak');
+      sendToBot({type:'durak_win',score:sc,diff:['easy','normal','hell'][D.diff]}); } return; }
+  if(!D.hands[1].length){ dlog('🏆 Игрок 2 победил — игрок 1 дурак!'); D.over=true; sndWin();
+    if(!D.twoP){ const sc=[300,600,1050][D.diff];
+      giveAch('durak');
+      sendToBot({type:'durak_win',score:sc,diff:['easy','normal','hell'][D.diff]}); } return; } }
+function botTurn(){
+  if(!D||D.over||D.twoP||D.cur!==1) return;
+  const bot=1;
+  const isDef=D.phase==='defend', isAtk=(D.phase==='attack'||D.phase==='add');
+  if(D.attack===bot&&isAtk){
+    if(D.table.length>=6){ dPass(bot); return; }
+    let cands;
+    if(!D.table.length) cands=[...D.hands[bot]];
+    else { const r=D.table[0].atk.r; cands=D.hands[bot].filter(c=>c.r===r); }
+    if(!cands.length){ dPass(bot); return; }
+    cands.sort((a,b)=>(a.s===D.trump)-(b.s===D.trump)||rVal(a.r)-rVal(b.r));
+    if(D.diff===0&&Math.random()<0.3) cands.reverse();
+    dPlay(bot,D.hands[bot].indexOf(cands[0]));
+  } else if(D.attack!==bot&&isDef){
+    const t=D.table[D.table.length-1];
+    if(D.transl){ const tr=D.hands[bot].find(c=>c.r===t.atk.r);
+      if(tr&&(D.diff<1||Math.random()<0.4)){ dTransfer(bot); return; } }
+    const cands=D.hands[bot].filter(c=>beats(t.atk,c));
+    if(!cands.length){ dTake(bot); return; }
+    cands.sort((a,b)=>(a.s===D.trump)-(b.s===D.trump)||rVal(a.r)-rVal(b.r));
+    if(D.diff===1&&Math.random()<0.25) cands.reverse();
+    dPlay(bot,D.hands[bot].indexOf(cands[0]));
+  } else if(D.attack===bot&&D.phase==='add') dPass(bot); }
+
+setInterval(()=>{ if(D&&!D.overDone&&D.over&&!D.twoP){
+  D.overDone=true;
+  if(D.takenByBot===0){ sndWin();
+    dlog('🏅 <b>Квест «Чистая победа» выполнен!</b> Ни одной взятой карты — фанфара!');
+    sendToBot({type:'durak_win',score:300,diff:'quest'}); }
+  else if(!D.questTried){ D.questTried=true;
+    dlog('🎧 Квест «Чистая победа»: победи бота, не взяв ни одной карты со стола.'); } } },1500);
+</script>
+<script>
+// ================= ШАХМАТЫ: бот + на двоих + новогодние фигуры =================
+const GL={'wK':'♔','wQ':'♕','wR':'♖','wB':'♗','wN':'♘','wP':'♙','bK':'♚','bQ':'♛','bR':'♜','bB':'♝','bN':'♞','bP':'♟'};
+const NY={'wK':'🎅','wQ':'👑','wR':'🏰','wB':'🌟','wN':'🦌','wP':'⛄','bK':'👹','bQ':'😈','bR':'🗼','bB':'🌙','bN':'🐉','bP':'❄️'};
+const VAL={P:1,N:3,B:3,R:5,Q:9,K:100};
+let C=null, cDiff=1, cTwoP=false, cNy=true;
+function chessMenu(){
+  document.getElementById('chessState').textContent='Выбери режим и сложность';
+  document.getElementById('chessArea').innerHTML=
+    '<div class="row"><button class="btn gray" onclick="newChess(0)">🤖 Легко</button>'+
+    '<button class="btn gray" onclick="newChess(1)">🤖 Нормально</button>'+
+    '<button class="btn gray" onclick="newChess(2)">🤖 Кошмар</button></div>'+
+    '<div class="row"><button class="btn gray" onclick="newChess(3)">👥 На двоих</button>'+
+    '<button class="btn" onclick="cNy=!cNy;if(C)chRender()">🎄 Новогодние фигуры: вкл/выкл</button></div>'; }
+function newChess(v){
+  const bots={0:0,1:1,2:2};
+  cTwoP=v===3; cDiff=bots[v]!==undefined?bots[v]:1;
+  const b=new Array(64).fill(null);
+  const back=['R','N','B','Q','K','B','N','R'];
+  for(let i=0;i<8;i++){ b[i]={c:'b',t:back[i]}; b[8+i]={c:'b',t:'P'};
+    b[48+i]={c:'w',t:'P'}; b[56+i]={c:'w',t:back[i]}; }
+  C={b,turn:'w',sel:-1,over:false};
+  document.getElementById('chessState').textContent=
+    'Ход белых • '+(cTwoP?'на двоих':DIFFS[cDiff]);
+  chRender(); }
+function chRender(){
+  const g=document.getElementById('chessGrid'); g.innerHTML='';
+  for(let i=0;i<64;i++){
+    const d=document.createElement('div');
+    d.className=((i+((i/8)|0))%2)?'light':'dark';
+    if(C.sel===i) d.classList.add('sel');
+    const p=C.b[i];
+    d.textContent=p?(cNy?NY[p.c+p.t]:GL[p.c+p.t]):'';
+    if(p) d.style.color=p.c==='w'?(cNy?'#e8f0f6':'#f5f5f5'):(cNy?'#ff8f7d':'#222');
+    d.onclick=()=>clickSq(i); g.appendChild(d); } }
+function pseudo(b,i,forAttack){
+  const p=b[i]; if(!p) return []; const x=i%8,y=(i/8)|0,out=[];
+  const push=(nx,ny)=>{ if(nx>=0&&nx<8&&ny>=0&&ny<8){ const t=b[ny*8+nx];
+    if(!t||t.c!==p.c) out.push(ny*8+nx); } };
+  const ray=(dx,dy)=>{ let nx=x+dx,ny=y+dy;
+    while(nx>=0&&nx<8&&ny>=0&&ny<8){ const t=b[ny*8+nx];
+      if(!t){ if(!forAttack||p.t!=='P') out.push(ny*8+nx); }
+      else { if(t.c!==p.c) out.push(ny*8+nx); break; }
+      nx+=dx; ny+=dy; } };
+  if(p.t==='P'){ const r=p.c==='w'?-1:1, f=y+r;
+    if(f>=0&&f<8){ if(!forAttack&&!b[f*8+x]) out.push(f*8+x);
+      for(const dx of[-1,1]){ const nx=x+dx;
+        if(nx>=0&&nx<8){ const t=b[f*8+nx];
+          if(forAttack||(t&&t.c!==p.c)) out.push(f*8+nx); } } } }
+  else if(p.t==='N'){ for(const[dx,dy]of[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]])push(x+dx,y+dy); }
+  else if(p.t==='B'){ ray(1,1); ray(-1,1); ray(1,-1); ray(-1,-1); }
+  else if(p.t==='R'){ ray(1,0); ray(-1,0); ray(0,1); ray(0,-1); }
+  else if(p.t==='Q'){ ray(1,1); ray(-1,1); ray(1,-1); ray(-1,-1); ray(1,0); ray(-1,0); ray(0,1); ray(0,-1); }
+  else if(p.t==='K'){ for(const[dx,dy]of[[1,1],[-1,1],[1,-1],[-1,-1],[1,0],[-1,0],[0,1],[0,-1]])push(x+dx,y+dy); }
+  return out; }
+function attacked(b,sq,by){
+  for(let i=0;i<64;i++){ const p=b[i];
+    if(p&&p.c===by){ if(p.t==='P'){ const x=i%8,y=(i/8)|0,r=by==='w'?-1:1;
+        for(const dx of[-1,1]){ const nx=x+dx,ny=y+r;
+          if(nx>=0&&nx<8&&ny>=0&&ny<8&&ny*8+nx===sq)return true; } }
+      else if(pseudo(b,i,true).includes(sq)) return true; } }
+  return false; }
+function inCheck(b,c){ let k=-1;
+  for(let i=0;i<64;i++) if(b[i]&&b[i].c===c&&b[i].t==='K')k=i;
+  return attacked(b,k,c==='w'?'b':'w'); }
+function legalAll(b,c){ const out=[];
+  for(let i=0;i<64;i++){ const p=b[i]; if(!p||p.c!==c) continue;
+    for(const to of pseudo(b,i,false)){ const nb=[...b];
+      let piece={...p};
+      if(piece.t==='P'&&(to<8||to>=56)) piece.t='Q';
+      nb[to]=piece; nb[i]=null;
+      if(!inCheck(nb,c)) out.push({from:i,to}); } }
+  return out; }
+function clickSq(i){
+  if(!C||C.over) return;
+  if(!cTwoP&&C.turn!=='w') return;
+  const p=C.b[i];
+  if(C.sel>=0){
+    const moves=legalAll(C.b,C.turn).filter(m=>m.from===C.sel);
+    if(moves.some(m=>m.to===i)){ applyMove(C.sel,i); return; }
+    C.sel=(p&&p.c===C.turn)?i:-1;
+  } else if(p&&p.c===C.turn) C.sel=i;
+  chRender(); }
+function applyMove(from,to){
+  let piece={...C.b[from]};
+  if(piece.t==='P'&&(to<8||to>=56)) piece.t='Q';
+  C.b[to]=piece; C.b[from]=null; C.sel=-1; sndClick();
+  const opp=C.turn==='w'?'b':'w';
+  C.turn=opp; chRender();
+  const moves=legalAll(C.b,opp);
+  if(!moves.length){ C.over=true;
+    const ck=inCheck(C.b,opp);
+    document.getElementById('chessState').textContent=ck
+      ?('МАТ! Победили '+(opp==='b'?'белые':'чёрные')):'Пат — ничья.';
+    if(ck){ sndWin();
+      if(opp==='b'){ giveAch('chess');
+        if(!cTwoP){ const sc=[300,600,1050][cDiff];
+          sendToBot({type:'chess_win',score:sc,diff:['easy','normal','hell'][cDiff]}); } } }
+    else sndLose();
+    return; }
+  if(cTwoP){ document.getElementById('chessState').textContent='Ход '+(opp==='w'?'белых':'чёрных'); return; }
+  if(opp==='b'){ document.getElementById('chessState').textContent='Ходит бот…';
+    setTimeout(botMove,400); }
+  else document.getElementById('chessState').textContent='Твой ход'; }
+function botMove(){
+  if(!C||C.over||C.turn!=='b') return;
+  const moves=legalAll(C.b,'b');
+  if(!moves.length){ C.over=true;
+    document.getElementById('chessState').textContent=
+      inCheck(C.b,'b')?'МАТ! Ты победил!':'Пат — ничья.';
+    return; }
+  const score=m=>{
+    const nb=[...C.b]; const cap=nb[m.to];
+    let s=cap?VAL[cap.t]:0;
+    nb[m.to]={...nb[m.from]}; nb[m.from]=null;
+    if(cDiff>0){ const rep=legalAll(nb,'w');
+      let worst=0;
+      for(const r of rep){ const c2=nb[r.to];
+        if(c2) worst=Math.max(worst,VAL[c2.t]||0); }
+      s-=worst; }
+    return s+Math.random()*(cDiff===0?2:0.3); };
+  let pick=moves[0],best=-99;
+  for(const m of moves){ const s=score(m); if(s>best){best=s;pick=m;} }
+  applyMove(pick.from,pick.to); }
+
+durakMenu(); chessMenu(); questCard();
+</script>
+</body>
+</html>
