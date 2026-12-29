@@ -12,11 +12,12 @@ html,body{margin:0;padding:0;min-height:100%;background:var(--bg);color:var(--te
 #snow span{position:absolute;top:-5%;color:#dff2ff;opacity:.7;animation:fall linear infinite;}
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg);}}
 #app{max-width:540px;margin:0 auto;display:flex;flex-direction:column;min-height:100vh;position:relative;z-index:2;}
-header{padding:12px 16px 4px;text-align:center;display:flex;justify-content:space-between;align-items:center;}
+header{padding:12px 16px 4px;text-align:center;position:relative;}
 .garland{font-size:15px;letter-spacing:4px;}
 header h1{margin:2px 0 0;font-size:25px;letter-spacing:2px;color:#7ec8f0;text-shadow:0 0 14px rgba(126,200,240,.5);}
 header h1 .xmas{color:#e0554d;}
 header p{margin:2px 0 0;font-size:12px;color:var(--dim);}
+#musicBtn{position:absolute;right:10px;top:10px;background:none;border:1px solid #26364a;border-radius:8px;color:#7ec8f0;font-size:15px;padding:3px 8px;}
 nav{display:flex;gap:5px;padding:8px;overflow-x:auto;flex-shrink:0;}
 nav button{flex:1 0 auto;padding:9px 11px;border:none;border-radius:10px;background:var(--panel2);color:var(--text);font-size:13px;font-weight:600;}
 nav button.active{background:var(--accent);color:#fff;}
@@ -47,7 +48,7 @@ main{flex:1;padding:10px;overflow-y:auto;}
 .storyTxt i{color:var(--dim);}
 .scene{background:#06090f;border:1px solid #26364a;border-radius:12px;overflow:hidden;margin-bottom:10px;}
 .scene svg{display:block;width:100%;height:auto;}
-canvas{display:block;touch-action:none;background:#06090f;border-radius:10px;}
+canvas{display:block;touch-action:none;background:#06090f;border-radius:10px;max-width:100%;}
 footer{padding:9px;text-align:center;font-size:11px;color:var(--dim);}
 footer .nk{color:#7ec8f0;}
 </style>
@@ -60,8 +61,7 @@ footer .nk{color:#7ec8f0;}
 <div class="garland">🔵🟡🔴🟢🔵🟡🔴🟢🔵🟡🔴🟢</div>
 <h1>DEAD <span class="xmas">❄ STREETS</span></h1>
 <p>Морозный город мёртвых • Новогодняя ночь</p>
-<!-- Кнопка музыки -->
-<button id="musicBtn" style="background:none;border:1px solid #26364a;border-radius:8px;color:#7ec8f0;font-size:15px;padding:3px 8px;">🎵</button>
+<button id="musicBtn">🎵</button>
 </header>
 <nav id="tabs">
 <button data-t="menu" class="active">🏠 Меню</button><button data-t="story">📜 Сюжет</button>
@@ -75,14 +75,13 @@ footer .nk{color:#7ec8f0;}
 <div class="card"><h2>⚡ Быстрый старт</h2>
 <button class="btn" onclick="go('story')">📜 Сюжет: «Морозная ночь»</button>
 <button class="btn" onclick="go('fight')">⚔️ Бой с тварью</button>
-<button class="btn" onclick="go('durak')">🃏 Дурак (мультиплеер)</button>
-<button class="btn" onclick="go('chess')">♟ Шахматы (мультиплеер)</button>
+<button class="btn" onclick="go('durak')">🃏 Дурак</button>
+<button class="btn" onclick="go('chess')">♟ Шахматы</button>
 <button class="btn gray" onclick="go('shop')">💎 Ранги и донаты</button></div>
 <div class="card"><h2>🎄 Новогодняя ночь</h2>
-<p>Сюжет и ёлочный квест теперь одно целое: идёшь по сценам, сражаешься,
-находишь пасхалки — и зажигаешь ёлку на площади. Управление в играбельных сценах:
-<b>левая половина</b> — джойстик, <b>правая</b> — прицел (держи — стрельба),
-кнопка фонарика — в правом верхнем углу сцены.</p></div>
+<p>Сюжет и ёлочный квест — одно целое: ходишь по локациям, сражаешься, находишь
+пасхалки и зажигаешь ёлку. Управление: <b>левая половина экрана</b> — джойстик,
+<b>правая</b> — прицел (тап — выстрел). На ПК — WASD, мышь, пробел.</p></div>
 </section>
 
 <section id="t-story" class="hidden">
@@ -122,14 +121,14 @@ footer .nk{color:#7ec8f0;}
 
 <section id="t-durak" class="hidden">
 <div class="card"><h2>🃏 Дурак</h2>
-<p id="durakState">Загрузка колоды…</p>
+<p id="durakState">Меню…</p>
 <div id="durakArea"></div>
 </div>
 </section>
 
 <section id="t-chess" class="hidden">
 <div class="card"><h2>♟ Шахматы</h2>
-<p id="chessState">Загрузка доски…</p>
+<p id="chessState">Меню…</p>
 <div id="chessArea"></div>
 </div>
 </section>
@@ -139,22 +138,21 @@ footer .nk{color:#7ec8f0;}
 <p>Оплата через Telegram Stars: нажми ранг — бот откроет счёт.</p>
 <div class="tiers" id="tierList"></div></div>
 <div class="card"><h2>⭐ Пополнение баланса</h2>
-<p>1 звезда = 100 монет. Нажми — бот откроет счёт на 5 звёзд.</p>
+<p>1 звезда = 100 монет.</p>
 <button class="btn" onclick="sendToBot('buy:stars5')">⭐ Пополнить (5 звёзд)</button></div>
 </section>
 </main>
 <footer>DEAD STREETS © 2026 • <span class="nk">С Новым годом, город мёртвых ❄</span></footer>
 </div>
 
-<!-- Аудиофайл (должен лежать рядом с index.html!) -->
 <audio id="bgMusic" src="music.mp3" loop preload="auto"></audio>
 
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
 const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand();
-  document.getElementById('tgState').textContent = 'Подключено: ' + ((tg.initDataUnsafe.user||{}).first_name || 'игрок');
-} else { document.getElementById('tgState').textContent = 'Открой через бота: /app — иначе награды не дойдут.'; }
+  document.getElementById('tgState').textContent='Подключено: '+((tg.initDataUnsafe.user||{}).first_name||'игрок');
+} else document.getElementById('tgState').textContent='Открой через бота: /app — иначе награды не дойдут.';
 
 function sendToBot(data){
   const f=document.getElementById('flash'); f.style.opacity=.7; setTimeout(()=>f.style.opacity=0,150);
@@ -162,6 +160,25 @@ function sendToBot(data){
   alert('Открой приложение через бота: /app'); return false;
 }
 const buyTier = n => sendToBot('buy:'+n);
+
+// ---------- ЗВУКИ ----------
+let actx=null;
+function snd(freq,dur,type,vol){
+  try{ if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)();
+    const o=actx.createOscillator(), g=actx.createGain();
+    o.type=type||'sine'; o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||0.15,actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+dur);
+    o.connect(g); g.connect(actx.destination);
+    o.start(); o.stop(actx.currentTime+dur);
+  }catch(e){}
+}
+const sndWin=()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>snd(f,0.35,'triangle',0.2),i*150));
+const sndLose=()=>[392,330,262].forEach((f,i)=>setTimeout(()=>snd(f,0.4,'sawtooth',0.08),i*200));
+const sndClick=()=>snd(880,0.07,'square',0.05);
+const sndShot=()=>snd(180,0.1,'square',0.1);
+const sndEgg=()=>{snd(1046,0.15,'triangle',0.15);setTimeout(()=>snd(1318,0.2,'triangle',0.15),120);};
+const sndHurt=()=>snd(140,0.2,'sawtooth',0.12);
 
 // ---------- СНЕГ ----------
 (function(){ const s=document.getElementById('snow');
@@ -173,42 +190,47 @@ const buyTier = n => sendToBot('buy:'+n);
     s.appendChild(f); } })();
 
 // ---------- ФОНОВАЯ МУЗЫКА ----------
-const bgMusic = document.getElementById('bgMusic');
-let musicOn = false;
-function toggleMusic() {
-  if (!bgMusic) return;
-  if (musicOn) { bgMusic.pause(); musicOn = false;
-    document.getElementById('musicBtn').textContent = '🎵̸'; }
-  else {
-    bgMusic.volume = 0.35;
-    bgMusic.play().then(() => {
-      musicOn = true;
-      document.getElementById('musicBtn').textContent = '🔊';
-    }).catch(() => alert('Файл music.mp3 не найден в репозитории — загрузи его рядом с index.html'));
-  }
-}
-document.getElementById('musicBtn').onclick = toggleMusic;
-// Автозапуск после первого касания
-document.body.addEventListener('pointerdown', function once() {
-  if (!musicOn && bgMusic) { bgMusic.volume = 0.35;
-    bgMusic.play().then(() => { musicOn = true;
-      document.getElementById('musicBtn').textContent = '🔊'; }).catch(()=>{}); }
-  document.body.removeEventListener('pointerdown', once);
-});
+const bgMusic=document.getElementById('bgMusic'), musicBtn=document.getElementById('musicBtn');
+let musicOn=false, synthLoop=null, actxMusic=null;
+const JINGLE=[[659,.25],[659,.25],[784,.5],[659,.25],[784,.25],[880,.5],
+  [1046,.5],[880,.25],[784,.25],[659,.5],
+  [587,.25],[659,.25],[587,.25],[523,.25],[587,.5],[0,.5]];
+function synthStart(){ try{
+    if(!actxMusic) actxMusic=new (window.AudioContext||window.webkitAudioContext)();
+    let i=0;
+    const tick=()=>{ const [f,d]=JINGLE[i]; i=(i+1)%JINGLE.length;
+      if(f){ const o=actxMusic.createOscillator(), g=actxMusic.createGain();
+        o.type='triangle'; o.frequency.value=f;
+        g.gain.setValueAtTime(0.12,actxMusic.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001,actxMusic.currentTime+d);
+        o.connect(g); g.connect(actxMusic.destination);
+        o.start(); o.stop(actxMusic.currentTime+d); }
+      synthLoop=setTimeout(tick,d*1000); };
+    tick(); }catch(e){} }
+function synthStop(){ if(synthLoop){ clearTimeout(synthLoop); synthLoop=null; } }
+function toggleMusic(){
+  if(musicOn){ if(bgMusic) bgMusic.pause(); synthStop(); musicOn=false; musicBtn.textContent='🎵'; return; }
+  if(bgMusic){ bgMusic.volume=0.35;
+    bgMusic.play().then(()=>{ musicOn=true; musicBtn.textContent='🔊'; }).catch(synthFallback);
+  } else synthFallback(); }
+function synthFallback(){ synthStart(); musicOn=true; musicBtn.textContent='🔊'; }
+musicBtn.onclick=toggleMusic;
+document.body.addEventListener('pointerdown',function once(){
+  if(!musicOn) toggleMusic();
+  document.body.removeEventListener('pointerdown',once); });
 
 // ---------- СОХРАНЕНИЕ ----------
 const KEY='ds_save_v2';
-let S = JSON.parse(localStorage.getItem(KEY)||'null') ||
-  {gold:100, sword:0, armor:0, pots:2, wins:0, ach:, story:0, tree:0, eggs:0, questSent:false};
-function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+let S=JSON.parse(localStorage.getItem(KEY)||'null')||
+  {gold:100,sword:0,armor:0,pots:2,wins:0,ach:[],story:0,tree:0,eggs:0,questSent:false};
+function save(){ localStorage.setItem(KEY,JSON.stringify(S)); }
 function heroInfo(){
-  document.getElementById('heroStat').innerHTML =
+  document.getElementById('heroStat').innerHTML=
     '💰 Золото: <b>'+S.gold+'</b> • 🗡 Меч: ур. '+S.sword+' • 🛡 Броня: ур. '+S.armor+
     ' • 🩹 Аптечки: '+S.pots+' • Побед: '+S.wins+' • 🎄 Игрушек: '+S.tree+'/5 • 🥚 Пасхалок: '+S.eggs+'/5';
-  document.getElementById('achBox').innerHTML = '🏅 Достижения: ' +
-    (S.ach.length ? S.ach.join(' ') : 'пока пусто');
-}
-const ACH = {'first_blood':'🩸','slayer3':'⚔️','durak':'🃏','chess':'♟','quest':'🎄','rich':'💰','ny':'🥂','eggs5':'🥚'};
+  document.getElementById('achBox').innerHTML='🏅 Достижения: '+
+    (S.ach.length?S.ach.join(' '):'пока пусто'); }
+const ACH={'first_blood':'🩸','slayer3':'⚔️','durak':'🃏','chess':'♟','quest':'🎄','rich':'💰','ny':'🥂','eggs5':'🥚'};
 function giveAch(k){ if(!S.ach.includes(ACH[k])){ S.ach.push(ACH[k]); save(); heroInfo(); } }
 const TIERS={'Бета':7,'Дельта':13,'Усмиритель':20,'Альфа':26,'Глава Альфа':33,'Менеджер':40,'Прототип':46,'Спонсор бета':53,'Спонсор':60,'Альфа спонсор':66,'Омега':80};
 function renderTiers(){ const b=document.getElementById('tierList'); b.innerHTML='';
@@ -219,108 +241,84 @@ function go(t){
   ['menu','story','fight','durak','chess','shop'].forEach(s=>
     document.getElementById('t-'+s).classList.toggle('hidden',s!==t));
   if(t==='shop') renderTiers();
-  if(t==='story' && !document.getElementById('sceneBox').dataset.built) openChapter(S.story);
+  if(t==='story'&&!document.getElementById('sceneBox').dataset.built) openChapter(S.story);
   if(t!=='story') stopPlay();
-  heroInfo();
-}
+  heroInfo(); }
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.t));
 heroInfo();
 
-// ---------- 2Д-РИСОВАЛКА (SVG) ----------
+// ---------- 2Д (SVG, стиль «круглые суставы») ----------
 const NS='http://www.w3.org/2000/svg';
-function SV(parent,tag,attrs){ const e=document.createElementNS(NS,tag);
-  for(const k in attrs) e.setAttribute(k,attrs[k]); parent.appendChild(e); return e; }
-function svgDude(svg,x,y,s,col,limb,hunched,scarf,ph){
-  ph=ph||0; const leg=Math.sin(ph)*s*0.5, arm=Math.sin(ph+Math.PI)*s*0.4;
+function SV(p,t,a){ const e=document.createElementNS(NS,t);
+  for(const k in a) e.setAttribute(k,a[k]); p.appendChild(e); return e; }
+function svgDude(svg,x,y,s,col,limb,hunched,scarf){
   const hy=y-s*1.9, shy=y-s*1.1, py=y-s*0.15, lean=hunched?s*0.4:0;
-  SV(svg,'line',{x1:x-s*0.15,y1:py,x2:x-s*0.55-leg*0.4,y2:y,'stroke':limb,'stroke-width':s*0.3,'stroke-linecap':'round'});
-  SV(svg,'line',{x1:x+s*0.15,y1:py,x2:x+s*0.55+leg*0.4,y2:y,'stroke':limb,'stroke-width':s*0.3,'stroke-linecap':'round'});
-  SV(svg,'circle',{cx:x-s*0.55-leg*0.4,cy:y,r:s*0.2,fill:limb});
-  SV(svg,'circle',{cx:x+s*0.55+leg*0.4,cy:y,r:s*0.2,fill:limb});
-  SV(svg,'line',{x1:x,y1:shy,x2:x+lean*0.3,y2:py,'stroke':col,'stroke-width':s*0.5,'stroke-linecap':'round'});
-  SV(svg,'line',{x1:x-s*0.1,y1:shy,x2:x-s*0.9-arm*0.5,y2:shy+s*0.8+arm*0.3,'stroke':limb,'stroke-width':s*0.28,'stroke-linecap':'round'});
-  SV(svg,'line',{x1:x+s*0.1,y1:shy,x2:x+s*0.9+arm*0.5,y2:shy+s*0.6-arm*0.3,'stroke':limb,'stroke-width':s*0.28,'stroke-linecap':'round'});
-  SV(svg,'circle',{cx:x-s*0.9-arm*0.5,cy:shy+s*0.8+arm*0.3,r:s*0.18,fill:limb});
-  SV(svg,'circle',{cx:x+s*0.9+arm*0.5,cy:shy+s*0.6-arm*0.3,r:s*0.18,fill:limb});
+  SV(svg,'line',{x1:x-s*0.15,y1:py,x2:x-s*0.55,y2:y,stroke:limb,'stroke-width':s*0.3,'stroke-linecap':'round'});
+  SV(svg,'line',{x1:x+s*0.15,y1:py,x2:x+s*0.55,y2:y,stroke:limb,'stroke-width':s*0.3,'stroke-linecap':'round'});
+  SV(svg,'line',{x1:x,y1:shy,x2:x+lean*0.3,y2:py,stroke:col,'stroke-width':s*0.5,'stroke-linecap':'round'});
+  SV(svg,'line',{x1:x-s*0.1,y1:shy,x2:x-s*0.9,y2:shy+s*0.8,stroke:limb,'stroke-width':s*0.28,'stroke-linecap':'round'});
+  SV(svg,'line',{x1:x+s*0.1,y1:shy,x2:x+s*0.9,y2:shy+s*0.6,stroke:limb,'stroke-width':s*0.28,'stroke-linecap':'round'});
   SV(svg,'circle',{cx:x+lean,cy:hy,r:s*0.55,fill:col});
   SV(svg,'circle',{cx:x+lean+s*0.2,cy:hy-s*0.1,r:s*0.09,fill:'#ffd9a0'});
   SV(svg,'circle',{cx:x+lean+s*0.42,cy:hy-s*0.08,r:s*0.09,fill:'#ffd9a0'});
-  if(scarf) SV(svg,'rect',{x:x-s*0.5,y:hy+s*0.32,width:s*1.05,height:s*0.26,rx:s*0.13,fill:scarf});
-}
+  if(scarf) SV(svg,'rect',{x:x-s*0.5,y:hy+s*0.32,width:s*1.05,height:s*0.26,rx:s*0.13,fill:scarf}); }
 function clearScene(id){ const s=document.getElementById(id); s.innerHTML=''; return s; }
 function sceneBG(svg,moon,room){
   SV(svg,'rect',{width:320,height:130,fill:room?'#141018':'#0a1220'});
-  if(moon){ SV(svg,'circle',{cx:272,cy:26,r:12,fill:'#e8f0ff'});
-    SV(svg,'circle',{cx:266,cy:22,r:3,fill:room?'#141018':'#0a1220'}); }
+  if(moon){ SV(svg,'circle',{cx:272,cy:26,r:12,fill:'#e8f0ff'}); }
   if(room){
     SV(svg,'rect',{y:96,width:320,height:34,fill:'#2a2028'});
-    SV(svg,'rect',{y:96,width:320,height:4,fill:'#3a2e38'});
     SV(svg,'rect',{x:30,y:34,width:44,height:44,fill:'#0e1a2c',stroke:'#3a4a5e','stroke-width':3});
-    SV(svg,'line',{x1:52,y1:34,x2:52,y2:78,stroke:'#3a4a5e','stroke-width':2});
-    SV(svg,'line',{x1:30,y1:56,x2:74,y2:56,stroke:'#3a4a5e','stroke-width':2});
     SV(svg,'rect',{x:200,y:70,width:70,height:8,fill:'#4a3a30'});
     SV(svg,'rect',{x:206,y:78,width:6,height:26,fill:'#3a2e26'});
     SV(svg,'rect',{x:258,y:78,width:6,height:26,fill:'#3a2e26'});
-  } else {
-    SV(svg,'rect',{y:104,width:320,height:26,fill:'#c8dcf0'});
-    SV(svg,'rect',{y:104,width:320,height:5,fill:'#eaf4ff'});
-  }
-}
+  } else { SV(svg,'rect',{y:104,width:320,height:26,fill:'#c8dcf0'}); } }
 
-// ---------- ИГРАЕМЫЕ СЦЕНЫ (canvas) ----------
-const GC={W:480,H:270,raf:null,kind:null};
+// ---------- СЮЖЕТ: canvas-сцены (Undertale-стиль без сердца) ----------
+const GC={W:480,H:270,raf:null};
 const cvs=document.createElement('canvas');
 let pc=null;
 function stopPlay(){ if(GC.raf){ cancelAnimationFrame(GC.raf); GC.raf=null; } pc=null; }
 
-function mkEnemy(kind,x,y){
-  const st={zomb:{hp:2,sp:0.45,dmg:8,col:'#8fae7e',limb:'#6c8a5e',r:12},
-            run:{hp:1,sp:1.3,dmg:6,col:'#dfe8f0',limb:'#a8c0d8',r:10},
-            guard:{hp:6,sp:0.5,dmg:12,col:'#5d7b95',limb:'#3a5a78',r:16}}[kind];
-  return {kind,x,y,ang:0,hp:st.hp,maxhp:st.hp,sp:st.sp,dmg:st.dmg,col:st.col,
-          limb:st.limb,r:st.r,ph:Math.random()*6,atk:0,hit:0};
-}
 function drawStickC(ctx,e,moving){
   const s=e.s||14, ph=e.ph||0;
   const leg=Math.sin(moving?ph:0)*s*0.5, arm=Math.sin((moving?ph:0)+Math.PI)*s*0.4;
   const ca=Math.cos(e.ang||0), sa=Math.sin(e.ang||0);
-  const px=e.x, py=e.y;
-  const P=(dx,dy)=>[px+dx*ca-dy*sa, py+dx*sa+dy*ca];
+  const P=(dx,dy)=>[e.x+dx*ca-dy*sa, e.y+dx*sa+dy*ca];
   ctx.strokeStyle=e.limb; ctx.lineWidth=Math.max(3,s*0.28); ctx.lineCap='round';
-  let f1=P(-s*0.15,-s*0.15-leg*0.5), f2=P(s*0.15,-s*0.15+leg*0.5);
-  let k1=P(-s*0.15,s*0.15), k2=P(s*0.15,s*0.15);
-  ctx.beginPath();ctx.moveTo(k1,k1);ctx.lineTo(f1,f1);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(k2,k2);ctx.lineTo(f2,f2);ctx.stroke();
+  const f1=P(-s*0.15,-s*0.15-leg*0.5), f2=P(s*0.15,-s*0.15+leg*0.5);
+  const k1=P(-s*0.15,s*0.15), k2=P(s*0.15,s*0.15);
+  ctx.beginPath();ctx.moveTo(k1[0],k1[1]);ctx.lineTo(f1[0],f1[1]);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(k2[0],k2[1]);ctx.lineTo(f2[0],f2[1]);ctx.stroke();
   ctx.fillStyle=e.limb;
-  ctx.beginPath();ctx.arc(f1,f1,s*0.18,0,7);ctx.fill();
-  ctx.beginPath();ctx.arc(f2,f2,s*0.18,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(f1[0],f1[1],s*0.18,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(f2[0],f2[1],s*0.18,0,7);ctx.fill();
   ctx.strokeStyle=e.col; ctx.lineWidth=Math.max(4,s*0.5);
   const sh=P(0,-s*1.1), pel=P(0,-s*0.15);
-  ctx.beginPath();ctx.moveTo(sh,sh);ctx.lineTo(pel,pel);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(sh[0],sh[1]);ctx.lineTo(pel[0],pel[1]);ctx.stroke();
   let h1,h2;
   if(e.zombie){ h1=P(s*0.9,-s*0.6+arm*0.3); h2=P(s*1.1,-s*0.2-arm*0.3); }
   else { h1=P(-s*0.9,-s*0.6+arm*0.5); h2=P(s*0.9,-s*0.6-arm*0.5); }
-  const e1=P(s*0.2,-s*1.1);
+  const e1=P(s*0.2,-s*1.1), e2=P(s*0.2,-s*0.5);
   ctx.strokeStyle=e.limb; ctx.lineWidth=Math.max(3,s*0.26);
-  ctx.beginPath();ctx.moveTo(sh,sh);ctx.lineTo(e1,e1);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(e1,e1);ctx.lineTo(h1,h1);ctx.stroke();
-  const e2=P(s*0.2,-s*0.5);
-  ctx.beginPath();ctx.moveTo(sh,sh);ctx.lineTo(e2,e2);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(e2,e2);ctx.lineTo(h2,h2);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(sh[0],sh[1]);ctx.lineTo(e1[0],e1[1]);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(e1[0],e1[1]);ctx.lineTo(h1[0],h1[1]);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(sh[0],sh[1]);ctx.lineTo(e2[0],e2[1]);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(e2[0],e2[1]);ctx.lineTo(h2[0],h2[1]);ctx.stroke();
   ctx.fillStyle=e.limb;
-  ctx.beginPath();ctx.arc(h1,h1,s*0.18,0,7);ctx.fill();
-  ctx.beginPath();ctx.arc(h2,h2,s*0.18,0,7);ctx.fill();
-  const hd=P(s*0.9+ (e.zombie? s*0.3:0), -s*1.9);
+  ctx.beginPath();ctx.arc(h1[0],h1[1],s*0.18,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(h2[0],h2[1],s*0.18,0,7);ctx.fill();
+  const hd=P(s*0.9+(e.zombie?s*0.3:0),-s*1.9);
   ctx.fillStyle=e.hit>0?'#ffffff':e.col;
-  ctx.beginPath();ctx.arc(hd,hd,s*0.55,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(hd[0],hd[1],s*0.55,0,7);ctx.fill();
   const gd=P(s*1.35,-s*1.75), gd2=P(s*1.35,-s*1.55);
   ctx.fillStyle=e.zombie?'#ff5b4d':'#ffd9a0';
-  ctx.beginPath();ctx.arc(gd,gd,s*0.1,0,7);ctx.fill();
-  ctx.beginPath();ctx.arc(gd2,gd2,s*0.1,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(gd[0],gd[1],s*0.1,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(gd2[0],gd2[1],s*0.1,0,7);ctx.fill();
   if(e.scarf){ const sc1=P(-s*0.5,-s*1.55), sc2=P(s*0.55,-s*1.55);
     ctx.strokeStyle=e.scarf; ctx.lineWidth=s*0.26;
-    ctx.beginPath();ctx.moveTo(sc1,sc1);ctx.lineTo(sc2,sc2);ctx.stroke(); }
-}
+    ctx.beginPath();ctx.moveTo(sc1[0],sc1[1]);ctx.lineTo(sc2[0],sc2[1]);ctx.stroke(); } }
+
 function drawTreeC(ctx,cx,cy,s,lit,lights){
   ctx.fillStyle='#1c3a26';
   for(const [y1,w1,y2] of [[cy-s*2.6,s*0.55,cy-s*1.4],[cy-s*2.0,s*0.9,cy-s*0.7],[cy-s*1.5,s*1.25,cy]]){
@@ -330,52 +328,49 @@ function drawTreeC(ctx,cx,cy,s,lit,lights){
   ctx.fillText(lit?'★':'☆',cx-s*0.5,cy-s*2.6);
   const spots=[[cx-s*0.7,cy-s*1.0],[cx+s*0.7,cy-s*1.1],[cx-s*0.35,cy-s*1.9],[cx+s*0.4,cy-s*2.2],[cx,cy-s*1.5]];
   spots.forEach((p,i)=>{ ctx.fillStyle=i<lights?'#ff6b5e':'#28323e';
-    ctx.beginPath();ctx.arc(p,p,s*0.18,0,7);ctx.fill();
-    if(i<lights){ ctx.strokeStyle='#ffe27a'; ctx.lineWidth=2; ctx.stroke(); } });
-}
+    ctx.beginPath();ctx.arc(p[0],p[1],s*0.18,0,7);ctx.fill();
+    if(i<lights){ ctx.strokeStyle='#ffe27a'; ctx.lineWidth=2; ctx.stroke(); } }); }
+
 function darknessCut(ctx,px,py,ang){
-  ctx.save();
-  ctx.globalCompositeOperation='destination-out';
+  ctx.save(); ctx.globalCompositeOperation='destination-out';
   const g=ctx.createRadialGradient(px,py,10,px,py,70);
   g.addColorStop(0,'rgba(0,0,0,1)'); g.addColorStop(1,'rgba(0,0,0,0)');
   ctx.fillStyle=g; ctx.beginPath();ctx.arc(px,py,70,0,7);ctx.fill();
   ctx.beginPath();ctx.moveTo(px,py);
   for(let i=0;i<=10;i++){ const a=ang-0.65+1.3*i/10;
     ctx.lineTo(px+Math.cos(a)*230,py+Math.sin(a)*230); }
-  ctx.closePath(); ctx.globalAlpha=0.85; ctx.fill();
-  ctx.restore();
-}
+  ctx.closePath(); ctx.globalAlpha=0.85; ctx.fill(); ctx.restore(); }
 
 const CHAPTERS=[
  {type:'text',
   art(){ const s=clearScene('sceneBox'); sceneBG(s,false,true);
     svgDude(s,90,92,15,'#3f8fc4','#2e6c94',false,'#e0554d');
     SV(s,'circle',{cx:52,cy:56,r:5,fill:'#ffe27a',opacity:0.7});
-    return 'Полночь 31 декабря. Твоя комната: за окном метель, на столе остывший чай. Город замело по колено, и только твоё окно ещё светит. <i>Возьми фонарик — пора.</i>'; }},
+    return 'Полночь 31 декабря. Твоя комната: за окном метель, на столе остывший чай. Город замело, и только твоё окно ещё светит. <i>Возьми фонарик — пора.</i>'; }},
  {type:'play',kind:'room',
-  intro:'комнату. Найди 2 пасхалки и дойди до двери. Тварь уже в доме.',
+  intro:'Осмотрись в комнате: найди 2 пасхалки, восстановись у звёздочки ★ и дойди до двери справа. В доме уже завелась тварь.',
   done:'Ты вышел в подъезд. Дверь за спиной захлопнулась.'},
  {type:'text',
   art(){ const s=clearScene('sceneBox'); sceneBG(s,true,false);
     svgDude(s,70,100,15,'#3f8fc4','#2e6c94',false,'#e0554d');
     svgDude(s,250,100,14,'#8fae7e','#6c8a5e',true);
-    svgDude(s,300,98,13,'#8fae7e','#6c8a5e',true);
-    return 'Улица встречает морозом и тенями. Мёрзлые зомби бродят у подъездов, снежные бегуны несутся нехорошо быстро. <i>Прицел тебе в руку.</i>'; }},
+    svgDude(s,300,98,13,'#9a6a8e','#7a4f70',false);
+    return 'Улица встречает морозом и тенями. Мёрзлые зомби бродят у подъездов, снежные бегуны несутся нехорошо быстро, а по переулку скользят заражённые. <i>Прицел тебе в руку.</i>'; }},
  {type:'play',kind:'street',
-  intro:'улицу: перебей 6 тварей, собери пасхалку. Держи правую половину экрана — прицел и огонь.',
+  intro:'Улица: перебей 6 тварей, собери пасхалку. Твари бродят сами, но увидят тебя — пойдут в атаку.',
   done:'Улица затихла. Впереди — площадь.'},
  {type:'text',
   art(){ const s=clearScene('sceneBox'); sceneBG(s,false,false);
     SV(s,'rect',{x:20,y:60,width:34,height:40,fill:'#1a2a44',stroke:'#3a4a5e','stroke-width':2});
     SV(s,'rect',{x:26,y:66,width:8,height:10,fill:'#ffe27a',opacity:0.9});
     svgDude(s,140,100,15,'#8fae7e','#6c8a5e',false,'#7d9bb5');
-    return 'Во дворе один живой: старик у горящего окна. «Зажги ёлку на площади — верни людям Новый год», — говорит он. <i>Пять игрушек рассыпаны по тьме. Три стражи встанут между тобой и деревом.</i>'; }},
- {type:'play',kind:'tree',
-  intro:'площадь: застрели 3 стражей, после каждого — загадка, чтобы зажечь игрушку. Найди 2 пасхалки.',
-  done:''},
+    return 'Во дворе один живой: старик у горящего окна. «Зажги ёлку на площади — верни людям Новый год». <i>Пять игрушек рассыпаны по тьме. Три стражи встанут между тобой и деревом.</i>'; }},
+ {type:'play',kind:'square',
+  intro:'Площадь: застрели 3 стражей — после каждого загадка зажжёт игрушку. Найди 2 пасхалки. Ёлка ждёт справа.',
+  done:'Площадь свободна.'},
  {type:'text',final:true,
   art(){ const s=clearScene('sceneBox'); sceneBG(s,true,false);
-    drawTreeC(s.getContext('2d'),160,104,26,true,S.tree);
+    const c=s.getContext('2d'); if(c) drawTreeC(c,160,104,26,S.tree>=5,S.tree);
     return S.tree>=5
       ? '🎆 <b>ЁЛКА ЗАГОРЕЛАСЬ!</b> Все пять игрушек светятся, полночь снова праздник. Город запомнит эту ночь — и того, кто шёл по ней с фонариком.'
       : '🌌 Ёлка ожила частично: зажглось '+S.tree+' из 5 игрушек. Город получил свой Новый год — пусть и неидеальный.'; }}
@@ -383,9 +378,8 @@ const CHAPTERS=[
 
 function openChapter(i){
   document.getElementById('sceneBox').dataset.built='1';
-  stopPlay();
-  S.story=i; save();
-  const ch=CHAPTERS[i]; if(!ch){ return; }
+  stopPlay(); S.story=i; save();
+  const ch=CHAPTERS[i]; if(!ch) return;
   const nxt=document.getElementById('storyNext');
   if(ch.type==='text'){
     document.getElementById('playBox').innerHTML='';
@@ -396,15 +390,22 @@ function openChapter(i){
     nxt.onclick=()=>{
       if(ch.final){
         if(!S.questSent){ S.questSent=true; save();
-          sendToBot({type:'quest_win',bosses:3,eggs:S.tree,
-            bonus:300+S.tree*100}); }
+          sendToBot({type:'quest_win',bosses:3,eggs:S.tree,bonus:300+S.tree*100}); }
         if(S.eggs>=5) giveAch('eggs5');
-        giveAch('ny');
-        go('fight'); return; }
+        giveAch('ny'); sndWin(); go('fight'); return; }
       openChapter(i+1); };
   } else startPlayScene(ch,i);
 }
-document.getElementById('storyNext').classList.add('hidden');
+
+function mkEnemy(kind,x,y){
+  const st={zomb:{hp:2,sp:0.45,dmg:8,col:'#8fae7e',limb:'#6c8a5e',r:12,zombie:true},
+            run:{hp:1,sp:1.3,dmg:6,col:'#dfe8f0',limb:'#a8c0d8',r:10},
+            inf:{hp:2,sp:1.0,dmg:10,col:'#9a6a8e',limb:'#7a4f70',r:12,zombie:true},
+            guard:{hp:6,sp:0.5,dmg:12,col:'#5d7b95',limb:'#3a5a78',r:16}}[kind];
+  return {kind,x,y,ang:0,hp:st.hp,sp:st.sp,dmg:st.dmg,col:st.col,limb:st.limb,
+          r:st.r,zombie:st.zombie,s:kind==='guard'?17:14,
+          ph:Math.random()*6,atk:0,hit:0,wT:Math.random()*90}; }
+const R=(x,y,w,h)=>({x,y,w,h});
 
 function startPlayScene(ch,idx){
   document.getElementById('storyTxt').innerHTML='<i>'+ch.intro+'</i>';
@@ -412,150 +413,54 @@ function startPlayScene(ch,idx){
   const box=document.getElementById('playBox'); box.innerHTML='';
   cvs.width=GC.W; cvs.height=GC.H; box.appendChild(cvs);
   pc={kind:ch.kind,ch,idx,frame:0,over:false,
-      px:60,py:180,ang:0,ph:0,hp:100,maxhp:100,ammo:40,
-      mvx:0,mvy:0,aim:null,light:true,
-      bullets:,enemies:,eggs:,killed:0,needK:6,riddles:0,flashBtn:{x:GC.W-52,y:8,w:44,h:34}};
-  const R=(x,y,w,h)=>({x,y,w,h});
-  if(ch.kind==='room'){
-    pc.walls=[R(0,0,GC.W,10),R(0,0,10,GC.H),R(0,GC.H-10,GC.W,10),
-      R(150,40,120,26),R(150,40,26,70),R(320,100,110,22)];
-    pc.enemies=[mkEnemy('zomb',380,200)];
-    pc.eggs=[{x:180,y:180,got:false},{x:420,y:60,got:false}];
-    pc.door=R(GC.W-24,120,20,60);
-  } else if(ch.kind==='street'){
-    pc.walls=[R(120,60,80,20),R(300,150,90,20),R(60,200,100,20)];
-    pc.spawnT=0; pc.eggs=[{x:440,y:230,got:false}];
-    for(let k=0;k<3;k++) pc.enemies.push(mkEnemy(k?'run':'zomb',380+k*40,40+k*60));
-  } else {
-    pc.walls=;
-    pc.enemies=[mkEnemy('guard',400,135),mkEnemy('guard',240,135),mkEnemy('guard',80,135)];
-    pc.eggs=[{x:240,y:200,got:false},{x:240,y:60,got:false}];
-  }
-  gameLoop();
-}
-
-function gameLoop(){
-  if(!pc || pc.over) return;
-  const ctx=cvs.getContext('2d');
-  ctx.fillStyle='#06090f'; ctx.fillRect(0,0,GC.W,GC.H);
-  // Стены
-  pc.walls.forEach(w=>{ ctx.fillStyle='#2a2028'; ctx.fillRect(w.x,w.y,w.w,w.h); });
-  // Игрок
-  pc.ph+=0.15; pc.frame++;
-  const pS=14;
-  drawStickC(ctx,{x:pc.px,y:pc.py,s:pS,col:'#3f8fc4',limb:'#2e6c94',zombie:false,ph:pc.ph},true);
-  // Фонарик
-  if(pc.light) darknessCut(ctx,pc.px,pc.py,pc.ang);
-  // Враги
-  pc.enemies.forEach((e,i)=>{
-    const d=Math.hypot(e.x-pc.px,e.y-pc.py);
-    e.ang=Math.atan2(e.y-pc.py,e.x-pc.px);
-    if(d<200 && e.atk===0) e.atk=10;
-    if(e.atk>0) e.atk--;
-    if(d>100 || e.hp<=0) return;
-    e.x+=Math.cos(e.ang)*e.sp; e.y+=Math.sin(e.ang)*e.sp;
-    drawStickC(ctx,e,true);
-    if(e.atk===1 && pc.hp>0) pc.hp-=e.dmg;
-  });
-  // Пули
-  pc.bullets.forEach((b,i)=>{
-    ctx.fillStyle='#ff5b4d'; ctx.beginPath();ctx.arc(b.x,b.y,4,0,7);ctx.fill();
-    b.x+=Math.cos(b.a)*12; b.y+=Math.sin(b.a)*12;
-    if(b.x<0||b.x>GC.W||b.y<0||b.y>GC.H) pc.bullets.splice(i,1);
-    // Попадание
-    pc.enemies.forEach((e,ei)=>{
-      if(Math.hypot(e.x-b.x,e.y-b.y)<e.r+4){
-        e.hp-=2+S.sword*2; e.hit=10; pc.bullets.splice(i,1);
-        if(e.hp<=0){ pc.killed++; pc.enemies.splice(ei,1); }
-      }
-    });
-  });
-  // Пасхалки
-  pc.eggs.forEach(e=>{
-    if(!e.got && Math.hypot(e.x-pc.px,e.y-pc.py)<20){ e.got=true; S.eggs++; save(); heroInfo(); }
-    ctx.fillStyle=e.got?'#ff6b5e':'#ffe27a'; ctx.beginPath();ctx.arc(e.x,e.y,6,0,7);ctx.fill();
-  });
-  // Дверь
-  if(pc.kind==='room' && pc.door){
-    ctx.fillStyle='#4a3320'; ctx.fillRect(pc.door.x,pc.door.y,pc.door.w,pc.door.h);
-    if(Math.hypot(pc.px-(pc.door.x+12),pc.py-(pc.door.y+30))<20){
-      pc.over=true; openChapter(pc.idx+1);
-    }
-  }
-  // UI
-  ctx.fillStyle='rgba(0,0,0,0.6)'; ctx.fillRect(0,0,GC.W,24);
-  ctx.fillStyle='#fff'; ctx.font='14px sans-serif'; ctx.fillText('HP: '+pc.hp+' | Патроны: '+pc.ammo, 10, 18);
-  ctx.fillStyle='#ff5b4d'; ctx.fillRect(pc.flashBtn.x,pc.flashBtn.y,pc.flashBtn.w,pc.flashBtn.h);
-  ctx.fillStyle='#fff'; ctx.font='12px sans-serif'; ctx.fillText(pc.light?'🔦':'🌑',pc.flashBtn.x+14,pc.flashBtn.y+16);
-  // Управление (упрощенно для демо)
-  if(pc.frame%60===0){ pc.mvx=Math.random()*2-1; pc.mvy=Math.random()*2-1; }
-  pc.px+=pc.mvx*2; pc.py+=pc.mvy*2;
-  // Коллизия со стенами
-  pc.walls.forEach(w=>{
-    if(pc.px>w.x && pc.px<w.x+w.w && pc.py>w.y && pc.py<w.y+w.h){ pc.px-=pc.mvx*2; pc.py-=pc.mvy*2; }
-  });
-  GC.raf=requestAnimationFrame(gameLoop);
-}
-
-// Заглушки для боя (логика упрощена)
-let fightState={};
-function setDiff(lvl){
-  const diff=['Легко','Нормально','Кошмар'];
-  document.getElementById('fDiff').textContent=diff[lvl];
-}
-function startFight(name){
-  document.getElementById('fightStat').textContent='Противник: '+name;
-  document.getElementById('fightLog').innerHTML='<div>Вы встретились с '+name+'!</div>';
-  fightState={hp:100, dmg:10, pots:S.pots};
-}
-function buyUp(type){
-  const cost={sword:150,function startPlayScene(ch,idx){
-  document.getElementById('storyTxt').innerHTML='<i>'+ch.intro+'</i>';
-  document.getElementById('storyNext').classList.add('hidden');
-  const box=document.getElementById('playBox'); box.innerHTML='';
-  cvs.width=GC.W; cvs.height=GC.H; box.appendChild(cvs);
-  pc={kind:ch.kind,ch,idx,frame:0,over:false,
-      px:60,py:180,ang:0,ph:0,hp:100,maxhp:100,ammo:40,
-      mvx:0,mvy:0,aim:null,light:true,
+      px:40,py:200,ang:0,ph:0,hp:100,maxhp:100,ammo:40,
+      mvx:0,mvy:0,aim:null,aimHeld:false,light:true,camX:0,
       bullets:[],enemies:[],eggs:[],killed:0,needK:6,riddles:0,
-      flashBtn:{x:GC.W-52,y:8,w:44,h:34},joyOrigin:null};
-  const R=(x,y,w,h)=>({x,y,w,h});
+      flashBtn:{x:GC.W-52,y:8,w:44,h:34},joyOrigin:null,msgT:0,msg:'',joyOn:false,kx:0,ky:0};
   if(ch.kind==='room'){
+    pc.MW=GC.W; pc.MH=GC.H;
     pc.walls=[R(0,0,GC.W,10),R(0,0,10,GC.H),R(0,GC.H-10,GC.W,10),
       R(150,40,120,26),R(150,40,26,70),R(320,100,110,22)];
     pc.enemies=[mkEnemy('zomb',380,200)];
     pc.eggs=[{x:180,y:180,got:false},{x:420,y:60,got:false}];
-    pc.door=R(GC.W-24,120,20,60);
+    pc.door=R(GC.W-24,120,20,60); pc.star={x:60,y:150};
   } else if(ch.kind==='street'){
-    pc.walls=[R(120,60,80,20),R(300,150,90,20),R(60,200,100,20)];
-    pc.spawnT=0; pc.eggs=[{x:440,y:230,got:false}];
-    for(let k=0;k<3;k++) pc.enemies.push(mkEnemy(k?'run':'zomb',380+k*40,40+k*60));
+    pc.MW=960; pc.MH=GC.H;
+    pc.walls=[R(120,40,80,20),R(300,150,90,20),R(60,200,100,20),
+      R(480,60,70,20),R(700,180,120,20),R(430,230,90,20)];
+    pc.spawnT=0; pc.eggs=[{x:900,y:230,got:false}];
+    pc.enemies=[mkEnemy('zomb',380,120),mkEnemy('inf',500,60),
+                mkEnemy('run',640,200),mkEnemy('zomb',820,90)];
   } else {
-    pc.walls=[];
-    pc.enemies=[mkEnemy('guard',400,135),mkEnemy('guard',240,135),mkEnemy('guard',80,135)];
-    pc.eggs=[{x:240,y:200,got:false},{x:240,y:60,got:false}];
-  }
+    pc.MW=960; pc.MH=GC.H;
+    pc.walls=[R(150,80,60,20),R(600,40,80,20)];
+    pc.enemies=[mkEnemy('guard',420,120),mkEnemy('guard',660,200),mkEnemy('guard',880,150)];
+    pc.eggs=[{x:240,y:200,got:false},{x:60,y:60,got:false}];
+    pc.treeX=760; }
   bindPlayInput();
-  GC.raf=requestAnimationFrame(loopPlay);
-}
+  GC.raf=requestAnimationFrame(loopPlay); }
 
 function bindPlayInput(){
   let moveId=null, aimId=null;
+  const JOY={x:70,y:GC.H-70,r:50}; pc.JOY=JOY;
   const toXY=e=>{ const r=cvs.getBoundingClientRect();
     return [(e.clientX-r.left)/r.width*GC.W,(e.clientY-r.top)/r.height*GC.H]; };
   cvs.onpointerdown=e=>{ e.preventDefault(); const [x,y]=toXY(e);
     if(!pc||pc.over) return;
     if(x>pc.flashBtn.x&&x<pc.flashBtn.x+pc.flashBtn.w&&y<pc.flashBtn.y+pc.flashBtn.h){
       pc.light=!pc.light; return; }
-    if(x<GC.W*0.45&&moveId===null){ moveId=e.pointerId; pc.joyOrigin=[x,y]; }
-    else if(aimId===null){ aimId=e.pointerId; pc.aim=[x,y]; pc.aimHeld=true; shoot(); }
-  };
-  cvs.onpointermove=e=>{ if(!pc||pc.over) return; const [x,y]=toXY(e);
-    if(e.pointerId===moveId&&pc.joyOrigin){ const ox=pc.joyOrigin[0],oy=pc.joyOrigin[1];
-      let vx=x-ox,vy=y-oy; const d=Math.hypot(vx,vy);
-      if(d>50){vx=vx/d*50;vy=vy/d*50;} pc.mvx=vx/50; pc.mvy=vy/50; }
-    else if(e.pointerId===aimId){ pc.aim=[x,y]; } };
-  const up=e=>{ if(e.pointerId===moveId){moveId=null;pc.mvx=0;pc.mvy=0;pc.joyOrigin=null;}
+    if(x<GC.W*0.45&&moveId===null){ moveId=e.pointerId;
+      let vx=x-JOY.x, vy=y-JOY.y; const d=Math.hypot(vx,vy);
+      if(d>JOY.r){ vx=vx/d*JOY.r; vy=vy/d*JOY.r; }
+      pc.mvx=vx/JOY.r; pc.mvy=vy/JOY.r; pc.joyOn=true; pc.kx=x; pc.ky=y; }
+    else if(aimId===null){ aimId=e.pointerId; pc.aim=[x+pc.camX,y]; pc.aimHeld=true; shoot(); } };
+  cvs.onpointermove=e=>{ if(!pc||pc.over) return;
+    if(e.pointerId===moveId){ const [x,y]=toXY(e);
+      let vx=x-JOY.x, vy=y-JOY.y; const d=Math.hypot(vx,vy);
+      if(d>JOY.r){ vx=vx/d*JOY.r; vy=vy/d*JOY.r; }
+      pc.mvx=vx/JOY.r; pc.mvy=vy/JOY.r; pc.kx=x; pc.ky=y; }
+    else if(e.pointerId===aimId){ const [x,y]=toXY(e); pc.aim=[x+pc.camX,y]; } };
+  const up=e=>{ if(e.pointerId===moveId){moveId=null;pc.mvx=0;pc.mvy=0;pc.joyOn=false;}
     else if(e.pointerId===aimId){aimId=null;pc.aimHeld=false;} };
   cvs.onpointerup=up; cvs.onpointercancel=up;
   pc.keys={};
@@ -563,50 +468,52 @@ function bindPlayInput(){
     if(e.key===' ') shoot(); };
   pc.ku=e=>{ pc.keys[e.key.toLowerCase()]=false; };
   window.addEventListener('keydown',pc.kd); window.addEventListener('keyup',pc.ku);
-  cvs.onmousemove=e=>{ if(pc&&!pc.over&&!pc.aim){ const [x,y]=toXY(e); pc.aim=[x,y]; } };
-  cvs.onmousedown=e=>{ if(pc&&!pc.over) shoot(); };
-}
+  cvs.onmousemove=e=>{ if(pc&&!pc.over&&!pc.aim){ const [x,y]=toXY(e); pc.aim=[x+pc.camX,y]; } };
+  cvs.onmousedown=e=>{ if(pc&&!pc.over) shoot(); }; }
 
 function shoot(){
   if(!pc||pc.over||pc.ammo<=0) return;
-  pc.ammo--;
+  pc.ammo--; sndShot();
   const tx=(pc.aim?pc.aim[0]:pc.px+50), ty=(pc.aim?pc.aim[1]:pc.py);
   const dx=tx-pc.px, dy=ty-pc.py, d=Math.hypot(dx,dy)||1;
-  pc.bullets.push({x:pc.px+dx/d*16,y:pc.py+dy/d*16,vx:dx/d*7,vy:dy/d*7,life:90});
-}
+  pc.bullets.push({x:pc.px+dx/d*16,y:pc.py+dy/d*16,vx:dx/d*7,vy:dy/d*7,life:90}); }
 
 function loopPlay(){
   if(!pc) return;
   GC.raf=requestAnimationFrame(loopPlay);
   const ctx=cvs.getContext('2d'); pc.frame++;
-  // движение
   let dx=pc.mvx, dy=pc.mvy;
-  if(pc.keys){ dx=(pc.keys['d']?1:0)-(pc.keys['a']?1:0); dy=(pc.keys['s']?1:0)-(pc.keys['w']?1:0); }
+  if(pc.keys){ dx=(pc.keys['d']?1:0)-(pc.keys['a']?1:0);
+    dy=(pc.keys['s']?1:0)-(pc.keys['w']?1:0); }
   const moving=(dx||dy);
   if(moving) pc.ph+=0.25;
-  pc.px=Math.max(12,Math.min(GC.W-12,pc.px+dx*1.8));
-  pc.py=Math.max(24,Math.min(GC.H-12,pc.py+dy*1.8));
+  pc.px=Math.max(14,Math.min(pc.MW-14,pc.px+dx*1.8));
+  pc.py=Math.max(26,Math.min(pc.MH-14,pc.py+dy*1.8));
   for(const w of pc.walls){
     const cx=Math.max(w.x,Math.min(pc.px,w.x+w.w)), cy=Math.max(w.y,Math.min(pc.py,w.y+w.h));
     const d=Math.hypot(pc.px-cx,pc.py-cy);
     if(d<12){ if(d<1){pc.px+=2;pc.py+=2;}
       else { pc.px+=(pc.px-cx)/d*(12-d); pc.py+=(pc.py-cy)/d*(12-d); } } }
+  pc.camX=Math.max(0,Math.min(pc.MW-GC.W,pc.px-GC.W/2));
   if(pc.aim) pc.ang=Math.atan2(pc.aim[1]-pc.py,pc.aim[0]-pc.px);
-  // спавн волн на улице
-  if(pc.kind==='street'&&pc.killed<pc.needK){
-    pc.spawnT--;
-    if(pc.spawnT<=0){ pc.spawnT=90;
-      pc.enemies.push(mkEnemy(Math.random()<0.5?'run':'zomb',GC.W-20,20+Math.random()*(GC.H-40))); } }
-  // твари
+  else if(moving) pc.ang=Math.atan2(dy,dx);
+  if(pc.aimHeld&&pc.frame%8===0) shoot();
+  if(pc.star&&!pc.star.used&&Math.hypot(pc.px-pc.star.x,pc.py-pc.star.y)<18){
+    pc.star.used=true; pc.hp=pc.maxhp; pc.ammo=40; sndEgg();
+    pc.msg='★ СОХРАНЕНИЕ. HP и патроны восстановлены.'; pc.msgT=120; }
   for(const en of pc.enemies){
     en.ph+=0.1; if(en.hit>0)en.hit--; if(en.atk>0)en.atk--;
     const d=Math.hypot(pc.px-en.x,pc.py-en.y);
-    en.ang=Math.atan2(pc.py-en.y,pc.px-en.x);
-    if(d>en.r+12){ en.x+=Math.cos(en.ang)*en.sp; en.y+=Math.sin(en.ang)*en.sp; }
-    else if(en.atk<=0){ en.atk=40; pc.hp-=en.dmg;
-      if(pc.hp<=0){ pc.hp=0; finishPlay(false); return; } }
-  }
-  // пули
+    if(d<140){ en.ang=Math.atan2(pc.py-en.y,pc.px-en.x); en.sees=true; }
+    else { en.sees=false; en.wT--;
+      if(en.wT<=0){ en.wT=60+Math.random()*90; en.ang=Math.random()*Math.PI*2; }
+      en.x+=Math.cos(en.ang)*en.sp*0.4; en.y+=Math.sin(en.ang)*en.sp*0.4; }
+    if(en.sees&&d>en.r+12){ en.x+=Math.cos(en.ang)*en.sp; en.y+=Math.sin(en.ang)*en.sp; }
+    en.x=Math.max(14,Math.min(pc.MW-14,en.x));
+    en.y=Math.max(26,Math.min(pc.MH-14,en.y));
+    if(d<en.r+12&&en.atk<=0){ en.atk=40; pc.hp-=en.dmg; sndHurt();
+      pc.msg=pc.hp<=0?'💀 Тварь добралась до тебя…':('🩸 -'+en.dmg+' HP'); pc.msgT=60;
+      if(pc.hp<=0){ pc.hp=0; finishPlay(false); return; } } }
   for(const b of pc.bullets){
     b.x+=b.vx; b.y+=b.vy; b.life--;
     for(const w of pc.walls) if(b.x>w.x&&b.x<w.x+w.w&&b.y>w.y&&b.y<w.y+w.h) b.life=0;
@@ -615,26 +522,26 @@ function loopPlay(){
         en.hp--; en.hit=5; b.life=0;
         if(en.hp<=0){
           pc.enemies.splice(pc.enemies.indexOf(en),1); pc.killed++;
-          if(pc.kind==='tree'){
-            const R2=[['Висит на ёлке, светит, но не лампа. Что это?',['игрушк','шар']],
+          if(pc.kind==='square'){
+            const RR=[['Висит на ёлке, светит, но не лампа. Что это?',['игрушк','шар']],
                       ['Приходит раз в год, а уходит навсегда. Что это?',['год','новый']],
                       ['Её вешают, чтобы встретить утро, которого может не быть. Что это?',['гирлянд','ёлк','елк']]];
-            const r=R2[pc.riddles]; pc.riddles++;
+            const r=RR[pc.riddles]; pc.riddles++;
             setTimeout(()=>{ const ans=prompt(r[0]);
-              if(ans&&r[1].some(a=>ans.toLowerCase().includes(a))){ S.tree++; save(); heroInfo(); }
-              if(!pc.enemies.length) finishPlay(true); },50);
-          } } } } }
-  pc.bullets=pc.bullets.filter(b=>b.life>0&&b.x>0&&b.x<GC.W&&b.y>0&&b.y<GC.H);
-  // пасхалки
+              if(ans&&r[1].some(a=>ans.toLowerCase().includes(a))){
+                S.tree++; save(); heroInfo(); sndEgg(); }
+              if(!pc.enemies.length) finishPlay(true); },50); } } } } }
+  pc.bullets=pc.bullets.filter(b=>b.life>0&&b.x>0&&b.x<pc.MW&&b.y>0&&b.y<pc.MH);
   for(const eg of pc.eggs){ if(!eg.got&&Math.hypot(pc.px-eg.x,pc.py-eg.y)<22){
-    eg.got=true; S.eggs++; save(); heroInfo(); if(S.eggs>=5) giveAch('eggs5'); } }
-  // условия конца сцены
+    eg.got=true; S.eggs++; save(); heroInfo(); sndEgg();
+    if(S.eggs>=5) giveAch('eggs5'); } }
   if(pc.kind==='room'&&pc.eggs.every(e=>e.got)&&
      pc.px>pc.door.x-8&&pc.py>pc.door.y&&pc.py<pc.door.y+pc.door.h) return finishPlay(true);
   if(pc.kind==='street'&&pc.killed>=pc.needK&&!pc.enemies.length) return finishPlay(true);
 
-  // ===== ОТРИСОВКА =====
+  // отрисовка
   ctx.fillStyle=pc.kind==='room'?'#141018':'#0a1220'; ctx.fillRect(0,0,GC.W,GC.H);
+  ctx.save(); ctx.translate(-pc.camX,0);
   if(pc.kind==='room'){
     ctx.fillStyle='#0e1a2c'; ctx.fillRect(30,34,44,44);
     ctx.strokeStyle='#3a4a5e'; ctx.lineWidth=3; ctx.strokeRect(30,34,44,44);
@@ -642,12 +549,20 @@ function loopPlay(){
     ctx.fillStyle='#ffe27a'; ctx.fillRect(46,50,8,10); ctx.globalAlpha=1;
     ctx.fillStyle='#4a3a30'; ctx.fillRect(330,190,90,10);
   } else {
-    ctx.fillStyle='#c8dcf0'; ctx.fillRect(0,GC.H-30,GC.W,30);
-    ctx.fillStyle='#eaf4ff'; ctx.fillRect(0,GC.H-30,GC.W,6);
-    if(pc.kind==='tree') drawTreeC(ctx,240,GC.H-40,30,S.tree>=5,S.tree);
-  }
+    for(let i=0;i<pc.MW;i+=160){
+      ctx.fillStyle='#131b28'; ctx.fillRect(i,20,90,84);
+      ctx.strokeStyle='#26364a'; ctx.lineWidth=2; ctx.strokeRect(i,20,90,84);
+      if((i/160)%2===0){ ctx.globalAlpha=0.4+0.3*Math.sin(pc.frame*0.04+i);
+        ctx.fillStyle='#ffe27a'; ctx.fillRect(i+18,44,10,12);
+        ctx.fillRect(i+58,44,10,12); ctx.globalAlpha=1; } }
+    ctx.fillStyle='#c8dcf0'; ctx.fillRect(0,GC.H-30,pc.MW,30);
+    ctx.fillStyle='#eaf4ff'; ctx.fillRect(0,GC.H-30,pc.MW,6);
+    if(pc.kind==='square') drawTreeC(ctx,pc.treeX,GC.H-40,30,S.tree>=5,S.tree); }
   ctx.fillStyle='#26364a';
   for(const w of pc.walls) ctx.fillRect(w.x,w.y,w.w,w.h);
+  if(pc.star&&!pc.star.used){ ctx.fillStyle='#ffe27a'; ctx.font='20px serif';
+    ctx.save(); ctx.translate(pc.star.x,pc.star.y);
+    ctx.rotate(Math.sin(pc.frame*0.05)*0.15); ctx.fillText('★',-7,6); ctx.restore(); }
   for(const eg of pc.eggs){ if(eg.got) continue;
     const tw=3+Math.sin(pc.frame*0.1)*2;
     ctx.fillStyle='#ffe27a'; ctx.beginPath();ctx.arc(eg.x,eg.y,tw,0,7);ctx.fill(); }
@@ -656,27 +571,37 @@ function loopPlay(){
   for(const b of pc.bullets){ ctx.beginPath();ctx.arc(b.x,b.y,3,0,7);ctx.fill(); }
   drawStickC(ctx,{x:pc.px,y:pc.py,s:14,col:'#3f8fc4',limb:'#2e6c94',
     ang:pc.ang,ph:pc.ph,scarf:'#e0554d',hit:0},moving);
+  if(pc.kind==='room'){ ctx.fillStyle='#4a3320';
+    ctx.fillRect(pc.door.x,pc.door.y,pc.door.w,pc.door.h); }
   if(pc.light&&pc.kind!=='room'){
-    ctx.save(); ctx.fillStyle='rgba(4,8,18,0.88)'; ctx.fillRect(0,0,GC.W,GC.H);
+    ctx.save(); ctx.fillStyle='rgba(4,8,18,0.88)'; ctx.fillRect(pc.camX,0,GC.W,GC.H);
     darknessCut(ctx,pc.px,pc.py,pc.ang); ctx.restore(); }
-  if(pc.aim){ ctx.strokeStyle='#ff6b5e'; ctx.lineWidth=1.5;
-    ctx.beginPath();ctx.arc(pc.aim[0],pc.aim[1],8,0,7);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(pc.aim[0]-12,pc.aim[1]);ctx.lineTo(pc.aim[0]+12,pc.aim[1]);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(pc.aim[0],pc.aim[1]-12);ctx.lineTo(pc.aim[0],pc.aim[1]+12);ctx.stroke(); }
-  if(pc.joyOrigin){ ctx.strokeStyle='rgba(255,255,255,0.5)';ctx.lineWidth=2;
-    ctx.beginPath();ctx.arc(pc.joyOrigin[0],pc.joyOrigin[1],50,0,7);ctx.stroke();
-    ctx.beginPath();ctx.arc(pc.joyOrigin[0]+pc.mvx*50,pc.joyOrigin[1]+pc.mvy*50,16,0,7);ctx.stroke(); }
-  if(pc.kind==='room'){
-    ctx.fillStyle='#4a3320'; ctx.fillRect(pc.door.x,pc.door.y,pc.door.w,pc.door.h); }
+  ctx.restore();
+  if(pc.aim){ const sx=pc.aim[0]-pc.camX;
+    ctx.strokeStyle='#ff6b5e'; ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.arc(sx,pc.aim[1],8,0,7);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(sx-12,pc.aim[1]);ctx.lineTo(sx+12,pc.aim[1]);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(sx,pc.aim[1]-12);ctx.lineTo(sx,pc.aim[1]+12);ctx.stroke(); }
+  const J=pc.JOY;
+  ctx.strokeStyle='rgba(255,255,255,0.35)'; ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(J.x,J.y,J.r,0,7);ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,0.15)';
+  ctx.beginPath();ctx.arc(J.x,J.y,J.r,0,7);ctx.fill();
+  if(pc.joyOn){ ctx.fillStyle='rgba(255,255,255,0.6)';
+    ctx.beginPath();ctx.arc(pc.kx,pc.ky,16,0,7);ctx.fill(); }
+  else { ctx.fillStyle='rgba(255,255,255,0.4)';
+    ctx.beginPath();ctx.arc(J.x,J.y,16,0,7);ctx.fill(); }
   const fb=pc.flashBtn;
   ctx.fillStyle=pc.light?'#ffe27a':'#3a4a5e'; ctx.fillRect(fb.x,fb.y,fb.w,fb.h);
   ctx.fillStyle='#0a0e16'; ctx.font='13px sans-serif'; ctx.fillText('🔆',fb.x+15,fb.y+22);
-  ctx.fillStyle='rgba(0,0,0,0.5)'; ctx.fillRect(6,6,190,20);
+  ctx.fillStyle='rgba(0,0,0,0.5)'; ctx.fillRect(6,6,220,20);
+  ctx.fillStyle='#ff6b5e'; ctx.fillRect(8,10,216*pc.hp/pc.maxhp,12);
   ctx.fillStyle='#e8f0f6'; ctx.font='11px sans-serif';
   ctx.fillText('HP '+pc.hp+' • Патроны '+pc.ammo+
-    ' • '+(pc.kind==='street'?'Убито '+pc.killed+'/'+pc.needK:
-    pc.kind==='tree'?'Стражей '+pc.riddles+'/3':'Пасхалки'),10,20);
-}
+    (pc.kind==='street'?' • Убито '+pc.killed+'/'+pc.needK:''),10,20);
+  if(pc.msgT>0){ pc.msgT--;
+    ctx.fillStyle='rgba(0,0,0,0.85)'; ctx.fillRect(0,GC.H-24,GC.W,24);
+    ctx.fillStyle='#fff'; ctx.font='12px monospace'; ctx.fillText(pc.msg,10,GC.H-8); } }
 
 function finishPlay(win){
   if(!pc) return;
@@ -684,10 +609,8 @@ function finishPlay(win){
   const ch=pc.ch, idx=pc.idx;
   window.removeEventListener('keydown',pc.kd); window.removeEventListener('keyup',pc.ku);
   if(win){
-    if(pc.kind==='street'&&pc.killed>0){
-      sendToBot({type:'monster_kill',monster:'Снежный бегун',
-        reward:Math.min(pc.killed*60,400)});
-    }
+    if(pc.kind==='street'&&pc.killed>0)
+      sendToBot({type:'monster_kill',monster:'Снежный бегун',reward:Math.min(pc.killed*60,400)});
     document.getElementById('storyTxt').innerHTML='<i>'+(ch.done||'Сцена пройдена!')+'</i>';
     const nxt=document.getElementById('storyNext');
     nxt.classList.remove('hidden'); nxt.textContent='Дальше ▶';
@@ -696,10 +619,362 @@ function finishPlay(win){
     document.getElementById('storyTxt').innerHTML='<i>💀 Твари добрались до тебя. Попробуй сцену заново.</i>';
     const nxt=document.getElementById('storyNext');
     nxt.classList.remove('hidden'); nxt.textContent='⟲ Заново';
-    nxt.onclick=()=>openChapter(idx);
-  }
-  pc=null;
-}
+    nxt.onclick=()=>openChapter(idx); }
+  pc=null; }
+
+// ---------- БОЙ ----------
+const MONSTERS={'Мёрзлый зомби':{hp:30,dmg:[5,10],reward:120},'Снежный бегун':{hp:20,dmg:[4,12],reward:200},'Ледяной скромник':{hp:25,dmg:[6,14],reward:280}};
+const DIFFS=['Легко','Нормально','Кошмар'];
+let fDiff=1, F=null;
+function setDiff(i){ fDiff=i; document.getElementById('fDiff').textContent=DIFFS[i]; sndClick(); }
+function flog(m){ const l=document.getElementById('fightLog');
+  l.innerHTML+='<div>'+m+'</div>'; l.scrollTop=l.scrollHeight; }
+function fstat(){ document.getElementById('fPots').textContent=S.pots;
+  document.getElementById('fightStat').innerHTML=F?
+    '🩸 Ты: <b>'+F.php+'/'+F.maxhp+'</b> • '+F.name+': <b>'+F.ehp+'</b>':'Выбери тварь'; }
+function startFight(name){
+  const m=MONSTERS[name], mult=[0.6,1,1.6][fDiff];
+  F={name,ehp:m.hp,php:50,maxhp:50,block:false,over:false,m,reward:Math.round(m.reward*mult)};
+  document.getElementById('fightLog').innerHTML='';
+  flog('<b>'+name+'</b> выползает из сугроба! ❄ HP '+m.hp+'. Сложность: '+DIFFS[fDiff]);
+  fstat(); }
+document.getElementById('fHit').onclick=()=>fightAct('hit');
+document.getElementById('fHeal').onclick=()=>fightAct('heal');
+document.getElementById('fBlock').onclick=()=>fightAct('block');
+function fightAct(a){
+  if(!F||F.over) return;
+  if(a==='heal'&&S.pots<=0){ flog('🩹 Аптечек нет — купи в Арсенале.'); return; }
+  let out='';
+  if(a==='hit'){ const d=6+Math.floor(Math.random()*9)+S.sword*2;
+    F.ehp-=d; out='🗡 Ты бьёшь на <b>'+d+'</b>.'; sndClick(); }
+  else if(a==='heal'){ S.pots--; F.php=Math.min(F.maxhp,F.php+20); out='🩹 Лечение +20 HP.'; }
+  else { F.block=true; out='🛡 Ты поднимаешь блок.'; }
+  if(F.ehp<=0){ F.over=true; sndWin();
+    flog(out+'<br>☠️ <b>'+F.name+' рассыпался снегом!</b> Награда: '+F.reward+' монет через бота + '+Math.round(F.reward/2)+' золота.');
+    S.gold+=Math.round(F.reward/2); S.wins++;
+    if(S.wins>=3) giveAch('slayer3'); if(S.wins>=1) giveAch('first_blood');
+    save(); heroInfo(); fstat();
+    sendToBot({type:'monster_kill',monster:F.name,reward:F.reward});
+    F=null; return; }
+  let dmg=F.m.dmg[0]+Math.floor(Math.random()*(F.m.dmg[1]-F.m.dmg[0]+1))-S.armor*2;
+  if(F.block){ if(Math.random()<0.5){ dmg=Math.max(1,Math.ceil(dmg/3)); out+=' 🛡 Блок ослабил удар!'; }
+    else out+=' 🛡 Блок пробит!'; F.block=false; }
+  dmg=Math.max(1,dmg); F.php-=dmg;
+  out+='<br>'+F.name+' бьёт тебя на <b>'+dmg+'</b>.'; sndHurt();
+  if(F.php<=0){ F.over=true; sndLose();
+    flog(out+'<br>💀 <b>Ты падаешь в снег…</b>');
+    sendToBot({type:'monster_lose',monster:F.name});
+    document.getElementById('fightStat').textContent='Ты погиб. Попробуй снова.'; F=null; return; }
+  flog(out); fstat(); }
+function buyUp(w){
+  const price=w==='pots'?80:150;
+  if(S.gold<price){ flog('💰 Золота не хватает — побеждай тварей.'); return; }
+  S.gold-=price;
+  if(w==='sword')S.sword++; else if(w==='armor')S.armor++; else S.pots++;
+  save(); sndEgg(); fstat();
+  document.getElementById('swLvl').textContent=S.sword;
+  document.getElementById('arLvl').textContent=S.armor;
+  document.getElementById('poCnt').textContent=S.pots; }
+
+// ---------- ДУРАК ----------
+const RANKS=['6','7','8','9','10','В','Д','К','Т'];
+const SUITS=['♠','♥','♦','♣'];
+const rVal=r=>RANKS.indexOf(r);
+let D=null;
+function durakMenu(){
+  document.getElementById('durakState').textContent='Выбери режим и сложность';
+  document.getElementById('durakArea').innerHTML=
+    '<div class="row"><button class="btn gray" onclick="newDurak(0)">🃏 Подкидной (бот)</button>'+
+    '<button class="btn gray" onclick="newDurak(1)">🔄 Переводной (бот)</button></div>'+
+    '<div class="row"><button class="btn gray" onclick="newDurak(2)">👥 На двоих</button>'+
+    '<button class="btn gray" onclick="newDurak(3)">🤖 Подкидной с ботом</button></div>'+
+    '<p style="font-size:12px;color:#8fa3b8">На двоих: два игрока по очереди на одном устройстве, карты соперника скрыты до передачи хода.</p>'+
+    '<div class="row"><button class="btn gray" onclick="newDurak(4)">🤖 Легко</button>'+
+    '<button class="btn gray" onclick="newDurak(5)">🤖 Нормально</button>'+
+    '<button class="btn gray" onclick="newDurak(6)">🤖 Кошмар</button></div>'; }
+function newDurak(v){
+  const bots={0:0,3:0,4:0,5:1,6:2};
+  const twoP=v===2, transl=v===1;
+  const diff=bots[v]!==undefined?bots[v]:1;
+  const deck=[];
+  for(const s of SUITS) for(const r of RANKS) deck.push({r,s});
+  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));
+    [deck[i],deck[j]]=[deck[j],deck[i]];}
+  D={deck,trump:deck[deck.length-1].s,diff,twoP,transl,
+     hands:[deck.splice(0,6),deck.splice(0,6)],table:[],
+     attack:0,phase:'attack',over:false,cur:0,hidden:false,takenByBot:0};
+  dlog('🃏 Партия началась. Режим: '+(twoP?'на двоих':transl?'переводной':'подкидной')+
+       ', сложность: '+DIFFS[diff]+'. Козырь: '+D.trump);
+  dShow(); }
+function beats(a,b){ if(a.s===b.s) return rVal(b.r)>rVal(a.r);
+  return b.s===D.trump&&a.s!==D.trump; }
+function dlog(m){ const a=document.getElementById('durakArea');
+  let lg=a.querySelector('.dlog');
+  if(!lg){ lg=document.createElement('div'); lg.className='log dlog';
+    lg.style.height='110px'; a.insertBefore(lg,a.firstChild); }
+  lg.innerHTML+='<div>'+m+'</div>'; lg.scrollTop=lg.scrollHeight; }
+function dShow(){
+  const a=document.getElementById('durakArea'); a.innerHTML='';
+  const lg=document.createElement('div'); lg.className='log dlog';
+  lg.style.height='110px'; a.appendChild(lg);
+  const tb=document.createElement('div'); tb.className='hand'; a.appendChild(tb);
+  for(const p of D.table){
+    const at=document.createElement('button'); at.className='tcard';
+    at.textContent=p.atk.r+p.atk.s; tb.appendChild(at);
+    if(p.def){ const df=document.createElement('button'); df.className='tcard def';
+      df.textContent=p.def.r+p.def.s; tb.appendChild(df); } }
+  if(D.hidden){ const ov=document.createElement('button'); ov.className='btn';
+    ov.textContent='👁 Мой ход (игрок '+(D.cur+1)+')';
+    ov.onclick=()=>{ D.hidden=false; dShow(); }; a.appendChild(ov);
+    const hb=document.createElement('div'); hb.className='hand'; a.appendChild(hb);
+    D.hands[D.cur].forEach(()=>{ const b=document.createElement('button');
+      b.textContent='🂠'; b.disabled=true; hb.appendChild(b); });
+    return; }
+  const cur=D.cur;
+  const st=document.createElement('p'); st.style.fontSize='13px';
+  st.innerHTML='Карты игрока '+(cur+1)+': колода '+D.deck.length+
+    ' • у соперника '+D.hands[1-cur].length+' • козырь '+D.trump;
+  a.appendChild(st);
+  const hb=document.createElement('div'); hb.className='hand'; a.appendChild(hb);
+  D.hands[cur].forEach((c,i)=>{ const b=document.createElement('button');
+    b.textContent=c.r+c.s; b.onclick=()=>dPlay(cur,i); hb.appendChild(b); });
+  const br=document.createElement('div'); br.className='row'; a.appendChild(br);
+  const take=document.createElement('button'); take.className='btn red';
+  take.textContent='Взять карты'; take.onclick=()=>dTake(cur); br.appendChild(take);
+  const pass=document.createElement('button'); pass.className='btn gray';
+  pass.textContent='Бито / Пас'; pass.onclick=()=>dPass(cur); br.appendChild(pass);
+  if(D.transl&&D.phase==='defend'){
+    const canTr=D.hands[cur].some(c=>c.r===D.table[0].atk.r);
+    const tr=document.createElement('button'); tr.className='btn';
+    tr.textContent='🔄 Перевести атаку'; tr.disabled=!canTr;
+    tr.onclick=()=>dTransfer(cur); a.appendChild(tr); }
+  dButtons(cur); }
+function dButtons(cur){
+  const a=document.getElementById('durakArea');
+  const isDef=D.phase==='defend', isAtk=(D.phase==='attack'||D.phase==='add');
+  const isTurn=(D.attack===cur&&isAtk)||(D.attack!==cur&&isDef);
+  a.querySelectorAll('.row .btn').forEach(b=>{
+    if(b.textContent.includes('Взять')) b.disabled=!(isDef&&isTurn);
+    if(b.textContent.includes('Бито')) b.disabled=!(isAtk&&isTurn&&D.table.length>0); }); }
+function dPlay(cur,i){
+  if(D.over||D.hidden) return;
+  const isDef=D.phase==='defend', isAtk=(D.phase==='attack'||D.phase==='add');
+  const isTurn=(D.attack===cur&&isAtk)||(D.attack!==cur&&isDef);
+  if(!isTurn){ dlog('Сейчас не твой ход.'); return; }
+  const c=D.hands[cur][i];
+  if(isAtk){
+    if(D.table.length&&D.table[0].atk.r!==c.r){ dlog('Подкидывать можно только ранг '+D.table[0].atk.r+'.'); return; }
+    if(D.table.length>=6){ dlog('Стол полон — нажми Бито.'); return; }
+    D.hands[cur].splice(i,1); D.table.push({atk:c,def:null});
+    dlog('Игрок '+(cur+1)+': '+c.r+c.s); sndClick();
+    D.cur=1-cur; D.phase='defend';
+  } else {
+    const t=D.table[D.table.length-1];
+    if(t.def){ dlog('Эта атака уже отбита.'); return; }
+    if(!beats(t.atk,c)){ dlog('Этой картой не отбиться.'); return; }
+    D.hands[cur].splice(i,1); t.def=c;
+    dlog('Игрок '+(cur+1)+' отбился: '+c.r+c.s); sndClick();
+    D.phase='add'; }
+  refill(); dShow();
+  if(!D.twoP) setTimeout(botTurn,700); }
+function dTransfer(cur){
+  if(D.over||D.hidden||D.phase!=='defend') return;
+  const cands=D.hands[cur].filter(c=>c.r===D.table[0].atk.r);
+  if(!cands.length) return;
+  const c=cands[0];
+  D.hands[cur].splice(D.hands[cur].indexOf(c),1);
+  D.table=[{atk:c,def:null}];
+  dlog('🔄 Игрок '+(cur+1)+' перевёл атаку картой '+c.r+c.s+'!'); sndClick();
+  D.attack=cur; D.cur=1-cur; D.phase='defend';
+  refill(); dShow();
+  if(!D.twoP) setTimeout(botTurn,700); }
+function dTake(cur){
+  if(D.over||D.hidden||D.phase!=='defend') return;
+  if(D.attack===cur) return;
+  for(const p of D.table){ D.hands[cur].push(p.atk); if(p.def)D.hands[cur].push(p.def); }
+  D.table=[]; dlog('Игрок '+(cur+1)+' забрал карты.'); sndLose();
+  if(cur===1&&!D.twoP) D.takenByBot++;
+  D.cur=1-D.attack; D.attack=1-D.attack; D.phase='attack';
+  refill(); dEndCheck(); dShow();
+  if(!D.twoP&&!D.over){ D.cur=D.attack; setTimeout(botTurn,700); } }
+function dPass(cur){
+  if(D.over||D.hidden) return;
+  const isAtk=(D.phase==='attack'||D.phase==='add');
+  if(!isAtk||D.attack!==cur||!D.table.length) return;
+  D.table=[]; dlog('Бито!'); sndEgg();
+  D.cur=1-D.attack; D.attack=1-D.attack; D.phase='attack';
+  refill(); dEndCheck(); dShow();
+  if(!D.twoP&&!D.over){ D.cur=D.attack; setTimeout(botTurn,700); } }
+function refill(){
+  while(D.hands[0].length<6&&D.deck.length)D.hands[0].push(D.deck.pop());
+  while(D.hands[1].length<6&&D.deck.length)D.hands[1].push(D.deck.pop()); }
+function dEndCheck(){
+  if(D.over||D.deck.length) return;
+  if(!D.hands[0].length&&!D.hands[1].length){ dlog('🤝 Ничья!'); D.over=true; return; }
+  if(!D.hands[0].length){ dlog('🏆 Игрок 1 победил — игрок 2 дурак!'); D.over=true; sndWin();
+    if(!D.twoP){ const sc=[300,600,1050][D.diff];
+      sendToBot({type:'durak_win',score:sc,diff:['easy','normal','hell'][D.diff]}); } return; }
+  if(!D.hands[1].length){ dlog('🏆 Игрок 2 победил — игрок 1 дурак!'); D.over=true; sndWin();
+    if(!D.twoP){ const sc=[300,600,1050][D.diff];
+      sendToBot({type:'durak_win',score:sc,diff:['easy','normal','hell'][D.diff]}); } return; } }
+function botTurn(){
+  if(D.over||D.twoP) return;
+  const bot=1;
+  const isDef=D.phase==='defend', isAtk=(D.phase==='attack'||D.phase==='add');
+  if(D.attack===bot&&isAtk){
+    if(D.table.length>=6){ dPass(bot); return; }
+    let cands;
+    if(!D.table.length) cands=[...D.hands[bot]];
+    else { const r=D.table[0].atk.r; cands=D.hands[bot].filter(c=>c.r===r); }
+    if(!cands.length){ dPass(bot); return; }
+    cands.sort((a,b)=>(a.s===D.trump)-(b.s===D.trump)||rVal(a.r)-rVal(b.r));
+    if(D.diff===0&&Math.random()<0.3) cands.reverse();
+    dPlay(bot,D.hands[bot].indexOf(cands[0]));
+  } else if(D.attack!==bot&&isDef){
+    const t=D.table[D.table.length-1];
+    if(D.transl){ const tr=D.hands[bot].find(c=>c.r===t.atk.r);
+      if(tr&&(D.diff<1||Math.random()<0.4)){ dTransfer(bot); return; } }
+    const cands=D.hands[bot].filter(c=>beats(t.atk,c));
+    if(!cands.length){ dTake(bot); return; }
+    cands.sort((a,b)=>(a.s===D.trump)-(b.s===D.trump)||rVal(a.r)-rVal(b.r));
+    if(D.diff===1&&Math.random()<0.25) cands.reverse();
+    dPlay(bot,D.hands[bot].indexOf(cands[0]));
+  } else if(D.attack===bot&&D.phase==='add') dPass(bot); }
+
+// мини-квест Дурака: «Чистая победа»
+setInterval(()=>{ if(D&&!D.overDone&&D.over&&!D.twoP){
+  D.overDone=true;
+  if(D.takenByBot===0){ sndWin();
+    dlog('🏅 <b>Квест «Чистая победа» выполнен!</b> Ни одной взятой карты — фанфара!');
+    sendToBot({type:'durak_win',score:300,diff:'quest'}); }
+  else if(!D.questTried){ D.questTried=true;
+    dlog('🎧 Квест «Чистая победа»: победи бота, не взяв ни одной карты со стола.'); } } },1500);
+
+// ---------- ШАХМАТЫ ----------
+const GL={'wK':'♔','wQ':'♕','wR':'♖','wB':'♗','wN':'♘','wP':'♙','bK':'♚','bQ':'♛','bR':'♜','bB':'♝','bN':'♞','bP':'♟'};
+const NY={'wK':'🎅','wQ':'👑','wR':'🏰','wB':'🌟','wN':'🦌','wP':'⛄','bK':'👹','bQ':'😈','bR':'🗼','bB':'🌙','bN':'🐉','bP':'❄️'};
+const VAL={P:1,N:3,B:3,R:5,Q:9,K:100};
+let C=null, cDiff=1, cTwoP=false, cNy=true;
+function chessMenu(){
+  document.getElementById('chessState').textContent='Выбери режим и сложность';
+  document.getElementById('chessArea').innerHTML=
+    '<div class="row"><button class="btn gray" onclick="newChess(0)">🤖 Легко</button>'+
+    '<button class="btn gray" onclick="newChess(1)">🤖 Нормально</button>'+
+    '<button class="btn gray" onclick="newChess(2)">🤖 Кошмар</button></div>'+
+    '<div class="row"><button class="btn gray" onclick="newChess(3)">👥 На двоих</button>'+
+    '<button class="btn" onclick="cNy=!cNy;if(C)chRender()">🎄 Новогодние фигуры: вкл/выкл</button></div>'; }
+function newChess(v){
+  const bots={0:0,1:1,2:2};
+  cTwoP=v===3; cDiff=bots[v]!==undefined?bots[v]:1;
+  const b=new Array(64).fill(null);
+  const back=['R','N','B','Q','K','B','N','R'];
+  for(let i=0;i<8;i++){ b[i]={c:'b',t:back[i]}; b[8+i]={c:'b',t:'P'};
+    b[48+i]={c:'w',t:'P'}; b[56+i]={c:'w',t:back[i]}; }
+  C={b,turn:'w',sel:-1,over:false};
+  document.getElementById('chStat').textContent=
+    'Ход белых • '+(cTwoP?'на двоих':DIFFS[cDiff]);
+  chRender(); }
+function chRender(){
+  const g=document.getElementById('chessGrid'); g.innerHTML='';
+  for(let i=0;i<64;i++){
+    const d=document.createElement('div');
+    d.className=((i+((i/8)|0))%2)?'light':'dark';
+    if(C.sel===i) d.classList.add('sel');
+    const p=C.b[i];
+    d.textContent=p?(cNy?NY[p.c+p.t]:GL[p.c+p.t]):'';
+    if(p) d.style.color=p.c==='w'?(cNy?'#e8f0f6':'#f5f5f5'):(cNy?'#c23b32':'#222');
+    d.onclick=()=>clickSq(i); g.appendChild(d); } }
+function pseudo(b,i,forAttack){
+  const p=b[i]; if(!p) return []; const x=i%8,y=(i/8)|0,out=[];
+  const push=(nx,ny)=>{ if(nx>=0&&nx<8&&ny>=0&&ny<8){ const t=b[ny*8+nx];
+    if(!t||t.c!==p.c) out.push(ny*8+nx); } };
+  const ray=(dx,dy)=>{ let nx=x+dx,ny=y+dy;
+    while(nx>=0&&nx<8&&ny>=0&&ny<8){ const t=b[ny*8+nx];
+      if(!t){ if(!forAttack||p.t!=='P') out.push(ny*8+nx); }
+      else { if(t.c!==p.c) out.push(ny*8+nx); break; }
+      nx+=dx; ny+=dy; } };
+  if(p.t==='P'){ const r=p.c==='w'?-1:1, f=y+r;
+    if(f>=0&&f<8){ if(!forAttack&&!b[f*8+x]) out.push(f*8+x);
+      for(const dx of[-1,1]){ const nx=x+dx;
+        if(nx>=0&&nx<8){ const t=b[f*8+nx];
+          if(forAttack||(t&&t.c!==p.c)) out.push(f*8+nx); } } } }
+  else if(p.t==='N'){ for(const[dx,dy]of[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]])push(x+dx,y+dy); }
+  else if(p.t==='B'){ ray(1,1); ray(-1,1); ray(1,-1); ray(-1,-1); }
+  else if(p.t==='R'){ ray(1,0); ray(-1,0); ray(0,1); ray(0,-1); }
+  else if(p.t==='Q'){ ray(1,1); ray(-1,1); ray(1,-1); ray(-1,-1); ray(1,0); ray(-1,0); ray(0,1); ray(0,-1); }
+  else if(p.t==='K'){ for(const[dx,dy]of[[1,1],[-1,1],[1,-1],[-1,-1],[1,0],[-1,0],[0,1],[0,-1]])push(x+dx,y+dy); }
+  return out; }
+function attacked(b,sq,by){
+  for(let i=0;i<64;i++){ const p=b[i];
+    if(p&&p.c===by){ if(p.t==='P'){ const x=i%8,y=(i/8)|0,r=by==='w'?-1:1;
+        for(const dx of[-1,1]){ const nx=x+dx,ny=y+r;
+          if(nx>=0&&nx<8&&ny>=0&&ny<8&&ny*8+nx===sq)return true; } }
+      else if(pseudo(b,i,true).includes(sq)) return true; } }
+  return false; }
+function inCheck(b,c){ let k=-1;
+  for(let i=0;i<64;i++) if(b[i]&&b[i].c===c&&b[i].t==='K')k=i;
+  return attacked(b,k,c==='w'?'b':'w'); }
+function legalAll(b,c){ const out=[];
+  for(let i=0;i<64;i++){ const p=b[i]; if(!p||p.c!==c) continue;
+    for(const to of pseudo(b,i,false)){ const nb=[...b];
+      let piece={...p};
+      if(piece.t==='P'&&(to<8||to>=56)) piece.t='Q';
+      nb[to]=piece; nb[i]=null;
+      if(!inCheck(nb,c)) out.push({from:i,to}); } }
+  return out; }
+function clickSq(i){
+  if(!C||C.over) return;
+  const p=C.b[i];
+  if(C.sel>=0){
+    const moves=legalAll(C.b,C.turn).filter(m=>m.from===C.sel);
+    if(moves.some(m=>m.to===i)){ applyMove(C.sel,i); return; }
+    C.sel=(p&&p.c===C.turn)?i:-1;
+  } else if(p&&p.c===C.turn) C.sel=i;
+  chRender(); }
+function applyMove(from,to){
+  let piece={...C.b[from]};
+  if(piece.t==='P'&&(to<8||to>=56)) piece.t='Q';
+  C.b[to]=piece; C.b[from]=null; C.sel=-1; sndClick();
+  const opp=C.turn==='w'?'b':'w';
+  C.turn=opp; chRender();
+  const moves=legalAll(C.b,opp);
+  if(!moves.length){ C.over=true;
+    const ck=inCheck(C.b,opp);
+    document.getElementById('chStat').textContent=ck
+      ?('МАТ! Победили '+(opp==='b'?'белые':'чёрные')):'Пат — ничья.';
+    if(ck){ sndWin();
+      if(opp==='b'){ giveAch('chess');
+        if(!cTwoP){ const sc=[300,600,1050][cDiff];
+          sendToBot({type:'chess_win',score:sc,diff:['easy','normal','hell'][cDiff]}); } } }
+    else sndLose();
+    return; }
+  if(cTwoP){ document.getElementById('chStat').textContent='Ход '+(opp==='w'?'белых':'чёрных'); return; }
+  document.getElementById('chStat').textContent='Ходит бот…';
+  setTimeout(botMove,400); }
+function botMove(){
+  if(C.over) return;
+  const moves=legalAll(C.b,'b');
+  if(!moves.length){ C.over=true;
+    document.getElementById('chStat').textContent=
+      inCheck(C.b,'b')?'МАТ! Ты победил!':'Пат — ничья.';
+    return; }
+  const score=m=>{
+    const nb=[...C.b]; const cap=nb[m.to];
+    let s=cap?VAL[cap.t]:0;
+    nb[m.to]=nb[m.from]; nb[m.from]=null;
+    if(cDiff>0){ const rep=legalAll(nb,'w');
+      let worst=0;
+      for(const r of rep){ const nb2=[...nb];
+        nb2[r.to]=nb2[r.from]; nb2[r.from]=null;
+        const c2=nb[r.to];
+        if(c2) worst=Math.max(worst,VAL[c2.t]||0); }
+      s-=worst; }
+    return s+Math.random()*(cDiff===0?2:0.3); };
+  let pick=moves[0],best=-99;
+  for(const m of moves){ const s=score(m); if(s>best){best=s;pick=m;} }
+  applyMove(pick.from,pick.to); }
+
+durakMenu(); chessMenu();
 </script>
 </body>
 </html>
