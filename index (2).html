@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>DEAD STREETS — Морозный город</title>
+<style>
+:root{--bg:#0a0e16;--panel:#141b26;--panel2:#1d2634;--accent:#3f8fc4;--accent2:#3fae6a;--text:#e8f0f6;--dim:#8fa3b8;--gold:#ffc94d;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;}
+html,body{margin:0;padding:0;min-height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Roboto,Arial,sans-serif;}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden;}
+#snow span{position:absolute;top:-5%;color:#dff2ff;opacity:.7;animation:fall linear infinite;}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg);}}
+#app{max-width:540px;margin:0 auto;display:flex;flex-direction:column;min-height:100vh;position:relative;z-index:2;}
+header{padding:12px 16px 4px;text-align:center;position:relative;}
+.garland{font-size:15px;letter-spacing:4px;}
+header h1{margin:2px 0 0;font-size:25px;letter-spacing:2px;color:#7ec8f0;text-shadow:0 0 14px rgba(126,200,240,.5);}
+header h1 .xmas{color:#e0554d;}
+header p{margin:2px 0 0;font-size:12px;color:var(--dim);}
+#musicBtn{position:absolute;right:10px;top:10px;background:none;border:1px solid #26364a;border-radius:8px;color:#7ec8f0;font-size:15px;padding:3px 8px;}
+#donateBadge{position:absolute;left:10px;top:10px;font-size:20px;cursor:pointer;}
+nav{display:flex;gap:5px;padding:8px;overflow-x:auto;flex-shrink:0;}
+nav button{flex:1 0 auto;padding:9px 11px;border:none;border-radius:10px;background:var(--panel2);color:var(--text);font-size:13px;font-weight:600;}
+nav button.active{background:var(--accent);color:#fff;}
+main{flex:1;padding:10px;overflow-y:auto;}
+.card{background:var(--panel);border:1px solid #26364a;border-radius:14px;padding:13px;margin-bottom:12px;}
+.card h2{margin:0 0 8px;font-size:17px;}
+.card p{margin:4px 0;font-size:14px;line-height:1.45;color:var(--dim);}
+.btn{display:block;width:100%;padding:12px;margin:7px 0;border:none;border-radius:10px;background:var(--accent2);color:#fff;font-size:15px;font-weight:700;}
+.btn.red{background:#b0453c;}.btn.gray{background:var(--panel2);color:var(--text);}.btn.gold{background:#a8842c;}
+.btn:disabled{opacity:.4;}
+.row{display:flex;gap:7px;}.row>*{flex:1;}
+.stat{display:inline-block;background:var(--panel2);border-radius:8px;padding:4px 10px;margin:2px 4px 2px 0;font-size:13px;}
+.stat b{color:var(--gold);}
+.log{background:#080c12;border:1px solid #26364a;border-radius:10px;padding:9px;height:140px;overflow-y:auto;font-size:13px;margin:9px 0;}
+.log div{padding:2px 0;color:var(--dim);}.log b{color:var(--text);}
+.hidden{display:none!important;}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .15s;}
+#chessGrid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;max-width:380px;margin:8px auto;}
+#chessGrid div{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:24px;border-radius:4px;cursor:pointer;}
+.dark{background:#33404f;}.light{background:#4d5d70;}.sel{outline:3px solid var(--gold);}
+.hand{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;}
+.hand button{padding:10px 9px;border-radius:8px;border:1px solid #3a4a5e;background:#f5f0e0;color:#111;font-size:17px;font-weight:800;min-width:42px;}
+.tcard{padding:8px 9px;border-radius:8px;border:1px solid #3a4a5e;background:#f5f0e0;color:#111;font-size:16px;font-weight:800;min-width:40px;}
+.diffbtn{padding:11px;border:none;border-radius:10px;background:var(--panel2);color:var(--text);font-size:14px;font-weight:700;}
+.diffbtn.on{background:var(--gold);color:#111;}
+.storyTxt{font-size:15px;line-height:1.55;margin:10px 0;}
+canvas{display:block;touch-action:none;background:#06090f;border-radius:10px;max-width:100%;image-rendering:pixelated;}
+#modalOv{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:99;display:flex;align-items:center;justify-content:center;padding:16px;}
+#modalC{background:#141b26;border:1px solid #26364a;border-radius:14px;padding:16px;max-width:340px;width:100%;}
+footer{padding:9px;text-align:center;font-size:11px;color:var(--dim);}
+footer .nk{color:#7ec8f0;}
+</style>
+</head>
+<body>
+<div id="flash"></div>
+<div id="snow"></div>
+<div id="app">
+<header>
+<div class="garland">🔵🟡🔴🟢🔵🟡🔴🟢🔵🟡🔴🟢</div>
+<h1>DEAD <span class="xmas">❄ STREETS</span></h1>
+<p>Морозный город мёртвых • Новогодняя ночь</p>
+<span id="donateBadge" class="hidden" onclick="donateMenu()">🎁</span>
+<button id="musicBtn">🎵</button>
+</header>
+<nav id="tabs">
+<button data-t="menu" class="active">🏠 Меню</button><button data-t="story">📜 Сюжет</button>
+<button data-t="durak">🃏 Дурак</button>
+<button data-t="chess">♟ Шахматы</button><button data-t="shop">💎 Магазин</button>
+</nav>
+<main>
+<section id="t-menu">
+<div class="card"><h2>🌆 Твоё дело</h2><p id="tgState">Подключение к Telegram…</p>
+<p id="heroStat"></p><div id="achBox"></div></div>
+<div class="card"><h2>⚡ Быстрый старт</h2>
+<button class="btn" onclick="go('story')">📜 Сюжет: «Морозная ночь»</button>
+<button class="btn" onclick="go('durak')">🃏 Дурак</button>
+<button class="btn" onclick="go('chess')">♟ Шахматы</button>
+<button class="btn gray" onclick="go('shop')">💎 Ранги и донаты</button></div>
+<div class="card"><h2>🎄 Квест: Семь игрушек</h2>
+<p>Кто-то стащил ёлочные игрушки и разбросал по морозному городу. Найди всех семерых в сценах сюжета.</p>
+<div id="questBox"></div></div>
+<div class="card"><h2>🎮 Управление</h2>
+<p><b>Левая половина экрана</b> — джойстик (ставится под палец). <b>Правая</b> — удар ножом (глава 1) или выстрел (со 2-й). Кнопки на экране: 🔦 фонарик, 🧪 зелье, ⏸ пауза. На ПК — WASD, мышь, пробел.</p></div>
+</section>
+
+<section id="t-story" class="hidden">
+<div class="card"><h2 id="storyTitle">📜 Сюжет: «Морозная ночь»</h2>
+<canvas id="storyCvs" width="480" height="270" class="hidden"></canvas>
+<div id="storyTxt" class="storyTxt"></div>
+<div id="playBtns"></div>
+<button class="btn hidden" id="storyNext">Дальше ▶</button>
+<button class="btn gray" onclick="if(confirm('Начать сюжет сначала?')){S.ch=0;save();openChapter(0);}">⟲ Сначала</button></div>
+</section>
+
+<section id="t-durak" class="hidden">
+<div class="card"><h2>🃏 Дурак</h2>
+<p id="durakState">Меню…</p>
+<div id="durakArea"></div>
+</div>
+</section>
+
+<section id="t-chess" class="hidden">
+<div class="card"><h2>♟ Шахматы</h2>
+<p id="chessState">Меню…</p>
+<div id="chessArea"></div>
+</div>
+</section>
+
+<section id="t-shop" class="hidden">
+<div class="card"><h2>💎 Ранги DEAD STREETS</h2>
+<p>Оплата через Telegram Stars: нажми ранг — счёт придёт в чат мгновенно.</p>
+<div class="tiers" id="tierList" style="display:flex;flex-direction:column;gap:6px;"></div></div>
+<div class="card"><h2>⭐ Пополнение баланса</h2>
+<p>1 звезда = 100 монет.</p>
+<button class="btn" onclick="sendToBot('buy:stars5')">⭐ Пополнить (5 звёзд)</button></div>
+<div class="card"><h2>🎁 Донаты</h2>
+<p>Донат даёт весёлые функции и бейдж в углу экрана.</p>
+<div class="tiers" id="donateList" style="display:flex;flex-direction:column;gap:6px;"></div></div>
+</section>
+</main>
+<footer>DEAD STREETS © 2026 • <span class="nk">С Новым годом, город мёртвых ❄</span></footer>
+</div>
+
+<audio id="bgMusic" src="music.mp3" loop preload="auto"></audio>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand();
+  document.getElementById('tgState').textContent='Подключено: '+((tg.initDataUnsafe.user||{}).first_name||'игрок');
+} else document.getElementById('tgState').textContent='Открой через бота: /app — иначе награды не дойдут.';
+
+function sendToBot(data){
+  const f=document.getElementById('flash'); f.style.opacity=.7; setTimeout(()=>f.style.opacity=0,150);
+  if (tg && tg.sendData) { tg.sendData(typeof data==='string'?data:JSON.stringify(data)); return true; }
+  return false; }
+function buyTier(n){ sendToBot('buy:'+n); }
+function buyDonate(n){ sendToBot('donate:'+n); }
+
+// ---------- ЗВУКИ ----------
+let actx=null;
+function snd(freq,dur,type,vol){
+  try{ if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)();
+    const o=actx.createOscillator(), g=actx.createGain();
+    o.type=type||'sine'; o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||0.15,actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+dur);
+    o.connect(g); g.connect(actx.destination);
+    o.start(); o.stop(actx.currentTime+dur);
+  }catch(e){} }
+const sndWin=()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>snd(f,0.35,'triangle',0.2),i*150));
+const sndLose=()=>[392,330,262].forEach((f,i)=>setTimeout(()=>snd(f,0.4,'sawtooth',0.08),i*200));
+const sndClick=()=>snd(880,0.07,'square',0.05);
+const sndShot=()=>snd(180,0.1,'square',0.1);
+const sndEgg=()=>{snd(1046,0.15,'triangle',0.15);setTimeout(()=>snd(1318,0.2,'triangle',0.15),120);};
+const sndHurt=()=>snd(140,0.2,'sawtooth',0.12);
+const sndCrack=()=>snd(320,0.08,'square',0.12);
+
+// ---------- СНЕГ ----------
+(function(){ const s=document.getElementById('snow');
+  for(let i=0;i<28;i++){ const f=document.createElement('span');
+    f.textContent='❄'; f.style.left=Math.random()*100+'%';
+    f.style.fontSize=(8+Math.random()*14)+'px';
+    f.style.animationDuration=(6+Math.random()*9)+'s';
+    f.style.animationDelay=(-Math.random()*10)+'s';
+    s.appendChild(f); } })();
+
+// ---------- МУЗЫКА ----------
+const bgMusic=document.getElementById('bgMusic'), musicBtn=document.getElementById('musicBtn');
+const MUSIC_SRC=['music.mp3','muzyka-na-novyy-god-dlya-fona-bez-slov-bez-ap.mp3'];
+let musicOn=false, synthLoop=null, actxMusic=null, mi=0;
+const JINGLE=[[659,.25],[659,.25],[784,.5],[659,.25],[784,.25],[880,.5],
+  [1046,.5],[880,.25],[784,.25],[659,.5],
+  [587,.25],[659,.25],[587,.25],[523,.25],[587,.5],[0,.5]];
+function synthStart(){ try{
+    if(!actxMusic) actxMusic=new (window.AudioContext||window.webkitAudioContext)();
+    let i=0;
+    const tick=()=>{ const it=JINGLE[i]; i=(i+1)%JINGLE.length;
+      if(it[0]){ const o=actxMusic.createOscillator(), g=actxMusic.createGain();
+        o.type='triangle'; o.frequency.value=it[0];
+        g.gain.setValueAtTime(0.12,actxMusic.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001,actxMusic.currentTime+it[1]);
+        o.connect(g); g.connect(actxMusic.destination);
+        o.start(); o.stop(actxMusic.currentTime+it[1]); }
+      synthLoop=setTimeout(tick,it[1]*1000); };
+    tick(); }catch(e){} }
+function synthStop(){ if(synthLoop){ clearTimeout(synthLoop); synthLoop=null; } }
+function tryNextMusic(){ mi++;
+  if(mi<MUSIC_SRC.length) toggleMusic(); else { synthStart(); musicOn=true; musicBtn.textContent='🔊'; } }
+function toggleMusic(){
+  if(musicOn){ bgMusic.pause(); synthStop(); musicOn=false; musicBtn.textContent='🎵'; return; }
+  bgMusic.src=MUSIC_SRC[mi]; bgMusic.volume=0.35;
+  bgMusic.play().then(()=>{ musicOn=true; musicBtn.textContent='🔊'; }).catch(tryNextMusic); }
+musicBtn.onclick=toggleMusic;
+document.body.addEventListener('pointerdown',function once(){
+  if(!musicOn) toggleMusic();
+  document.body.removeEventListener('pointerdown',once); });
+
+// ---------- СОХРАНЕНИЕ ----------
+const KEY='ds_save_v3';
+let S=JSON.parse(localStorage.getItem(KEY)||'null')||
+  {gold:100,wins:0,ach:[],ch:0,kills:0,medUsed:0,pillUsed:0,eggs:0,
+   weapon:'knife',ammo:0,pots:2,toyGot:[],donate:''};
+S.toyGot=S.toyGot||[]; S.ach=S.ach||[];
+function save(){ localStorage.setItem(KEY,JSON.stringify(S)); }
+const TOYS=['Джейсон Вурхиз','Скромник','Грамила','Стена','Дед Мороз','Снегурочка','Снеговик'];
+const TOYEMO=['🪓','🧟','🐗','🧱','🎅','❄️','⛄'];
+function heroInfo(){
+  document.getElementById('heroStat').innerHTML=
+    '💰 Золото: <b>'+S.gold+'</b> • Побед: '+S.wins+
+    ' • 🎄 Игрушек: '+S.toyGot.length+'/7 • 🥚 Пасхалок: '+S.eggs+'/7 • Убито: '+S.kills;
+  document.getElementById('achBox').innerHTML='🏅 Достижения: '+
+    (S.ach.length?S.ach.join(' '):'пока пусто');
+  const b=document.getElementById('donateBadge');
+  if(S.donate) b.classList.remove('hidden'); else b.classList.add('hidden'); }
+const ACH={'slayer':'⚔️','durak':'🃏','chess':'♟','quest':'🎄','ny':'🥂','eggs':'🥚'};
+function giveAch(k){ if(!S.ach.includes(ACH[k])){ S.ach.push(ACH[k]); save(); heroInfo(); } }
+function questCard(){
+  const bx=document.getElementById('questBox');
+  bx.innerHTML=TOYS.map((n,i)=>
+    '<span class="stat" style="opacity:'+(S.toyGot.includes(i)?1:0.35)+'">'+
+    TOYEMO[i]+' '+n+(S.toyGot.includes(i)?' ✓':'')+'</span>').join('')+
+    '<p style="margin-top:6px">Прогресс: <b>'+S.toyGot.length+'/7</b></p>'+
+    (S.toyGot.length>=7&&!S.questDone
+      ?'<button class="btn gold" onclick="claimToy()">🎁 Забрать награду: 700 💰</button>'
+      :(S.questDone?'<p>🏅 Квест закрыт, награда получена.</p>':'')); }
+function claimToy(){ if(S.questDone||S.toyGot.length<7) return;
+  S.questDone=true; S.gold+=700; save(); heroInfo(); questCard(); sndWin();
+  sendToBot({type:'quest_toy',toys:7,bonus:700}); }
+const TIERS={'Бета':7,'Дельта':13,'Усмиритель':20,'Альфа':26,'Глава Альфа':33,'Менеджер':40,'Прототип':46,'Спонсор бета':53,'Спонсор':60,'Альфа спонсор':66,'Омега':80};
+const DONATES={'Конфетти':10,'Фанфары':15,'Предсказание':20,'Салют':30};
+function renderShop(){
+  const tl=document.getElementById('tierList'); tl.innerHTML='';
+  for(const n in TIERS){ const e=document.createElement('button');
+    e.className='btn gray'; e.style.margin='0';
+    e.innerHTML='<b>'+n+'</b> — '+TIERS[n]+' ⭐';
+    e.onclick=()=>buyTier(n); tl.appendChild(e); }
+  const dl=document.getElementById('donateList'); dl.innerHTML='';
+  for(const n in DONATES){ const e=document.createElement('button');
+    e.className='btn gold'; e.style.margin='0';
+    e.innerHTML='<b>'+n+'</b> — '+DONATES[n]+' ⭐';
+    e.onclick=()=>buyDonate(n); dl.appendChild(e); } }
+function go(t){
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',b.dataset.t===t));
+  ['menu','story','durak','chess','shop'].forEach(s=>
+    document.getElementById('t-'+s).classList.toggle('hidden',s!==t));
+  if(t==='shop') renderShop();
+  if(t==='menu'){ questCard(); heroInfo(); }
+  if(t==='story') openChapter(S.ch);
+  if(t!=='story') stopPlay();
+  heroInfo(); }
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.t));
+
+// ---------- МОДАЛКА ----------
+function modal(html,btns){
+  const ov=document.createElement('div'); ov.id='modalOv';
+  const c=document.createElement('div'); c.id='modalC';
+  c.innerHTML=html;
+  for(const b of btns){ const bt=document.createElement('button');
+    bt.className=b.cls||'btn'; bt.textContent=b.t;
+    bt.onclick=()=>{ ov.remove(); if(b.fn) b.fn(); }; c.appendChild(bt); }
+  ov.appendChild(c); document.body.appendChild(ov); return ov; }
+function donateMenu(){
+  const feats=['🎉 Конфетти — дождик из снежинок на экран','🎺 Фанфары — праздничный аккорд','🔮 Предсказание на Новый год','🎆 Салют — залп над ёлкой'];
+  modal('<h2>🎁 Донат-меню</h2><p style="font-size:13px;color:#8fa3b8">Весёлые функции для тебя:</p><p style="font-size:14px">'+feats.join('<br>')+'</p>',
+    [{t:'🎉 Бросить конфетти',fn:confetti},{t:'🎺 Фанфары',fn:sndWin},
+     {t:'🔮 Предсказание',fn:()=>modal('<h2>🔮</h2><p>'+PRED[Math.floor(Math.random()*PRED.length)]+'</p>',[{t:'Спасибо!',cls:'btn gray'}])},
+     {t:'Закрыть',cls:'btn gray'}]); }
+const PRED=['Тебя ждёт год, полный побед — начни с Дурака 🙂','Мороз отступит, а золото прибудет.','Ближайший зомби боится тебя больше, чем ты его.','Загадай желание — ёлка слышит.','Ришат скоро попросит реванш в шахматах.'];
+function confetti(){
+  const s=document.getElementById('snow');
+  for(let i=0;i<20;i++){ const f=document.createElement('span');
+    f.textContent=['🎉','🎊','✨','❄️'][i%4];
+    f.style.left=Math.random()*100+'%'; f.style.fontSize='16px';
+    f.style.animationDuration='3s'; s.appendChild(f);
+    setTimeout(()=>f.remove(),3200); } }
+
+// ---------- ПИКСЕЛЬНЫЕ СПРАЙТЫ ----------
+const PAL={h:'#c94b3f',f:'#f2c896',E:'#1c1c1c',r:'#e0554d',c:'#3f8fc4',b:'#24303e',
+ z:'#7da05f',m:'#4e6b3a',p:'#cfd8d2',q:'#8fa08f',i:'#9a6a8e',n:'#6b4a70',
+ g:'#5d7b95',d:'#3a5a78',o:'#6b8f5a',w:'#c8dcf0',k:'#2e4a6b',y:'#ffd9a0'};
+const SPR={
+ hero:['..hhhh..','.hhhhhh.','.hffffh.','.hE..Eh.','..ffff..','.rrrrrr.','.cccccc.','cccccccc','c.cccc.c','..c..c..','..c..c..','..b..b..','..b..b..'],
+ zomb:['..zzzz..','.zzzzzz.','.zEzzEz.','.zzzzzz.','..zzzz..','.mmmmmm.','mmmmmmmm','m.mmmm.m','..m..m..','..m..m..','..m..m..','..m..m..'],
+ run:['..pppp..','.pppppp.','.pEppEp.','.pppppp.','..pppp..','.qqqqqq.','qqqqqqqq','q.qqqq.q','..q..q..','..q..q..','.q....q.','.q....q.'],
+ inf:['..iiii..','.iiiiii.','.iEiiEi.','.iiiiii.','..iiii..','.nnnnnn.','nnnnnnnn','n.nnnn.n','..n..n..','..n..n..','..n..n..','..n..n..'],
+ guard:['..gggg..','.gggggg.','.gEggEg.','.gggggg.','..gggg..','.dddddd.','dddddddd','d.dddd.d','..d..d..','..d..d..','..d..d..','..d..d..'],
+ opl:['..oooo..','.oooooo.','.oEooEo.','.oooooo.','..oooo..','.oooooo.','oooooooo','o.oooo.o','..o..o..','..o..o..','..o..o..','..o..o..'],
+ dvornik:['..kkkk..','.kkkkkk.','.kEkkEk.','.kkkkkk.','..kkkk..','.kkkkkk.','kkkkkkkk','k.kkkk.k','..k..k..','..k..k..','..k..k..','..k..k..'],
+ yeti:['..wwww..','.wwwwww.','.wEwwEw.','.wwwwww.','..wwww..','.wwwwww.','wwwwwwww','w.wwww.w','..w..w..','..w..w..','..w..w..','..w..w..'],
+ utop:['..gggg..','.gggggg.','.gEggEg.','.gggggg.','..gggg..','.gggggg.','gggggggg','g.gggg.g','..g..g..','..g..g..','..g..g..','..g..g..'],
+ king:['..hhhh..','.hhhhhh.','.hffffh.','.hE..Eh.','..ffff..','.rrrrrr.','.dddddd.','dddddddd','d.dddd.d','..d..d..','..d..d..','..d..d..','..d..d..']
+};
+function drawSpr(ctx,sprName,x,y,sc,flip,step){
+  const rows=SPR[sprName]; if(!rows) return;
+  const w=rows[0].length, hh=rows.length;
+  const px=flip? -1:1;
+  for(let r=0;r<hh;r++){
+    const line=rows[r];
+    for(let col=0;col<w;col++){
+      const ch=line[col]; if(ch==='.'||ch===' ') continue;
+      let cx=col; if(flip) cx=w-1-col;
+      // шаг ног: прячем поочерёдно нижние ряды
+      if(step!==undefined&&r>=hh-3){
+        const legCol=(col===2||col===5);
+        if(legCol&&((step>1&&r===hh-1)||(step<=1&&r===hh-2))) continue; }
+      ctx.fillStyle=PAL[ch]||'#fff';
+      ctx.fillRect(Math.round(x+cx*sc),Math.round(y+r*sc),Math.ceil(sc),Math.ceil(sc)); } } }
+
+// ---------- СЮЖЕТ: СЦЕНЫ ----------
+const cvs=document.getElementById('storyCvs');
+const ctx=cvs.getContext('2d');
+let PC=null, RAF=null;
+function stopPlay(){ if(RAF){cancelAnimationFrame(RAF);RAF=null;} PC=null;
+  cvs.classList.add('hidden'); window.removeEventListener('keydown',kdKey);
+  window.removeEventListener('keyup',kuKey); }
+function kdKey(e){ if(PC){PC.keys[e.key.toLowerCase()]=true; if(e.key===' ') actRight();} }
+function kuKey(e){ if(PC) PC.keys[e.key.toLowerCase()]=false; }
+
+const BOSSES={opl:{name:'Оплывший',spr:'opl',hp:26,dmg:14,sp:0.55,r:22,sc:4},
+ dvornik:{name:'Дворник',spr:'dvornik',hp:24,dmg:12,sp:0.6,r:22,sc:4},
+ gromila:{name:'Громила',spr:'zomb',hp:30,dmg:16,sp:0.5,r:22,sc:4},
+ yeti:{name:'Йети',spr:'yeti',hp:34,dmg:15,sp:0.8,r:22,sc:4},
+ utop:{name:'Утопленник',spr:'utop',hp:26,dmg:13,sp:0.65,r:22,sc:4},
+ king:{name:'Король стражей',spr:'king',hp:40,dmg:18,sp:0.7,r:24,sc:4}};
+function mkEn(t,x,y){
+  const T={zomb:{hp:3,sp:0.45,dmg:8,spr:'zomb',r:12},
+           run:{hp:2,sp:1.35,dmg:6,spr:'run',r:11},
+           inf:{hp:4,sp:1.0,dmg:10,spr:'inf',r:12},
+           guard:{hp:5,sp:0.5,dmg:12,spr:'guard',r:13}}[t]||{hp:3,sp:0.5,dmg:8,spr:'zomb',r:12};
+  return {t:t,x:x,y:y,hp:T.hp,mhp:T.hp,sp:T.sp,dmg:T.dmg,spr:T.spr,r:T.r,
+          ang:0,ph:0,atk:0,hit:0,sees:false,wT:Math.random()*90}; }
+function mkBoss(key,x,y){
+  const B=BOSSES[key];
+  return {t:'boss',key:key,x:x,y:y,hp:B.hp,mhp:B.hp,sp:B.sp,dmg:B.dmg,
+          spr:B.spr,r:B.r,big:true,ang:0,ph:0,atk:0,hit:0,sees:false,wT:0}; }
+
+const STAGES={
+ basement:{name:'Подвал',door:true,outro:'Дверь выбита, бегун повержен. Лестница наверх ждёт.'},
+ corridor:{name:'Коридор',zomb:2,outro:'Коридор чист.'},
+ kitchen:{name:'Кухня',zomb:1,items:['pill','med'],outro:'Кухня зачищена.'},
+ living:{name:'Гостиная',zomb:2,items:['pill','toy3'],outro:'Гостиная свободна.'},
+ bossOpl:{name:'Логово Оплывшего',boss:'opl',outro:'Оплывший рассыпался ледяной кашей!'},
+ street:{name:'Улица',zomb:4,run:2,items:['ammo','pill','toy2'],boss:'dvornik',outro:'Дворник повержен — улица за тобой.'},
+ pharmacy:{name:'Аптека',inf:3,items:['pill','pill','med','ammo'],boss:'gromila',outro:'Громила свалил стеллажи — аптека твоя.'},
+ alley:{name:'Переулок',run:3,items:['toy0'],boss:'yeti',outro:'Йети растаял в снегу.'},
+ bridge:{name:'Мост',zomb:2,run:2,items:['toy5'],boss:'utop',outro:'Утопленник ушёл под лёд.'},
+ square:{name:'Площадь',guard:3,riddles:true,items:['toy6','med'],boss:'king',outro:'Король стражей пал!'}};
+const RIDDLES=[
+ ['Висит на ёлке, светит, но не лампа. Что это?',['игрушк','шар']],
+ ['Приходит раз в год, а уходит навсегда. Что это?',['год','новый']],
+ ['Её вешают, чтобы встретить утро праздника. Что это?',['гирлянд','ёлк','елк']]];
+
+function startStage(key){
+  stopPlay();
+  const cfg=STAGES[key]; if(!cfg) return;
+  cvs.classList.remove('hidden');
+  PC={key:key,cfg:cfg,frame:0,over:false,
+      px:40,py:200,ang:0,hp:100,mhp:100,ph:0,
+      weapon:S.weapon,ammo:S.ammo,pots:S.pots,light:true,
+      mvx:0,mvy:0,touchMove:false,kx:0,ky:0,keys:{},
+      bullets:[],swipe:0,enemies:[],items:[],toys:[],walls:[],
+      kills:0,killsTotal:0,meds:0,door:null,boards:0,doorPh:0,doorT:0,
+      msg:'«'+cfg.name+'»',msgT:120,riddles:0,riddleIdx:0,
+      pauseOpen:false};
+  const rnd=(mn,mx)=>mn+Math.random()*(mx-mn);
+  const rr=()=>({x:rnd(60,360),y:rnd(40,150),w:44,h:14});
+  if(cfg.zomb) for(let i=0;i<cfg.zomb;i++) PC.enemies.push(mkEn('zomb',rnd(300,440),rnd(60,200)));
+  if(cfg.run) for(let i=0;i<cfg.run;i++) PC.enemies.push(mkEn('run',rnd(300,440),rnd(60,200)));
+  if(cfg.inf) for(let i=0;i<cfg.inf;i++) PC.enemies.push(mkEn('inf',rnd(300,440),rnd(60,200)));
+  if(cfg.guard) for(let i=0;i<cfg.guard;i++) PC.enemies.push(mkEn('guard',rnd(320,440),rnd(50,190)));
+  PC.killsTotal=PC.enemies.length;
+  for(let i=0;i<3;i++){ const w=rr();
+    if(Math.hypot(w.x-40,w.y-200)>90) PC.walls.push(w); }
+  (cfg.items||[]).forEach(n=>{
+    const p={x:rnd(80,440),y:rnd(40,220)};
+    if(n==='pill') PC.items.push({t:'pill',x:p.x,y:p.y});
+    else if(n==='med') PC.items.push({t:'med',x:p.x,y:p.y});
+    else if(n==='ammo') PC.items.push({t:'ammo',x:p.x,y:p.y});
+    else if(n.indexOf('toy')===0) PC.toys.push({i:parseInt(n[3]),x:p.x,y:p.y}); });
+  if(cfg.door) PC.door={x:GCW()-34,y:110,w:30,h:76};
+  bindPlay(); RAF=requestAnimationFrame(loop); }
+
+function GCW(){ return 480; }
+function bindPlay(){
+  let moveId=null, aimId=null;
+  const toXY=e=>{ const r=cvs.getBoundingClientRect();
+    return [(e.clientX-r.left)/r.width*480,(e.clientY-r.top)/r.height*270]; };
+  cvs.onpointerdown=e=>{ e.preventDefault(); if(!PC||PC.over||PC.pauseOpen) return;
+    const p=toXY(e);
+    if(p[0]<240&&moveId===null){ moveId=e.pointerId;
+      PC.touchMove=true; PC.jx=p[0]; PC.jy=p[1]; joyVec(p[0],p[1],p[0],p[1]); }
+    else if(aimId===null){ aimId=e.pointerId; PC.aim=[p[0],p[1]]; actRight(); } };
+  cvs.onpointermove=e=>{ if(!PC||PC.over) return;
+    if(e.pointerId===moveId){ const p=toXY(e);
+      PC.jx2=p[0]; PC.jy2=p[1]; joyVec(PC.jx,PC.jy,p[0],p[1]); }
+    else if(e.pointerId===aimId){ PC.aim=toXY(e); if(PC.weapon!=='knife') actRight(); } };
+  const up=e=>{ if(e.pointerId===moveId){ moveId=null; PC.touchMove=false; PC.mvx=0; PC.mvy=0; }
+    else if(e.pointerId===aimId) aimId=null; };
+  cvs.onpointerup=up; cvs.onpointercancel=up;
+  window.addEventListener('keydown',kdKey); window.addEventListener('keyup',kuKey); }
+function joyVec(bx,by,tx,ty){
+  let vx=tx-bx, vy=ty-by; const d=Math.hypot(vx,vy)||1;
+  const cl=Math.min(d,34);
+  PC.mvx=vx/d*(cl/34); PC.mvy=vy/d*(cl/34);
+  PC.kx=bx+vx/d*cl; PC.ky=by+vy/d*cl; }
+
+function actRight(){
+  if(!PC||PC.over||PC.pauseOpen) return;
+  const ax=PC.aim?PC.aim[0]:PC.px+40, ay=PC.aim?PC.aim[1]:PC.py;
+  PC.ang=Math.atan2(ay-PC.py,ax-PC.px);
+  if(PC.weapon==='knife'){
+    PC.swipe=8; sndCrack();
+    for(const en of PC.enemies){
+      const d=Math.hypot(en.x-PC.px,en.y-PC.py);
+      if(d<46){ let da=Math.abs(Math.atan2(en.y-PC.py,en.x-PC.px)-PC.ang);
+        if(da>Math.PI) da=2*Math.PI-da;
+        if(da<1.2){ en.hp--; en.hit=5;
+          if(en.hp<=0) killEn(en); } } }
+    if(PC.door&&PC.doorPh<1&&Math.abs(PC.px-PC.door.x)<70&&Math.abs(PC.py-(PC.door.y+38))<60){
+      PC.boards=Math.max(0,PC.boards-1); sndCrack();
+      PC.msg='🪵 Доска сломана ('+PC.boards+' осталось)'; PC.msgT=90;
+      if(PC.boards===0){ PC.doorPh=1; PC.doorT=0;
+        PC.msg='🚪 Дверь открывается медленно…'; PC.msgT=150; } }
+  } else {
+    if(PC.ammo<=0){ PC.msg='🔫 Патроны кончились — ищи 🔁'; PC.msgT=90; return; }
+    PC.ammo--; sndShot();
+    const dx=ax-PC.px, dy=ay-PC.py, d=Math.hypot(dx,dy)||1;
+    PC.bullets.push({x:PC.px+dx/d*14,y:PC.py+dy/d*14,vx:dx/d*6,vy:dy/d*6,life:120}); } }
+
+function killEn(en){
+  PC.enemies.splice(PC.enemies.indexOf(en),1);
+  PC.kills++; S.kills++; save(); heroInfo(); sndEgg();
+  if(en.t==='boss'){
+    PC.msg='👑 Босс повержен!'; PC.msgT=150;
+    finishStage(true); }
+  else if(PC.key==='basement'&&PC.doorPh===3){
+    PC.doorPh=4; PC.msg='🚪 Путь свободен — заходи в дверь!'; PC.msgT=150; } }
+
+function loop(){
+  if(!PC) return;
+  RAF=requestAnimationFrame(loop);
+  PC.frame++;
+  let dx=PC.mvx, dy=PC.mvy;
+  if(!PC.touchMove&&PC.keys){
+    const kx=(PC.keys['d']?1:0)-(PC.keys['a']?1:0);
+    const ky=(PC.keys['s']?1:0)-(PC.keys['w']?1:0);
+    if(kx||ky){ dx=kx; dy=ky; } }
+  const moving=(dx||dy);
+  if(moving){ PC.ph+=0.2;
+    PC.px=Math.max(14,Math.min(466,PC.px+dx*1.9));
+    PC.py=Math.max(30,Math.min(256,PC.py+dy*1.9)); }
+  if(!PC.aim&&moving) PC.ang=Math.atan2(dy,dx);
+  if(PC.swipe>0) PC.swipe--;
+  for(const w of (PC.walls||[])){
+    const cx=Math.max(w.x,Math.min(PC.px,w.x+w.w)), cy=Math.max(w.y,Math.min(PC.py,w.y+w.h));
+    const d=Math.hypot(PC.px-cx,PC.py-cy);
+    if(d<11&&d>0.5){ PC.px+=(PC.px-cx)/d*(11-d); PC.py+=(PC.py-cy)/d*(11-d); } }
+  if(PC.doorPh===1){ PC.doorT++;
+    if(PC.doorT>90){ PC.doorPh=2; PC.doorT=0;
+      PC.msg='⏳ Что-то шевелится за дверью…'; PC.msgT=150; } }
+  else if(PC.doorPh===2){ PC.doorT++;
+    if(PC.doorT>120){ PC.doorPh=3;
+      const rn=mkEn('run',PC.door.x-6,PC.door.y+38);
+      PC.enemies.push(rn); sndHurt();
+      PC.msg='💥 РЫВ! Бегун ворвался!'; PC.msgT=150; } }
+  for(const en of PC.enemies){
+    en.ph+=0.12; if(en.hit>0)en.hit--; if(en.atk>0)en.atk--;
+    const d=Math.hypot(PC.px-en.x,PC.py-en.y);
+    if(d<150){ en.sees=true; en.ang=Math.atan2(PC.py-en.y,PC.px-en.x); }
+    else { en.sees=false; en.wT--;
+      if(en.wT<=0){ en.wT=60+Math.random()*90; en.ang=Math.random()*6.28; } }
+    if(en.sees&&d>en.r+10){ en.x+=Math.cos(en.ang)*en.sp; en.y+=Math.sin(en.ang)*en.sp; }
+    en.x=Math.max(14,Math.min(466,en.x));
+    en.y=Math.max(30,Math.min(256,en.y));
+    if(d<en.r+10&&en.atk<=0){ en.atk=40; PC.hp-=en.dmg; sndHurt();
+      PC.msg='🩸 -'+en.dmg+' HP'; PC.msgT=60;
+      if(PC.hp<=0){ PC.hp=0; finishStage(false); return; } } }
+  for(const b of PC.bullets){
+    b.x+=b.vx; b.y+=b.vy; b.life--;
+    for(const w of (PC.walls||[])) if(b.x>w.x&&b.x<w.x+w.w&&b.y>w.y&&b.y<w.y+w.h) b.life=0;
+    if(PC.door&&PC.doorPh<3&&b.x>PC.door.x&&b.x<PC.door.x+PC.door.w&&b.y>PC.door.y&&b.y<PC.door.y+PC.door.h){
+      b.life=0; PC.boards=Math.max(0,PC.boards-1); sndCrack();
+      if(PC.boards===0){ PC.doorPh=1; PC.doorT=0; } }
+    for(const en of PC.enemies){
+      if(b.life>0&&Math.hypot(b.x-en.x,b.y-en.y)<en.r+4){
+        en.hp--; en.hit=5; b.life=0;
+        if(en.hp<=0) killEn(en); } } }
+  PC.bullets=PC.bullets.filter(b=>b.life>0);
+  for(const it of PC.items){
+    if(it.got) continue;
+    if(Math.hypot(PC.px-it.x,PC.py-it.y)<18){
+      it.got=true; sndEgg();
+      if(it.t==='pill'){ S.pillUsed++; PC.hp=Math.min(PC.mhp,PC.hp+25);
+        PC.msg='🩹 Таблетки: +25 HP'; }
+      if(it.t==='med'){ S.medUsed++; PC.hp=PC.mhp;
+        PC.msg='💊 Аптечка: полное HP'; }
+      if(it.t==='ammo'){ PC.ammo+=12; S.ammo=PC.ammo;
+        PC.msg='🔁 Патроны +12'; }
+      PC.msgT=100; save(); } }
+  for(const t of PC.toys){
+    if(t.got||S.toyGot.includes(t.i)) continue;
+    if(Math.hypot(PC.px-t.x,PC.py-t.y)<18){
+      t.got=true; S.toyGot.push(t.i); save(); heroInfo(); questCard(); sndEgg();
+      PC.msg='🎄 Игрушка: '+TOYS[t.i]+' ('+S.toyGot.length+'/7)'; PC.msgT=140; } }
+  if(PC.key==='basement'&&PC.doorPh===4&&
+     PC.px>PC.door.x-10&&PC.py>PC.door.y-6&&PC.py<PC.door.y+PC.door.h+6)
+    return finishStage(true);
+  if(PC.cfg.boss&&!PC.enemies.some(e=>e.t==='boss')&&PC.kills>=PC.killsTotal&&!PC.bossOut){
+    PC.bossOut=true;
+    PC.enemies.push(mkBoss(PC.cfg.boss,400,120));
+    PC.msg='👑 '+BOSSES[PC.cfg.boss].name+' выходит!'; PC.msgT=150; sndHurt(); }
+  if(PC.cfg.riddles&&!PC.enemies.length&&!PC.bossOut&&PC.riddles<3){
+    PC.riddles++;
+    const R=RIDDLES[(PC.riddleIdx++)%RIDDLES.length];
+    setTimeout(()=>riddleAsk(R),300); }
+  draw(); }
+
+function riddleAsk(R){
+  if(!PC||PC.over) return;
+  modal('<h2>🧩 Загадка стража</h2><p style="font-size:14px">'+R[0]+'</p>'+
+    '<input id="ridInp" style="width:100%;padding:10px;border-radius:8px;border:1px solid #26364a;background:#1d2634;color:#e8f0f6;font-size:14px">',
+    [{t:'Ответить',fn:()=>{
+       const v=(document.getElementById('ridInp')||{}).value||'';
+       if(R[1].some(a=>v.toLowerCase().includes(a))){
+         PC.riddleOk++; sndEgg();
+         PC.msg='✅ Верно! Игрушка зажжена.'; PC.msgT=140;
+         const free=[0,1,2,3,4,5,6].find(i=>!S.toyGot.includes(i));
+         if(free!==undefined){ S.toyGot.push(free); save(); heroInfo(); questCard(); } }
+       else { PC.msg='❌ Мимо. Страж злится!'; PC.msgT=120; PC.hp-=6; }
+       if(PC.riddles>=3&&!PC.enemies.length&&!PC.bossOut){
+         PC.bossOut=true;
+         PC.enemies.push(mkBoss(PC.cfg.boss,400,120));
+         PC.msg='👑 Король стражей выходит!'; PC.msgT=150; } }},
+     {t:'Пропустить',cls:'btn gray'}]); }
+
+function draw(){
+  const W=480,H=270;
+  ctx.fillStyle='#141018'; ctx.fillRect(0,0,W,H);
+  // пол
+  for(let y=30;y<H;y+=22) for(let x=0;x<W;x+=22){
+    ctx.fillStyle=((x/22+y/22)%2)?'#1a1420':'#171219'; ctx.fillRect(x,y,22,22); }
+  // дверь с досками
+  if(PC.door){
+    const d=PC.door;
+    ctx.fillStyle='#4a3320'; ctx.fillRect(d.x,d.y,d.w,d.h);
+    ctx.fillStyle='#2e2018'; ctx.fillRect(d.x+4,d.y+6,d.w-8,d.h-12);
+    if(PC.doorPh<1){
+      ctx.fillStyle='#6b4a2e';
+      for(let i=0;i<PC.boards;i++)
+        ctx.fillRect(d.x-8,d.y+10+i*22,d.w+16,9); }
+    else {
+      const op=PC.doorPh>=3?1:Math.min(1,PC.doorT/90);
+      ctx.fillStyle='#06090f';
+      ctx.fillRect(d.x+2,d.y+4,d.w-4,d.h-8);
+      ctx.fillStyle='#4a3320';
+      ctx.fillRect(d.x,d.y,Math.max(3,d.w*(1-op)),d.h); }
+    if(PC.doorPh===4){
+      ctx.fillStyle='#7ec8f0'; ctx.font='11px monospace';
+      ctx.fillText('↑ выход',d.x-8,d.y-6); } }
+  ctx.fillStyle='#26364a';
+  for(const w of (PC.walls||[])) ctx.fillRect(w.x,w.y,w.w,w.h);
+  // предметы
+  for(const it of PC.items){ if(it.got) continue;
+    const tw=3+Math.sin(PC.frame*0.1)*2;
+    ctx.fillStyle=it.t==='pill'?'#e0554d':it.t==='med'?'#3fae6a':'#ffc94d';
+    ctx.beginPath(); ctx.arc(it.x,it.y,tw,0,6.29); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.font='9px sans-serif';
+    ctx.fillText(it.t==='pill'?'🩹':it.t==='med'?'💊':'🔁',it.x-5,it.y+3); }
+  for(const t of PC.toys){ if(t.got||S.toyGot.includes(t.i)) continue;
+    ctx.globalAlpha=0.5+0.3*Math.sin(PC.frame*0.1);
+    ctx.strokeStyle='#ffe27a'; ctx.beginPath(); ctx.arc(t.x,t.y,11,0,6.29); ctx.stroke();
+    ctx.globalAlpha=1; }
+  // враги
+  for(const en of PC.enemies){
+    const flip=Math.cos(en.ang)<0;
+    const sc=en.big?4:2;
+    if(en.hit>0){ ctx.save(); ctx.globalAlpha=0.6; }
+    drawSpr(ctx,en.spr,en.x-8*(sc/2),en.y-12*(sc/2),sc,flip,Math.floor(en.ph)%2?1:2);
+    if(en.hit>0) ctx.restore();
+    if(en.big){
+      ctx.fillStyle='#000'; ctx.fillRect(en.x-24,en.y-52,48,5);
+      ctx.fillStyle='#ff6b5e'; ctx.fillRect(en.x-24,en.y-52,48*en.hp/en.mhp,5);
+      ctx.fillStyle='#e8f0f6'; ctx.font='10px sans-serif';
+      ctx.fillText(BOSSES[en.key].name,en.x-30,en.y-56); } }
+  // пули
+  ctx.fillStyle='#ffd9a0';
+  for(const b of PC.bullets) ctx.fillRect(Math.round(b.x)-2,Math.round(b.y)-2,4,4);
+  // герой
+  const flipH=Math.cos(PC.ang)<0;
+  if(PC.swipe>0){
+    ctx.strokeStyle='#dfe8f0'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.arc(PC.px+Math.cos(PC.ang)*26,PC.py+Math.sin(PC.ang)*26,14,PC.ang-0.7,PC.ang+0.7); ctx.stroke(); }
+  drawSpr(ctx,'hero',PC.px-8,PC.py-12,2,flipH,Math.floor(PC.ph)%2?1:2);
+  if(PC.weapon==='pistol'){
+    ctx.fillStyle='#ffc94d';
+    ctx.fillRect(PC.px+Math.cos(PC.ang)*13-2,PC.py+Math.sin(PC.ang)*13-8,6,4); }
+  // тьма: светлое пятно вокруг героя
+  if(PC.light){
+    ctx.save();
+    ctx.fillStyle='rgba(4,8,18,0.86)'; ctx.fillRect(0,0,W,H);
+    const g=ctx.createRadialGradient(PC.px,PC.py,12,PC.px,PC.py,120);
+    g.addColorStop(0,'rgba(4,8,18,0)'); g.addColorStop(1,'rgba(4,8,18,0.86)');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    ctx.globalCompositeOperation='destination-out';
+    const g2=ctx.createRadialGradient(PC.px,PC.py,8,PC.px,PC.py,95);
+    g2.addColorStop(0,'rgba(0,0,0,1)'); g2.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=g2; ctx.beginPath(); ctx.arc(PC.px,PC.py,95,0,6.29); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(PC.px,PC.py);
+    for(let i=0;i<=12;i++){ const a=PC.ang-0.6+1.2*i/12;
+      ctx.lineTo(PC.px+Math.cos(a)*200,PC.py+Math.sin(a)*200); }
+    ctx.closePath(); ctx.globalAlpha=0.9; ctx.fill();
+    ctx.restore(); }
+  // прицел
+  if(PC.aim&&PC.weapon!=='knife'){
+    const sx=PC.aim[0], sy=PC.aim[1];
+    ctx.strokeStyle='#ff6b5e'; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.arc(sx,sy,8,0,6.29); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(sx-12,sy); ctx.lineTo(sx+12,sy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(sx,sy-12); ctx.lineTo(sx,sy+12); ctx.stroke(); }
+  // джойстик: база всегда видна
+  const JX=70, JY=205;
+  ctx.strokeStyle='rgba(255,255,255,0.4)'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.arc(JX,JY,34,0,6.29); ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,0.12)';
+  ctx.beginPath(); ctx.arc(JX,JY,34,0,6.29); ctx.fill();
+  if(PC.touchMove){
+    ctx.fillStyle='rgba(255,255,255,0.55)';
+    ctx.beginPath(); ctx.arc(PC.kx,PC.ky,13,0,6.29); ctx.fill(); }
+  else { ctx.fillStyle='rgba(255,255,255,0.35)';
+    ctx.beginPath(); ctx.arc(JX,JY,13,0,6.29); ctx.fill(); }
+  // кнопки-иконки
+  ctx.fillStyle='#26364a'; ctx.fillRect(404,8,30,26); ctx.fillRect(368,8,30,26); ctx.fillRect(332,8,30,26);
+  ctx.font='14px sans-serif';
+  ctx.fillText(PC.light?'🔆':'🌑',412,26);
+  ctx.fillText('🧪',374,26);
+  ctx.fillText('⏸',340,26);
+  // HUD
+  ctx.fillStyle='rgba(0,0,0,0.5)'; ctx.fillRect(6,6,230,20);
+  ctx.fillStyle='#ff6b5e'; ctx.fillRect(8,10,226*PC.hp/PC.mhp,12);
+  ctx.fillStyle='#e8f0f6'; ctx.font='11px sans-serif';
+  ctx.fillText('HP '+PC.hp+' • '+(PC.weapon==='knife'?'🔪 нож':'🔫 '+PC.ammo)+
+    ' • Убито '+PC.kills,10,20);
+  if(PC.msgT>0){ PC.msgT--;
+    ctx.fillStyle='rgba(0,0,0,0.85)'; ctx.fillRect(0,H-22,W,22);
+    ctx.fillStyle='#fff'; ctx.font='12px monospace'; ctx.fillText(PC.msg,8,H-7); } }
+
+cvs.addEventListener('pointerdown',e=>{
+  if(!PC||PC.over) return;
+  const r=cvs.getBoundingClientRect();
+  const x=(e.clientX-r.left)/r.width*480, y=(e.clientY-r.top)/r.height*270;
+  if(x>400&&y<40&&x<436){ PC.light=!PC.light; }
+  else if(x>436&&y<40){ usePot(); }
+  else if(x>364&&x<400&&y<40){ openPause(); } });
+function usePot(){
+  if(!PC||PC.over) return;
+  if(PC.pots<=0){ PC.msg='🧪 Зелья кончились'; PC.msgT=90; return; }
+  PC.pots--; S.pots=PC.pots; PC.hp=Math.min(PC.mhp,PC.hp+40);
+  PC.msg='🧪 Зелье: +40 HP'; PC.msgT=90; save(); sndEgg(); }
+function openPause(){
+  if(!PC||PC.over) return;
+  PC.pauseOpen=true;
+  modal('<h2>⏸ Пауза</h2><p style="font-size:13px;color:#8fa3b8">HP '+PC.hp+' • Патроны '+PC.ammo+'</p>',
+    [{t:'▶ Продолжить',fn:()=>{ if(PC) PC.pauseOpen=false; }},
+     {t:'🏠 В меню',cls:'btn red',fn:()=>{ stopPlay(); go('menu'); }}]); }
+
+function finishStage(win){
+  if(!PC) return;
+  PC.over=true; stopPlay();
+  const key=PC.key, cfg=PC.cfg;
+  const kills=PC.kills, meds=PC.meds;
+  S.ammo=PC.ammo; S.pots=PC.pots; save();
+  if(win){
+    if(cfg.outro) document.getElementById('storyTxt').innerHTML='<i>'+cfg.outro+'</i>';
+    else document.getElementById('storyTxt').innerHTML='<i>Сцена пройдена!</i>';
+    const nxt=document.getElementById('storyNext');
+    nxt.classList.remove('hidden'); nxt.textContent='Дальше ▶';
+    nxt.onclick=()=>openChapter(S.ch+1);
+    if(kills>0) sendToBot({type:'monster_kill',monster:cfg.name,reward:kills*60});
+  } else {
+    document.getElementById('storyTxt').innerHTML='<i>💀 Твари добрались до тебя. Попробуй заново.</i>';
+    const nxt=document.getElementById('storyNext');
+    nxt.classList.remove('hidden'); nxt.textContent='⟲ Заново';
+    nxt.onclick=()=>openChapter(S.ch); }
+  const pb=document.getElementById('playBtns'); pb.innerHTML='';
+  PC=null; }
+
+// ---------- ГЛАВЫ И ТИТРЫ ----------
+const CH=[
+ {type:'text',title:'Глава 1. Подвал',txt:'Полночь 31 декабря. Ты спускаешься в подвал старого дома за фонариком. Дверь в глубине забита досками — <b>бей её ножом</b> (тап по правой половине экрана рядом с дверью). За дверью кто-то дышит…'},
+ {type:'play',stage:'basement'},
+ {type:'play',stage:'corridor'},
+ {type:'play',stage:'kitchen'},
+ {type:'play',stage:'living'},
+ {type:'play',stage:'bossOpl'},
+ {type:'credits'},
+ {type:'text',title:'Глава 2. Улица',txt:'Ты выбрался наверх. У консьержа нашёлся <b>пистолет</b> 🔫 — теперь тап справа стреляет. Город завален тварями, а на площади ждёт ёлка.'},
+ {type:'play',stage:'street',weapon:'pistol'},
+ {type:'play',stage:'pharmacy'},
+ {type:'text',title:'Между делом',txt:'Переулок дышит снегом. Говорят, там бродит <b>Йети</b> — огромный и быстрый. Не зевай.'},
+ {type:'play',stage:'alley'},
+ {type:'text',title:'Мост',txt:'Мост над рекой: ступай только по настилу, под лёд лучше не падать. Впереди — <b>Утопленник</b>.'},
+ {type:'play',stage:'bridge'},
+ {type:'text',title:'Площадь',txt:'Финал: ёлка и три стража. Отвечай на <b>загадки</b> — каждая зажигает игрушку. Потом выйдет <b>Король стражей</b>.'},
+ {type:'play',stage:'square'},
+ {type:'final'}];
+function openChapter(i){
+  document.getElementById('storyTitle').textContent='📜 Сюжет: «Морозная ночь»';
+  stopPlay();
+  S.ch=i; save();
+  const ch=CH[i]; if(!ch) return;
+  const nxt=document.getElementById('storyNext');
+  const pb=document.getElementById('playBtns'); pb.innerHTML='';
+  if(ch.type==='text'){
+    cvs.classList.add('hidden');
+    document.getElementById('storyTxt').innerHTML='<b>'+ch.title+'</b><br>'+ch.txt;
+    nxt.classList.remove('hidden'); nxt.textContent='Дальше ▶';
+    nxt.onclick=()=>openChapter(i+1); }
+  else if(ch.type==='play'){
+    if(ch.weapon&&S.weapon!=='pistol'){ S.weapon='pistol'; S.ammo=24; save(); }
+    document.getElementById('storyTxt').innerHTML='';
+    startStage(ch.stage); }
+  else if(ch.type==='credits'){
+    cvs.classList.add('hidden');
+    document.getElementById('storyTxt').innerHTML=
+      '<b>🎬 Конец первой главы</b><br><br>'+
+      '🧟 Убито зомби: <b>'+S.kills+'</b><br>'+
+      '💊 Потрачено аптечек: <b>'+S.medUsed+'</b><br>'+
+      '🩹 Потрачено таблеток: <b>'+S.pillUsed+'</b><br><br>'+
+      '<i>Переход во вторую главу…</i>';
+    nxt.classList.remove('hidden'); nxt.textContent='Глава 2 ▶';
+    nxt.onclick=()=>openChapter(i+1);
+    sendToBot({type:'chapter_done',chapter:1,kills:S.kills});
+    giveAch('slayer'); sndWin(); }
+  else if(ch.type==='final'){
+    cvs.classList.add('hidden');
+    if(S.toyGot.length>=7){
+      document.getElementById('storyTxt').innerHTML=
+        '🎆 <b>ЁЛКА ЗАГОРЕЛАСЬ!</b> Все семь игрушек на месте: '+TOYS.join(', ')+
+        '. Полночь снова праздник. <i>Сюжет пройден!</i>';
+      giveAch('ny');
+      if(!S.finalSent){ S.finalSent=true; save();
+        sendToBot({type:'quest_win',bosses:6,eggs:S.eggs,bonus:300+S.eggs*100}); } }
+    else document.getElementById('storyTxt').innerHTML=
+      '🌌 Ёлка ожила частично: зажглось '+S.toyGot.length+' из 7. Перепройди сцены кнопкой «Сначала», чтобы найти остальные.';
+    nxt.classList.add('hidden'); } }
+</script>
+<script>
+// ---------- ДУРАК ----------
+const RANKS=['6','7','8','9','10','В','Д','К','Т'];
+const SUITS=['♠','♥','♦','♣'];
+const DIFFS=['Легко','Нормально','Кошмар'];
+const rVal=r=>RANKS.indexOf(r);
+function cardHTML(c){
+  const red=(c.s==='♥'||c.s==='♦');
+  return '<span style="color:'+(red?'#d0312d':'#111')+'">'+c.r+c.s+'</span>'; }
+let D=null;
+function durakMenu(){
+  document.getElementById('durakState').textContent='Выбери режим и сложность';
+  document.getElementById('durakArea').innerHTML=
+    '<div class="row"><button class="btn gray" onclick="newDurak(0)">🃏 Подкидной</button>'+
+    '<button class="btn gray" onclick="newDurak(1)">🔄 Переводной</button></div>'+
+    '<div class="row"><button class="btn gray" onclick="newDurak(2)">👥 На двоих</button></div>'+
+    '<div class="row"><button class="btn gray" onclick="newDurak(4)">🤖 Легко</button>'+
+    '<button class="btn gray" onclick="newDurak(5)">🤖 Нормально</button>'+
+    '<button class="btn gray" onclick="newDurak(6)">🤖 Кошмар</button></div>'+
+    '<p style="font-size:12px;color:#8fa3b8">Первым атакует тот, у кого младший козырь. На двоих: ходы по очереди на одном экране.</p>'; }
+function newDurak(v){
+  const bots={0:0,3:0,4:0,5:1,6:2};
+  const twoP=v===2, transl=v===1;
+  const diff=bots[v]!==undefined?bots[v]:1;
+  const deck=[];
+  for(const s of SUITS) for(const r of RANKS) deck.push({r:r,s:s});
+  for(let i=deck.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1));
+    const t=deck[i]; deck[i]=deck[j]; deck[j]=t; }
+  D={deck:deck,trump:deck[deck.length-1].s,diff:diff,twoP:twoP,transl:transl,
+     hands:[deck.splice(0,6),deck.splice(0,6)],table:[],
+     attack:0,phase:'attack',over:false,cur:0,hidden:false,takenByBot:0};
+  // кто первый: младший козырь
+  let best=-1,bv=99,noTrump=true;
+  for(let p=0;p<2;p++) for(const c of D.hands[p])
+    if(c.s===D.trump&&rVal(c.r)<bv){ bv=rVal(c.r); best=p; noTrump=false; }
+  if(noTrump){ let mn=99;
+    for(let p=0;p<2;p++) for(const c of D.hands[p])
+      if(rVal(c.r)<mn){ mn=rVal(c.r); best=p; } }
+  D.attack=best; D.cur=best;
+  dlog('🃏 Партия началась. '+(twoP?'На двоих':transl?'Переводной':'Подкидной')+
+    ', '+DIFFS[diff]+'. Козырь: '+D.trump+'. Первым атакует игрок '+(best+1)+
+    ' (младший козырь).');
+  refill(); dShow();
+  if(!twoP&&D.cur===1) setTimeout(botTurn,700); }
+function beats(a,b){ if(a.s===b.s) return rVal(b.r)>rVal(a.r);
+  return b.s===D.trump&&a.s!==D.trump; }
+function dlog(m){ const a=document.getElementById('durakArea');
+  let lg=a.querySelector('.dlog');
+  if(!lg){ lg=document.createElement('div'); lg.className='log dlog';
+    lg.style.height='110px'; a.insertBefore(lg,a.firstChild); }
+  lg.innerHTML+='<div>'+m+'</div>'; lg.scrollTop=lg.scrollHeight; }
+function dShow(){
+  const a=document.getElementById('durakArea');
+  a.querySelectorAll('.hand,.tcard,p.stline,.row').forEach(e=>e.remove());
+  const tb=document.createElement('div'); tb.className='hand'; a.appendChild(tb);
+  for(const p of D.table){
+    const at=document.createElement('span'); at.className='tcard';
+    at.innerHTML=cardHTML(p.atk); tb.appendChild(at);
+    if(p.def){ const df=document.createElement('span'); df.className='tcard';
+      df.innerHTML=cardHTML(p.def); tb.appendChild(df); } }
+  if(!D.twoP&&D.cur===1&&!D.over){
+    const st=document.createElement('p'); st.className='stline';
+    st.style.fontSize='13px'; st.textContent='🤖 Ходит бот…';
+    a.appendChild(st); return; }
+  if(D.hidden){ const ov=document.createElement('button'); ov.className='btn';
+    ov.textContent='👁 Мой ход (игрок '+(D.cur+1)+')';
+    ov.onclick=()=>{ D.hidden=false; dShow(); }; a.appendChild(ov);
+    const hb=document.createElement('div'); hb.className='hand'; a.appendChild(hb);
+    D.hands[D.cur].forEach(()=>{ const b=document.createElement('button');
+      b.textContent='🂠'; b.disabled=true; hb.appendChild(b); });
+    return; }
+  const cur=D.cur;
+  const st=document.createElement('p'); st.className='stline';
+  st.style.fontSize='13px';
+  st.innerHTML='Твои карты ('+(cur+1)+'): колода '+D.deck.length+
+    ' • у соперника '+D.hands[1-cur].length+' карт • козырь '+D.trump;
+  a.appendChild(st);
+  const hb=document.createElement('div'); hb.className='hand'; a.appendChild(hb);
+  D.hands[cur].forEach((c,i)=>{ const b=document.createElement('button');
+    b.innerHTML=cardHTML(c); b.onclick=()=>dPlay(cur,i); hb.appendChild(b); });
+  const br=document.createElement('div'); br.className='row'; a.appendChild(br);
+  const take=document.createElement('button'); take.className='btn red';
+  take.textContent='Взять карты'; take.onclick=()=>dTake(cur); br.appendChild(take);
+  const pass=document.createElement('button'); pass.className='btn gray';
+  pass.textContent='Бито / Пас'; pass.onclick=()=>dPass(cur); br.appendChild(pass);
+  const isDef=D.phase==='defend', isAtk=(D.phase==='attack'||D.phase==='add');
+  const isTurn=(D.attack===cur&&isAtk)||(D.attack!==cur&&isDef);
+  take.disabled=!(isDef&&isTurn);
+  pass.disabled=!(isAtk&&isTurn&&D.table.length>0);
+  if(D.transl&&D.phase==='defend'){
+    const canTr=D.hands[cur].some(c=>c.r===D.table[0].atk.r);
+    const tr=document.createElement('button'); tr.className='btn';
+    tr.textContent='🔄 Перевести атаку'; tr.disabled=!canTr;
+    tr.onclick=()=>dTransfer(cur); a.appendChild(tr); } }
+function dPlay(cur,i){
+  if(D.over||D.hidden) return;
+  const isDef=D.phase==='defend', isAtk=(D.phase==='attack'||D.phase==='add');
+  const isTurn=(D.attack===cur&&isAtk)||(D.attack!==cur&&isDef);
+  if(!isTurn){ dlog('Сейчас не твой ход.'); return; }
+  const c=D.hands[cur][i];
+  if(isAtk){
+    if(D.table.length&&D.table[0].atk.r!==c.r){ dlog('Подкидывать можно только ранг '+D.table[0].atk.r+'.'); return; }
+    if(D.table.length>=6){ dlog('Стол полон — нажми Бито.'); return; }
+    D.hands[cur].splice(i,1); D.table.push({atk:c,def:null});
+    dlog('Игрок '+(cur+1)+': '+c.r+c.s); sndClick();
+    D.cur=1-cur; D.phase='defend'; }
+  else {
+    const t=D.table[D.table.length-1];
+    if(t.def){ dlog('Эта атака уже отбита.'); return; }
+    if(!beats(t.atk,c)){ dlog('Этой картой не отбиться.'); return; }
+    D.hands[cur].splice(i,1); t.def=c;
+    dlog('Игрок '+(cur+1)+' отбился: '+c.r+c.s); sndClick();
+    D.phase='add'; }
+  refill(); dShow();
+  if(!D.twoP&&D.cur===1) setTimeout(botTurn,700); }
+function dTransfer(cur){
+  if(D.over||D.hidden||D.phase!=='defend') return;
+  const cands=D.hands[cur].filter(c=>c.r===D.table[0].atk.r);
+  if(!cands.length) return;
+  const c=cands[0];
+  D.hands[cur].splice(D.hands[cur].indexOf(c),1);
+  D.table=[{atk:c,def:null}];
+  dlog('🔄 Игрок '+(cur+1)+' перевёл атаку: '+c.r+c.s); sndClick();
+  D.attack=cur; D.cur=1-cur; D.phase='defend';
+  refill(); dShow();
+  if(!D.twoP&&D.cur===1) setTimeout(botTurn,700); }
+function dTake(cur){
+  if(D.over||D.hidden||D.phase!=='defend') return;
+  if(D.attack===cur) return;
+  for(const p of D.table){ D.hands[cur].push(p.atk); if(p.def) D.hands[cur].push(p.def); }
+  D.table=[]; dlog('Игрок '+(cur+1)+' забрал карты.'); sndLose();
+  if(cur===1&&!D.twoP) D.takenByBot++;
+  D.cur=D.attack; D.phase='attack';
+  refill(); dEndCheck(); dShow();
+  if(!D.twoP&&!D.over&&D.cur===1) setTimeout(botTurn,700); }
+function dPass(cur){
+  if(D.over||D.hidden) return;
+  const isAtk=(D.phase==='attack'||D.phase==='add');
+  if(!isAtk||D.attack!==cur||!D.table.length) return;
+  D.table=[]; dlog('Бито!'); sndEgg();
+  D.attack=1-D.attack; D.cur=D.attack; D.phase='attack';
+  refill(); dEndCheck(); dShow();
+  if(!D.twoP&&!D.over&&D.cur===1) setTimeout(botTurn,700); }
+function refill(){
+  while(D.hands[0].length<6&&D.deck.length) D.hands[0].push(D.deck.pop());
+  while(D.hands[1].length<6&&D.deck.length) D.hands[1].push(D.deck.pop()); }
+function dEndCheck(){
+  if(D.over||D.deck.length) return;
+  if(!D.hands[0].length&&!D.hands[1].length){ dlog('🤝 Ничья!'); D.over=true; return; }
+  if(!D.hands[0].length){ dlog('🏆 Игрок 1 победил — игрок 2 дурак!'); D.over=true; sndWin(); durakReward(); return; }
+  if(!D.hands[1].length){ dlog('🏆 Игрок 2 победил — игрок 1 дурак!'); D.over=true; sndWin(); durakReward(); return; } }
+function durakReward(){
+  giveAch('durak');
+  const sc=[300,600,1050][D.diff];
+  sendToBot({type:'durak_win',score:sc,diff:['easy','normal','hell'][D.diff]}); }
+function botTurn(){
+  if(!D||D.over||D.twoP||D.cur!==1) return;
+  const bot=1;
+  const isDef=D.phase==='defend', isAtk=(D.phase==='attack'||D.phase==='add');
+  if(D.attack===bot&&isAtk){
+    if(D.table.length>=6){ dPass(bot); return; }
+    let cands;
+    if(!D.table.length) cands=D.hands[bot].slice();
+    else { const r=D.table[0].atk.r; cands=D.hands[bot].filter(c=>c.r===r); }
+    if(!cands.length){ dPass(bot); return; }
+    cands.sort((a,b)=>((a.s===D.trump)-(b.s===D.trump))||(rVal(a.r)-rVal(b.r)));
+    if(D.diff===0&&Math.random()<0.3) cands.reverse();
+    dPlay(bot,D.hands[bot].indexOf(cands[0])); }
+  else if(D.attack!==bot&&isDef){
+    const t=D.table[D.table.length-1];
+    if(D.transl){ const tr=D.hands[bot].find(c=>c.r===t.atk.r);
+      if(tr&&(D.diff<1||Math.random()<0.4+D.diff*0.2)){ dTransfer(bot); return; } }
+    const cands=D.hands[bot].filter(c=>beats(t.atk,c));
+    if(!cands.length){ dTake(bot); return; }
+    cands.sort((a,b)=>((a.s===D.trump)-(b.s===D.trump))||(rVal(a.r)-rVal(b.r)));
+    if(D.diff===1&&Math.random()<0.25) cands.reverse();
+    dPlay(bot,D.hands[bot].indexOf(cands[0])); }
+  else if(D.attack===bot&&D.phase==='add') dPass(bot); }
+
+// ---------- ШАХМАТЫ ----------
+const GL={'wK':'♔','wQ':'♕','wR':'♖','wB':'♗','wN':'♘','wP':'♙','bK':'♚','bQ':'♛','bR':'♜','bB':'♝','bN':'♞','bP':'♟'};
+const NY={'wK':'🎅','wQ':'👑','wR':'🏰','wB':'🌟','wN':'🦌','wP':'⛄','bK':'👹','bQ':'😈','bR':'🗼','bB':'🌙','bN':'🐉','bP':'❄️'};
+const VAL={P:1,N:3,B:3,R:5,Q:9,K:100};
+let C=null, cDiff=1, cTwoP=false, cNy=true;
+function chessMenu(){
+  document.getElementById('chessState').textContent='Выбери сложность и нажми «Готово»';
+  const a=document.getElementById('chessArea');
+  a.innerHTML='<div class="row" id="chDiff">'+
+    '<button class="diffbtn" data-d="0" onclick="pickDiff(0)">🤖 Легко</button>'+
+    '<button class="diffbtn on" data-d="1" onclick="pickDiff(1)">🤖 Нормально</button>'+
+    '<button class="diffbtn" data-d="2" onclick="pickDiff(2)">🤖 Кошмар</button></div>'+
+    '<div class="row"><button class="btn gray" onclick="pickTwo()">👥 На двоих</button>'+
+    '<button class="btn" onclick="startChess()">✅ Готово</button></div>'+
+    '<div id="chBoard"></div>'; }
+function pickDiff(d){ cDiff=d; cTwoP=false;
+  document.querySelectorAll('#chDiff .diffbtn').forEach(b=>
+    b.classList.toggle('on',b.dataset.d==String(d))); }
+function pickTwo(){ cTwoP=true;
+  document.querySelectorAll('#chDiff .diffbtn').forEach(b=>b.classList.remove('on')); }
+function startChess(){
+  const b=new Array(64).fill(null);
+  const back=['R','N','B','Q','K','B','N','R'];
+  for(let i=0;i<8;i++){ b[i]={c:'b',t:back[i]}; b[8+i]={c:'b',t:'P'};
+    b[48+i]={c:'w',t:'P'}; b[56+i]={c:'w',t:back[i]}; }
+  C={b:b,turn:Math.random()<0.5?'w':'b',sel:-1,over:false};
+  const first=C.turn==='w'?'Ты':'Ришат';
+  document.getElementById('chessState').textContent=
+    'Первым ходит: '+first+' • '+(cTwoP?'на двоих':DIFFS[cDiff]);
+  chRender();
+  if(C.turn==='b'&&!cTwoP){ document.getElementById('chessState').textContent='Ришат думает…';
+    setTimeout(botMove,600); } }
+function chRender(){
+  const old=document.getElementById('chBoard');
+  if(!old) return;
+  old.innerHTML='<div id="chessGrid"></div>';
+  const g=document.getElementById('chessGrid');
+  for(let i=0;i<64;i++){
+    const d=document.createElement('div');
+    d.className=((i+((i/8)|0))%2)?'light':'dark';
+    if(C.sel===i) d.classList.add('sel');
+    const p=C.b[i];
+    if(p){ d.textContent=cNy?NY[p.c+p.t]:GL[p.c+p.t];
+      d.style.color=p.c==='w'?(cNy?'#e8f0f6':'#f5f5f5'):(cNy?'#ff8f7d':'#222'); }
+    d.onclick=()=>clickSq(i); g.appendChild(d); } }
+function pseudo(b,i,forAtk){
+  const p=b[i]; if(!p) return [];
+  const x=i%8,y=(i/8)|0,out=[];
+  const push=(nx,ny)=>{ if(nx>=0&&nx<8&&ny>=0&&ny<8){ const t=b[ny*8+nx];
+    if(!t||t.c!==p.c) out.push(ny*8+nx); } };
+  const ray=(dx,dy)=>{ let nx=x+dx,ny=y+dy;
+    while(nx>=0&&nx<8&&ny>=0&&ny<8){ const t=b[ny*8+nx];
+      if(!t){ if(!forAtk||p.t!=='P') out.push(ny*8+nx); }
+      else { if(t.c!==p.c) out.push(ny*8+nx); break; }
+      nx+=dx; ny+=dy; } };
+  if(p.t==='P'){ const rr=p.c==='w'?-1:1, f=y+rr;
+    if(f>=0&&f<8){ if(!forAtk&&!b[f*8+x]) out.push(f*8+x);
+      for(const dx of[-1,1]){ const nx=x+dx;
+        if(nx>=0&&nx<8){ const t=b[f*8+nx];
+          if(forAtk||(t&&t.c!==p.c)) out.push(f*8+nx); } } } }
+  else if(p.t==='N'){ for(const d of[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]]) push(x+d[0],y+d[1]); }
+  else if(p.t==='B'){ ray(1,1); ray(-1,1); ray(1,-1); ray(-1,-1); }
+  else if(p.t==='R'){ ray(1,0); ray(-1,0); ray(0,1); ray(0,-1); }
+  else if(p.t==='Q'){ ray(1,1); ray(-1,1); ray(1,-1); ray(-1,-1); ray(1,0); ray(-1,0); ray(0,1); ray(0,-1); }
+  else if(p.t==='K'){ for(const d of[[1,1],[-1,1],[1,-1],[-1,-1],[1,0],[-1,0],[0,1],[0,-1]]) push(x+d[0],y+d[1]); }
+  return out; }
+function attacked(b,sq,by){
+  for(let i=0;i<64;i++){ const p=b[i];
+    if(p&&p.c===by){ if(p.t==='P'){ const x=i%8,y=(i/8)|0,rr=by==='w'?-1:1;
+        for(const dx of[-1,1]){ const nx=x+dx,ny=y+rr;
+          if(nx>=0&&nx<8&&ny>=0&&ny<8&&ny*8+nx===sq) return true; } }
+      else if(pseudo(b,i,true).indexOf(sq)>=0) return true; } }
+  return false; }
+function inCheck(b,c){ let k=-1;
+  for(let i=0;i<64;i++) if(b[i]&&b[i].c===c&&b[i].t==='K') k=i;
+  return attacked(b,k,c==='w'?'b':'w'); }
+function legalAll(b,c){ const out=[];
+  for(let i=0;i<64;i++){ const p=b[i]; if(!p||p.c!==c) continue;
+    for(const to of pseudo(b,i,false)){ const nb=b.slice();
+      let piece={c:p.c,t:p.t};
+      if(piece.t==='P'&&(to<8||to>=56)) piece.t='Q';
+      nb[to]=piece; nb[i]=null;
+      if(!inCheck(nb,c)) out.push({from:i,to:to}); } }
+  return out; }
+function clickSq(i){
+  if(!C||C.over) return;
+  if(!cTwoP&&C.turn!=='w') return;
+  const p=C.b[i];
+  if(C.sel>=0){
+    const moves=legalAll(C.b,C.turn).filter(m=>m.from===C.sel);
+    if(moves.some(m=>m.to===i)){ applyMove(C.sel,i); return; }
+    C.sel=(p&&p.c===C.turn)?i:-1; }
+  else if(p&&p.c===C.turn) C.sel=i;
+  chRender(); }
+function applyMove(from,to){
+  let piece={c:C.b[from].c,t:C.b[from].t};
+  if(piece.t==='P'&&(to<8||to>=56)) piece.t='Q';
+  C.b[to]=piece; C.b[from]=null; C.sel=-1; sndClick();
+  const opp=C.turn==='w'?'b':'w';
+  C.turn=opp; chRender();
+  const moves=legalAll(C.b,opp);
+  if(!moves.length){ C.over=true;
+    const ck=inCheck(C.b,opp);
+    document.getElementById('chessState').textContent=ck
+      ?('МАТ! Победили '+(opp==='b'?'белые (ты)':'чёрные')):'Пат — ничья.';
+    if(ck&&opp==='b'){ sndWin(); giveAch('chess');
+      if(!cTwoP) sendToBot({type:'chess_win',score:[300,600,1050][cDiff],diff:['easy','normal','hell'][cDiff]}); }
+    else if(ck) sndLose();
+    return; }
+  if(cTwoP){ document.getElementById('chessState').textContent='Ход '+(opp==='w'?'белых':'чёрных'); return; }
+  if(opp==='b'){ document.getElementById('chessState').textContent='Ришат думает…';
+    setTimeout(botMove,400); }
+  else document.getElementById('chessState').textContent='Твой ход'; }
+function botMove(){
+  if(!C||C.over||C.turn!=='b') return;
+  const moves=legalAll(C.b,'b');
+  if(!moves.length){ C.over=true;
+    document.getElementById('chessState').textContent=
+      inCheck(C.b,'b')?'МАТ! Ты победил!':'Пат — ничья.';
+    return; }
+  let pick=moves[0], best=-999;
+  for(const m of moves){
+    const nb=C.b.slice(); const cap=nb[m.to];
+    let s=cap?(VAL[cap.t]||0):0;
+    nb[m.to]=nb[m.from]; nb[m.from]=null;
+    if(cDiff>0){ const rep=legalAll(nb,'w'); let worst=0;
+      for(const r of rep){ const c2=nb[r.to]; if(c2) worst=Math.max(worst,VAL[c2.t]||0); }
+      s-=worst; }
+    s+=Math.random()*(cDiff===0?2:0.3);
+    if(s>best){ best=s; pick=m; } }
+  applyMove(pick.from,pick.to); }
+
+durakMenu(); chessMenu(); questCard(); heroInfo();
+openChapterOnLoad();
+function openChapterOnLoad(){ try{ if(!document.getElementById('t-story').classList.contains('hidden')) openChapter(S.ch); }catch(e){} }
+</script>
+</body>
+</html>
