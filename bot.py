@@ -32,7 +32,7 @@ import urllib.parse
 import requests
 
 # ================== НАСТРОЙКИ ==================
-BOT_TOKEN = "ВСТАВЬ_СЮДА_ТОКЕН"          # от @BotFather, вида 123456:ABC-DEF...
+BOT_TOKEN = "8602301760:AAHKum4Wpebenf-Yu-8-vmnzCFaWwIozKlI"          # от @BotFather, вида 123456:ABC-DEF...
 WEBAPP_URL = "https://belousouvag42-dotcom.github.io/deadstreets/"
 BALANCE_FILE = "ds_balances.json"
 
