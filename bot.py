@@ -4,7 +4,7 @@
 import json, os, threading, requests, telebot
 from telebot import types
 
-BOT_TOKEN = "ВСТАВЬ_СЮДА_ТОКЕН"
+BOT_TOKEN = "8602301760:AAHKum4Wpebenf-Yu-8-vmnzCFaWwIozKlI"
 WEBAPP_URL = "https://belousouvag42-dotcom.github.io/deadstreets/"
 CHANNEL_URL = "https://t.me/deadstreets_news"   # ← замени на свой канал ТГК
 DB = "ds_balances.json"
